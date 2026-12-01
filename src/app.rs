@@ -1393,22 +1393,6 @@ impl Component for AppModel {
                             set_child = &gtk::ScrolledWindow {
                                 set_hexpand: true,
                                 set_vexpand: true,
-                                // B40: Home's content is a stack of
-                                // fixed-height blocks, so its minimum
-                                // height equals its natural height --
-                                // and a scroller whose request carries
-                                // the content's minimum can never be
-                                // allocated less than the content, which
-                                // means it never scrolls: a window
-                                // shorter than the page (the owner's
-                                // ~711px tile) just clips the rest, with
-                                // no fold and no wheel answer. Asking
-                                // the scroller to keep nothing visible
-                                // drops its own request floor below the
-                                // content's minimum, so the Box above
-                                // can hand it the window's height and
-                                // the page finally scrolls (B40).
-                                set_min_content_height: 0,
                                 // GTK4 dropped the global gtk-overlay-scrolling setting;
                                 // it is per-widget now. Without this the scrollbar can be
                                 // a permanent widget that takes layout space and is always
@@ -1593,6 +1577,27 @@ impl Component for AppModel {
             move |_| sync_fold_cue()
         });
         sync_fold_cue();
+        // B40, second half: the page slot's height becomes the
+        // scroller's own height request. Home's content is a stack
+        // of fixed-height blocks whose minimum equals their natural
+        // height, and a Box hands a child its minimum even when the
+        // room is shorter -- so without this the scroller's viewport
+        // ends up as tall as the page itself: there is no fold to
+        // report and no wheel answer, and a window shorter than the
+        // page (the owner's ~711px tile) just clips the rest, which
+        // is exactly the "cut off" this unit set out to answer.
+        // Pinning the request to the slot's allocated height gives
+        // the viewport the window's height instead, and the page
+        // scrolls like every other route's. The guard keeps the
+        // request write from re-entering the allocation it was born
+        // in: it writes only when the slot's height actually moved.
+        let fold_scroller = widgets.page_scroller.clone();
+        widgets.content_overlay.connect_allocate(move |overlay, _| {
+            let slot_h = overlay.height();
+            if fold_scroller.size_request().1 != slot_h {
+                fold_scroller.set_size_request(-1, slot_h);
+            }
+        });
         widgets
             .content_overlay
             .add_overlay(model.bubbles.bubble_widget());

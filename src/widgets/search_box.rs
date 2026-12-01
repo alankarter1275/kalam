@@ -162,11 +162,7 @@ impl SearchItem {
 /// Hang the box under `bar` and wire it to the bar's field, count and picker.
 /// `items` is the dummy library the box filters; `history` is the dummy recent
 /// list (decision 197), which the crosses and Clear really do edit.
-pub fn search_box(
-    bar: &SearchBar,
-    items: &[SearchItem],
-    history: &[String],
-) -> gtk::Box {
+pub fn search_box(bar: &SearchBar, items: &[SearchItem], history: &[String]) -> gtk::Box {
     // Not a GtkPopover, and run 42893860400 is the reason: popup() on the
     // popover died mid-call under headless sway (home_box:before2 logged,
     // home_box:after2 never, the unflushed log buffer taking the line with

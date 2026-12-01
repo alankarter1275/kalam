@@ -32,7 +32,9 @@ pub enum LibraryOut {
     /// quick link is the door that replaces it.
     Shelves,
     /// One shelf's own page.
-    Shelf { shelf_id: i64 },
+    Shelf {
+        shelf_id: i64,
+    },
     Book {
         book_id: i64,
     },
@@ -202,7 +204,12 @@ fn apply_snapshot(
     // sphere (§52) join above and beside this section when the later
     // unit builds them; until then the list takes the row alone.
     if !snap.recently_added.is_empty() {
-        let (section, list) = plain_section("Recently added", "All books ›", LibraryOut::Section(LibrarySection::AllBooks), sender);
+        let (section, list) = plain_section(
+            "Recently added",
+            "All books ›",
+            LibraryOut::Section(LibrarySection::AllBooks),
+            sender,
+        );
         for (i, book) in snap.recently_added.iter().enumerate() {
             if i > 0 {
                 list.append(&hairline());
@@ -263,7 +270,13 @@ fn apply_snapshot(
         grid.set_hexpand(true);
         for (i, series) in snap.series.iter().enumerate() {
             let segments = snap.series_segments.get(i).cloned().unwrap_or_default();
-            grid.attach(&series_row(series, &segments, sender), (i % 2) as i32, (i / 2) as i32, 1, 1);
+            grid.attach(
+                &series_row(series, &segments, sender),
+                (i % 2) as i32,
+                (i / 2) as i32,
+                1,
+                1,
+            );
         }
         host.append(&grid);
         body.append(&section);
@@ -365,15 +378,35 @@ fn masthead(snap: &MyLibrarySnapshot, sender: &ComponentSender<LibraryPageModel>
     let numerals = gtk::Box::new(gtk::Orientation::Horizontal, 48);
     let hours = stats.total_seconds / 3600;
     for (caption, value, unit) in [
-        ("Books", stats.total_books.to_string(), if stats.total_books == 1 { "book" } else { "books" }),
-        ("Finished", stats.finished.to_string(), if stats.finished == 1 { "book" } else { "books" }),
-        ("Time read", hours.to_string(), if hours == 1 { "hour" } else { "hours" }),
+        (
+            "Books",
+            stats.total_books.to_string(),
+            if stats.total_books == 1 {
+                "book"
+            } else {
+                "books"
+            },
+        ),
+        (
+            "Finished",
+            stats.finished.to_string(),
+            if stats.finished == 1 { "book" } else { "books" },
+        ),
+        (
+            "Time read",
+            hours.to_string(),
+            if hours == 1 { "hour" } else { "hours" },
+        ),
     ] {
         numerals.append(&numeral_block(caption, &value, unit));
     }
     right.append(&numerals);
 
-    let link = link_button("All analytics ›", LibraryOut::Section(LibrarySection::Analytics), sender);
+    let link = link_button(
+        "All analytics ›",
+        LibraryOut::Section(LibrarySection::Analytics),
+        sender,
+    );
     link.set_halign(gtk::Align::End);
     right.append(&link);
     head.append(&right);
@@ -484,12 +517,7 @@ fn arrow_button(glyph: &str) -> gtk::Button {
 
 /// The arrows step the row one card at a time and grey out at the
 /// ends (§53: the left one stands at 40% at the start).
-fn wire_arrows(
-    scroller: &gtk::ScrolledWindow,
-    left: &gtk::Button,
-    right: &gtk::Button,
-    step: i32,
-) {
+fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::Button, step: i32) {
     let hadj = scroller.hadjustment();
     // One judge closure per hook: the sensitivity refresh needs the
     // adjustment and both arrows, and neither gtk hook can share a
@@ -606,7 +634,11 @@ fn shelf_card(row: &MyLibraryShelf, sender: &ComponentSender<LibraryPageModel>) 
     let count = gtk::Label::new(Some(&format!(
         "{} {}",
         row.shelf.book_count,
-        if row.shelf.book_count == 1 { "book" } else { "books" }
+        if row.shelf.book_count == 1 {
+            "book"
+        } else {
+            "books"
+        }
     )));
     count.add_css_class("kalam-mylibrary-meta");
     count.set_halign(gtk::Align::Start);
@@ -729,11 +761,7 @@ fn series_row(
         .iter()
         .filter(|s| **s == SegmentState::Read)
         .count();
-    let meta = gtk::Label::new(Some(&format!(
-        "{} of {} chapters",
-        read,
-        segments.len()
-    )));
+    let meta = gtk::Label::new(Some(&format!("{} of {} chapters", read, segments.len())));
     meta.add_css_class("kalam-mylibrary-meta");
     meta.set_halign(gtk::Align::Start);
     text.append(&meta);
@@ -778,7 +806,12 @@ fn highlight_card(
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     card.append(&title);
 
-    let day = pretty_day(annotation.created_at.get(..10).unwrap_or(&annotation.created_at));
+    let day = pretty_day(
+        annotation
+            .created_at
+            .get(..10)
+            .unwrap_or(&annotation.created_at),
+    );
     let meta = gtk::Label::new(Some(&day));
     meta.add_css_class("kalam-mylibrary-meta");
     meta.set_halign(gtk::Align::Start);
@@ -796,7 +829,10 @@ fn highlight_card(
 
 /// One author tile (§53): a 64 circle of initials, the name and a
 /// count, 146 wide.
-fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSender<LibraryPageModel>) -> gtk::Box {
+fn author_tile(
+    entry: &crate::service::AuthorIndexEntry,
+    sender: &ComponentSender<LibraryPageModel>,
+) -> gtk::Box {
     let tile = gtk::Box::new(gtk::Orientation::Vertical, 6);
     tile.set_size_request(AUTHOR_W, -1);
     tile.set_valign(gtk::Align::Start);
@@ -817,7 +853,11 @@ fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSende
     let meta = gtk::Label::new(Some(&format!(
         "{} {}",
         entry.book_count,
-        if entry.book_count == 1 { "book" } else { "books" }
+        if entry.book_count == 1 {
+            "book"
+        } else {
+            "books"
+        }
     )));
     meta.add_css_class("kalam-mylibrary-meta");
     meta.set_halign(gtk::Align::Center);

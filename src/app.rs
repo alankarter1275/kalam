@@ -452,9 +452,7 @@ impl AppModel {
                         // instead of resetting the fraction inside it.
                         HomeOut::Read { book_id } => AppMsg::OpenReader { book_id },
                         // The nothing-in-progress face's pill (§64).
-                        HomeOut::OpenLibrary => {
-                            AppMsg::Push(Route::Module(NavItem::Library))
-                        }
+                        HomeOut::OpenLibrary => AppMsg::Push(Route::Module(NavItem::Library)),
                     },
                 );
                 PageSlot::Home(ctrl)

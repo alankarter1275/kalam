@@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
         "2d",
         false,
     ),
-    ("Earthsea", "A new edition appeared at the source", "3d", false),
+    (
+        "Earthsea",
+        "A new edition appeared at the source",
+        "3d",
+        false,
+    ),
     (
         "The Left Hand of Darkness",
         "Cover updated at the source",
@@ -126,7 +131,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
         false,
     ),
     ("Dune", "Synopsis updated at the source", "6d", false),
-    ("The Tombs of Atuan", "New edition listed at the source", "1w", false),
+    (
+        "The Tombs of Atuan",
+        "New edition listed at the source",
+        "1w",
+        false,
+    ),
     (
         "The Farthest Shore",
         "The source saved a new chapter",
@@ -418,7 +428,6 @@ impl HomePageModel {
             }
         }
     }
-
 }
 
 #[relm4::component(pub)]
@@ -654,18 +663,18 @@ impl Component for HomePageModel {
         let fit_sender = sender.clone();
         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
         // One connection per built page: map can fire again for the
-            // same root (an unmap/map round trip), and a second
-            // connect_changed on the shell's shared adjustment would
-            // double every eval and every queued send.
-            let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
-            // Cleared when this root is destroyed, so a send queued
-            // by a teardown beat stands down instead of reaching a
-            // controller the shell has already dropped (relm4 aborts
-            // the process on input to a shutdown runtime).
-            let alive = std::rc::Rc::new(std::cell::Cell::new(true));
-            let alive_destroy = alive.clone();
-            root.connect_destroy(move |_| alive_destroy.set(false));
-            root.connect_map(move |w| {
+        // same root (an unmap/map round trip), and a second
+        // connect_changed on the shell's shared adjustment would
+        // double every eval and every queued send.
+        let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
+        // Cleared when this root is destroyed, so a send queued
+        // by a teardown beat stands down instead of reaching a
+        // controller the shell has already dropped (relm4 aborts
+        // the process on input to a shutdown runtime).
+        let alive = std::rc::Rc::new(std::cell::Cell::new(true));
+        let alive_destroy = alive.clone();
+        root.connect_destroy(move |_| alive_destroy.set(false));
+        root.connect_map(move |w| {
             if mapped.get() {
                 return;
             }
@@ -745,7 +754,6 @@ impl Component for HomePageModel {
         });
 
         let widgets = view_output!();
-
 
         // §57's bar and box and §62's timeline (B21): all three come from
         // widget modules and go into the hosts the view reserves for them, the
@@ -837,9 +845,7 @@ impl Component for HomePageModel {
             ["Date finished", "Colour", "Rating", "Length", "Author"]
                 .iter()
                 .map(|label| {
-                    crate::widgets::dropdown::DropdownOption::new(format!(
-                        "Arrange by · {label}"
-                    ))
+                    crate::widgets::dropdown::DropdownOption::new(format!("Arrange by · {label}"))
                 })
                 .collect(),
             model.arrange,
@@ -1359,7 +1365,12 @@ fn paint_right(
     }
 
     let Some(face) = face else {
-        host.append(&build_book_card(&cards[current], current, cards.len(), sender));
+        host.append(&build_book_card(
+            &cards[current],
+            current,
+            cards.len(),
+            sender,
+        ));
         host.append(&build_pager(cards, current, sender));
         return;
     };
@@ -1459,12 +1470,14 @@ fn arm_quiet(
     // The closure moves what it captures, so it gets clones of its own
     // and the originals stay here to store the source id.
     let quiet_cb = quiet.clone();
-    let id =
-        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(SCROLL_QUIET_MS), move || {
-        locked.set(false);
-        pending.set(0.0);
-        *quiet_cb.borrow_mut() = None;
-    });
+    let id = gtk::glib::timeout_add_local_once(
+        std::time::Duration::from_millis(SCROLL_QUIET_MS),
+        move || {
+            locked.set(false);
+            pending.set(0.0);
+            *quiet_cb.borrow_mut() = None;
+        },
+    );
     *quiet.borrow_mut() = Some(id);
 }
 

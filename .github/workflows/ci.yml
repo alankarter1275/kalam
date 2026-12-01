@@ -1194,6 +1194,32 @@ jobs:
           BOOKS=20 OUT=ci-shots-home-floor-light SETTLE=20 ROUTE=home \
             THEME=terracotta-light OUTPUT_W=1366 OUTPUT_H=520 \
             docs/ci/screenshot.sh
+      # My Library at the board's own window (1280x900, §53), both
+      # modes: the page the dashboard retired into (B43). The fold
+      # cue belongs here -- this page genuinely scrolls.
+      - name: open my library (light) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-library-light SETTLE=20 ROUTE=library \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
+      - name: open my library (dark) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-library-dark SETTLE=20 ROUTE=library \
+            THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
+      # The §53 empty face: zeros in the masthead and one dashed
+      # card. Seeding no books at all is the only honest way to ask
+      # for it; if the seed script ever grows a one-book minimum this
+      # step goes red and the shot waits for a fixture instead.
+      - name: open my library empty (light) and report
+        if: matrix.group == 'pages'
+        continue-on-error: true
+        run: |
+          BOOKS=0 OUT=ci-shots-library-empty-light SETTLE=20 ROUTE=library \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
       # The shelf ruler at its other two zooms, held by the same
       # lever family (B38): Ctrl+scroll is a hand gesture CI has no
       # hand for.
@@ -2627,6 +2653,13 @@ jobs:
           # the scroller and the cue return (B41).
           cp ci-shots-home-floor-light/03-home-settled.png \
             "$CILOG_DIR/home-floor-terracotta-light.png" 2>/dev/null || true
+          # My Library, both modes, plus its empty face (B43).
+          cp ci-shots-library-light/03-library-settled.png \
+            "$CILOG_DIR/mylibrary-terracotta-light.png" 2>/dev/null || true
+          cp ci-shots-library-dark/03-library-settled.png \
+            "$CILOG_DIR/mylibrary-terracotta-dark.png" 2>/dev/null || true
+          cp ci-shots-library-empty-light/03-library-settled.png \
+            "$CILOG_DIR/mylibrary-empty-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-authors-dark settle=20 output=1600x1200
 config home: /home/runner/work/kalam/kalam/ci-shots-authors-dark/config-home
-binary: 75007152 bytes
+binary: 74986736 bytes
 
 === seeding 20 books ===
 seed-library: 25 books, 23 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.39519.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.34502.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -30,136 +30,45 @@ requested PDF action: <none>
 settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
-readiness: route and window seen after 1s
-toplevel windows seen: 1
-  shot: 01-authors (97526 bytes)
-focused: 1
-  shot: 02-authors-settling (97526 bytes)
-  shot: 03-authors-settled (stable after 3s)
-navigation: app accepted route 'authors'
-navigation: 'authors' is not a grid page; no grid_build expected
-readiness: Home seen after 1s
-  shot: 04-home-for-comparison (106442 bytes)
-readiness: Home stable after 3s
-navigation: 'authors' differs from Home -- the page really did change
-navigation: OK -- the images below are 'authors'
-
-=== timing lines from the app ===
-  [timing] startup_fonts           4.2 ms
-  [timing] startup_gtk_init       79.3 ms
-  [timing] startup_splash_show      1.8 ms
-  [timing] icons_write             0.2 ms
-  [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    122.1 ms
-  [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open        12.3 ms
-  [timing] startup_theme          98.8 ms
-  [timing] pre_run               319.0 ms
-  [timing] route_open:home        35.0 ms
-  [timing] startup_first_page     35.1 ms
-  [timing] service_home            0.8 ms
-  [timing] init_done             377.1 ms
-  [timing] window_shown          379.9 ms
-  [timing] covers_queued             5
-  [timing] home_fill               6.1 ms
-  [timing] page_cache_miss           1
-  [timing] authors_fill            0.0 ms
-  [timing] route_open:authors      0.7 ms
-  [timing] service_authors         0.5 ms
-  [timing] covers_land             0.1 ms
-  [timing] authors_fill            1.6 ms
-  [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    394.8 ms
-  [timing] frame_after:startup_gtk_init    315.5 ms
-  [timing] frame_after:startup_splash_show    313.5 ms
-  [timing] frame_after:icons_write    309.1 ms
-  [timing] frame_after:icons_theme    309.0 ms
-  [timing] frame_after:icons_init    309.0 ms
-  [timing] frame_after:startup_splash_pump    191.4 ms
-  [timing] frame_after:startup_libraries    191.1 ms
-  [timing] frame_after:startup_db_open    178.8 ms
-  [timing] frame_after:startup_theme     80.1 ms
-  [timing] frame_after:pre_run     80.1 ms
-  [timing] frame_after:route_open:home     44.2 ms
-  [timing] frame_after:startup_first_page     44.2 ms
-  [timing] frame_after:service_home     43.5 ms
-  [timing] frame_after:init_done     22.0 ms
-  [timing] frame_after:window_shown     19.2 ms
-  [timing] frame_after:home_fill     10.2 ms
-  [timing] frame_after:authors_fill      9.2 ms
-  [timing] frame_after:route_open:authors      9.1 ms
-  [timing] frame_after:service_authors      8.1 ms
-  [timing] frame_after:covers_land      1.6 ms
-  [timing] frame_after:authors_fill      0.0 ms
-  [timing] frame_paint:authors_fill     50.1 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_decoded            5
-  [timing] covers_thumb              0
-  [timing] covers_full               5
-  [timing] covers_decode          55.5 ms
-  [timing] covers_decode_max      13.0 ms
-  [timing] frame_after:covers_land      0.3 ms
-  [timing] frame_after:covers_gap      0.3 ms
-  [timing] frame_after:covers_land      0.2 ms
-  [timing] frame_after:covers_gap      0.2 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_decode      0.0 ms
-  [timing] frame_after:covers_decode_max      0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] frame_after:covers_land      0.5 ms
-  [timing] home_focus:resting        1
-  [timing] thumbs_backfilled        23
-  [timing] thumbs_backfill_done       23
-  [timing] startup_dicts        2027.8 ms
-
-=== main-thread stalls (roadmap 7.1 watchdog) ===
-  (none -- no UI-loop block over ~100 ms was detected)
-
-=== screenshot pixel sample ===
-  low colour is a cover warning only on a seeded library-grid route.
-  01-authors.png: 1600x1200  coloured=0.4%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  02-authors-settling.png: 1600x1200  coloured=0.4%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  03-authors-settled.png: 1600x1200  coloured=0.4%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  04-home-for-comparison.png: 1600x1200  coloured=4.6%  lit=100.0%
-  (numbers only -- no threshold is enforced yet; see the docstring)
-
-=== screenshot fingerprints ===
-  1d0ae329ab19b4ffb1c729c2def58dcb  ci-shots-authors-dark/01-authors.png
-  1d0ae329ab19b4ffb1c729c2def58dcb  ci-shots-authors-dark/02-authors-settling.png
-  1d0ae329ab19b4ffb1c729c2def58dcb  ci-shots-authors-dark/03-authors-settled.png
-  51c7f70d6d613cea3b56ba9da08e48ac  ci-shots-authors-dark/04-home-for-comparison.png
-
-=== app stderr (non-timing lines) ===
-  
-  (process:39575): Gtk-WARNING **: 19:07:23.953: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
-  kalam: KALAM_THEME=terracotta-dark — applying terracotta-dark for this run (not saved)
-  kalam: KALAM_ROUTE=authors — navigating
-  fit-map: root mapped, walking to the scroller
-  fit-map: parent's parent is not a ScrolledWindow
-
-=== peak memory ===
-books=20 peak_rss_kb=169208 peak_rss_mb=165
-
-=== shutting down ===
-
-=== artifacts ===
-  total 436
-  drwxr-xr-x  3 runner runner   4096 Dec  1 19:07 .
-  drwxr-xr-x 85 runner runner   4096 Dec  1 19:07 ..
-  -rw-r--r--  1 runner runner  97526 Dec  1 19:07 01-authors.png
-  -rw-r--r--  1 runner runner  97526 Dec  1 19:07 02-authors-settling.png
-  -rw-r--r--  1 runner runner  97526 Dec  1 19:07 03-authors-settled.png
-  -rw-r--r--  1 runner runner 106442 Dec  1 19:07 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner   4096 Dec  1 19:07 config-home
-  -rw-r--r--  1 runner runner      0 Dec  1 19:07 grim.log
-  -rw-r--r--  1 runner runner   4573 Dec  1 19:07 kalam-home.log
-  -rw-r--r--  1 runner runner   3575 Dec  1 19:07 kalam.log
-  -rw-r--r--  1 runner runner   6487 Dec  1 19:07 report.txt
-  -rw-r--r--  1 runner runner     88 Dec  1 19:07 sway.log
-  -rw-r--r--  1 runner runner   7185 Dec  1 19:07 tree.json
---- run 46718905794 ---
+FATAL: kalam exited during startup. Its output:
+    22:     0x7bf9bb92cd97 - gtk_widget_allocate
+    23:     0x7bf9bb81bc18 - <unknown>
+    24:     0x7bf9bb92cc57 - gtk_widget_allocate
+    25:     0x7bf9bb72ba7e - <unknown>
+    26:     0x7bf9bb92cc57 - gtk_widget_allocate
+    27:     0x7bf9bb72ba7e - <unknown>
+    28:     0x7bf9bb92cc57 - gtk_widget_allocate
+    29:     0x7bf9bb81bc18 - <unknown>
+    30:     0x7bf9bb92cc57 - gtk_widget_allocate
+    31:     0x7bf9bb94cf61 - <unknown>
+    32:     0x7bf9bb92cd97 - gtk_widget_allocate
+    33:     0x7bf9bb93f4fb - <unknown>
+    34:     0x7bf9bb8470b4 - <unknown>
+    35:     0x7bf9bb6f0186 - <unknown>
+    36:     0x7bf9bc729dc2 - <unknown>
+    37:     0x7bf9bc729ec8 - g_signal_emit_valist
+    38:     0x7bf9bc729f8b - g_signal_emit
+    39:     0x7bf9bc7097ec - g_closure_invoke
+    40:     0x7bf9bc727d09 - <unknown>
+    41:     0x7bf9bc729c5e - <unknown>
+    42:     0x7bf9bc729ec8 - g_signal_emit_valist
+    43:     0x7bf9bc729f8b - g_signal_emit
+    44:     0x7bf9bbb6c164 - <unknown>
+    45:     0x7bf9bc5fad01 - <unknown>
+    46:     0x7bf9bc5f8e9b - <unknown>
+    47:     0x7bf9bc5fa4d7 - <unknown>
+    48:     0x7bf9bc5fa6c3 - g_main_context_iteration
+    49:     0x7bf9bb50debd - g_application_run
+    50:     0x6468d00b4f73 - <unknown>
+    51:     0x6468d05d9197 - <unknown>
+    52:     0x6468d04814ae - <unknown>
+    53:     0x6468cfeb8083 - <unknown>
+    54:     0x6468d037e399 - <unknown>
+    55:     0x6468d10e4f88 - <unknown>
+    56:     0x6468d04e17d5 - <unknown>
+    57:     0x7bf9ba42a8c1 - <unknown>
+    58:     0x7bf9ba42a9d8 - __libc_start_main
+    59:     0x6468cf9c13e5 - <unknown>
+    60:                0x0 - <unknown>
+  thread caused non-unwinding panic. aborting.
+--- run 46724630755 ---

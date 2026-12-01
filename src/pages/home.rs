@@ -651,7 +651,6 @@ impl Component for HomePageModel {
         // message's no-op guard absorbs the rest. On map, like the
         // key controller below: at init the page root is in no
         // window yet, so the scroller above it does not exist yet.
-        let fit_root = root.clone();
         let fit_sender = sender.clone();
         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
         root.connect_map(move |w| {
@@ -663,7 +662,6 @@ impl Component for HomePageModel {
                 return;
             };
             let adj = scroller.vadjustment();
-            let fit_root = fit_root.clone();
             let fit_sender = fit_sender.clone();
             let fit_step = fit_step.clone();
             let eval_adj = adj.clone();
@@ -672,9 +670,13 @@ impl Component for HomePageModel {
                 if room < 50 {
                     return;
                 }
+                // The adjustment's upper is the built page's true
+                // height at the width it was actually given; a
+                // measure at for-size -1 would ask for the height at
+                // an unbounded width, where nothing wraps and every
+                // window "fits".
                 let rung = fit_step.get().step();
-                let natural =
-                    fit_root.measure(gtk::Orientation::Vertical, -1).1 + Fit::offset(rung);
+                let natural = eval_adj.upper() as i32 + Fit::offset(rung);
                 let target = Fit::target(natural, room);
                 if target != rung {
                     fit_step.set(Fit::from_step(target));

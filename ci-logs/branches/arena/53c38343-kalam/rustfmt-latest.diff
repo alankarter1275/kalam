@@ -14,7 +14,7 @@ index 01c4f95..e95cb5e 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 23bb898..a3a9bc1 100644
+index 96cad83..d3b6862 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -60,24 +60,24 @@ index 23bb898..a3a9bc1 100644
 -            // same root (an unmap/map round trip), and a second
 -            // connect_changed on the shell's shared adjustment would
 -            // double every eval and every queued send.
--            let mapped = Rc::new(Cell::new(false));
+-            let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
 -            // Cleared when this root is destroyed, so a send queued
 -            // by a teardown beat stands down instead of reaching a
 -            // controller the shell has already dropped (relm4 aborts
 -            // the process on input to a shutdown runtime).
--            let alive = Rc::new(Cell::new(true));
+-            let alive = std::rc::Rc::new(std::cell::Cell::new(true));
 -            let alive_destroy = alive.clone();
 -            root.connect_destroy(move |_| alive_destroy.set(false));
 -            root.connect_map(move |w| {
 +        // same root (an unmap/map round trip), and a second
 +        // connect_changed on the shell's shared adjustment would
 +        // double every eval and every queued send.
-+        let mapped = Rc::new(Cell::new(false));
++        let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
 +        // Cleared when this root is destroyed, so a send queued
 +        // by a teardown beat stands down instead of reaching a
 +        // controller the shell has already dropped (relm4 aborts
 +        // the process on input to a shutdown runtime).
-+        let alive = Rc::new(Cell::new(true));
++        let alive = std::rc::Rc::new(std::cell::Cell::new(true));
 +        let alive_destroy = alive.clone();
 +        root.connect_destroy(move |_| alive_destroy.set(false));
 +        root.connect_map(move |w| {
@@ -399,4 +399,4 @@ index 7b4d331..e5c50fe 100644
 +        {
              let next = match st.zoom {
 (truncated: 221 further diff lines not committed)
---- run 46732450178 ---
+--- run 46733149326 ---

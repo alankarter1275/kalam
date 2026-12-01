@@ -653,7 +653,7 @@ impl Component for HomePageModel {
         // window yet, so the scroller above it does not exist yet.
         let fit_root = root.clone();
         let fit_sender = sender.clone();
-        let fit_step = std::rc::Rc::new(std::cell::Cell::new(0usize));
+        let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
         root.connect_map(move |w| {
             let Some(host) = w.parent() else { return };
             let Some(scroller) = host
@@ -672,11 +672,12 @@ impl Component for HomePageModel {
                 if room < 50 {
                     return;
                 }
+                let rung = fit_step.get().step();
                 let natural =
-                    fit_root.measure(gtk::Orientation::Vertical, -1).1 + Fit::offset(fit_step.get());
+                    fit_root.measure(gtk::Orientation::Vertical, -1).1 + Fit::offset(rung);
                 let target = Fit::target(natural, room);
-                if target != fit_step.get() {
-                    fit_step.set(target);
+                if target != rung {
+                    fit_step.set(Fit::from_step(target));
                     fit_sender.input(HomeMsg::Fit(Fit::from_step(target)));
                 }
             };

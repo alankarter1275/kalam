@@ -1,3 +1,18 @@
+diff --git a/src/service.rs b/src/service.rs
+index facb78f..262a993 100644
+--- a/src/service.rs
++++ b/src/service.rs
+@@ -52,8 +52,8 @@
+ 
+ use crate::db::{
+     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
+-    Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
+-    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
++    Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark, ReadingEvent, ReadingListEntry,
++    SavedWord, SessionRow, Shelf, SortKey, StashEntry,
+ };
+ use crate::models::{
+     Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -283,4 +298,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46758083229 ---
+--- run 46758424146 ---

@@ -1420,7 +1420,17 @@ impl Component for AppModel {
                                 // AUTOMATIC, and decision 90's
                                 // invisible bar is the stylesheet's
                                 // job -- a transparent slider no
-                                // wheel stroke ever paints.
+                                // wheel stroke ever paints. Since
+                                // B41 Home ordinarily has nothing to
+                                // scroll at all: the page compresses
+                                // to the window by the ladder and
+                                // stands one fixed page tall; the
+                                // scroller is the emergency exit
+                                // below the compression floor, and
+                                // the Updates list's own inner
+                                // scroll and the card's one-book
+                                // detent keep their wheels either
+                                // way.
                                 set_vscrollbar_policy: if model.route.owns_its_surface()
                                     && !matches!(model.route, Route::Module(NavItem::Home))
                                 {

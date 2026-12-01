@@ -1344,6 +1344,58 @@ the design's own language (the excerpt's gradient, §12's motion
 rules) and exists only because the boards were composed for a bare
 1366x768 while the owner's desktop keeps two bars of it.
 
+## B41. Home becomes one fixed page, and learns to fit
+
+The owner's hand on the B40 scroll settled it in a sentence: wheel
+over the book card moved the whole page, because the page finally
+could move, and the gesture that was meant to page books dragged the
+room with it. The ruling that followed: Home is a non-scrollable
+page, everything on one page, and when the dimensions change "we
+have to do something for it". Three further rulings shaped the
+something: the compression order (Updates' row window first, then the
+ruler's band, then the quote's air and the greeting's second line,
+the caption last), the floor (below the height Home can compress to,
+the shell scroller and the fold cue return as an emergency exit),
+and the wheel map (the card pages books one per gesture, the Updates
+list keeps the inner scroll it has always had, the page itself never
+moves).
+
+The mechanism is a ladder of eight rungs, `Fit`, carried in the page
+model and repainted through the same `paint_below` the Arrange
+dropdown already uses. Updates' block takes a visible-row count and
+narrows its row window -- 4, 3, 2 -- while §62's own invisible inner
+scroll keeps the hidden rows reachable, so the rung loses pixels but
+never content. The ruler takes a band height -- 340, 300, 260 -- and
+redraws shorter, its caption toggleable as the last rung. The quote's
+margins pull in, the greeting folds its two Display lines into one
+with the name kept ("Good evening, Harvey"), and the caption goes.
+A controller on the page's map signal reads the room from the shell
+scroller's viewport, estimates the natural page by adding back what
+the current rung already removed, and walks to the first rung that
+fits; every repaint and every resize fires the adjustment's
+"changed", so a missed prediction walks again on the next beat and
+the Fit message's no-op guard absorbs the rest. The deltas it
+predicts with are constants in one table; the truth it converges on
+is a measure of the built page. Two unit tests pin the walk: the
+owner's 783-in-711 stops at the second rung with the ruler untouched,
+a tall window compresses nothing, and a room below the floor lands
+on the last rung where the scroller takes over.
+
+What this retires: B40's scrolling Home (the fold cue stays on every
+page that genuinely scrolls, and returns on Home only below the
+floor), and the last of the NEVER policy on Home -- the page is
+fixed not by telling GTK it cannot move, which is what inflated the
+window in the first place, but by being exactly as tall as the room
+it is given. CI photographs both ends: the owner's 711px tile, where
+the ladder's work stands and no cue exists to exist, and 520px,
+below the floor, where the compressed page scrolls behind the cue
+again.
+
+Deviations carried: every rung is invented spacing the boards never
+drew, accepted by the owner's ruling in this unit's discussion; the
+greeting's one-line face and the caption's absence exist only on
+windows the boards were never composed for.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

@@ -217,8 +217,12 @@ impl Route {
         // shell scroller; NEVER means "never scroll", not "hide the
         // bar", and it made Home's content minimum the window's
         // minimum (B40), so the policy split now lives in app.rs:
-        // NEVER only where a page truly owns its scrolling, and
-        // Home scrolls behind the stylesheet's invisible bar.
+        // NEVER only where a page truly owns its scrolling. Home
+        // takes AUTOMATIC, and since B41 it ordinarily does not
+        // scroll at all -- the page compresses to the window by the
+        // ladder -- the scroller standing by as the emergency exit
+        // below the compression floor, behind the stylesheet's
+        // invisible bar.
         self.is_reader()
             || matches!(self, Route::EditorWorkspace { .. })
             || matches!(self, Route::Module(NavItem::Home))

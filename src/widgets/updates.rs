@@ -19,9 +19,9 @@ use gtk::prelude::*;
 
 /// §62: rows 56 high, nodes 10 across, four rows visible, a 48 fade below
 /// them.
-const ROW_HEIGHT: i32 = 56;
+pub const ROW_HEIGHT: i32 = 56;
 const NODE_DIAMETER: f64 = 10.0;
-const VISIBLE_ROWS: i32 = 4;
+pub const VISIBLE_ROWS: i32 = 4;
 const FADE_HEIGHT: i32 = 48;
 /// Room for the 2px line with the node centred on it.
 const GUTTER_WIDTH: i32 = 14;
@@ -41,7 +41,13 @@ pub struct UpdateEntry {
 
 /// Build the block: §62's Section heading with decision 189's "Checked N
 /// hours ago" at the right, then the rows and the fade.
-pub fn updates(entries: &[UpdateEntry], checked: &str) -> gtk::Box {
+///
+/// `visible_rows` is the height of the row window in rows (B41): §62
+/// draws four, and the list's own invisible scroll keeps the rest
+/// reachable; the compression ladder narrows the window on short
+/// screens, and the scroll is why narrowing it loses pixels but
+/// never content.
+pub fn updates(entries: &[UpdateEntry], checked: &str, visible_rows: i32) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 8);
     root.add_css_class("kalam-updates");
 
@@ -74,7 +80,7 @@ pub fn updates(entries: &[UpdateEntry], checked: &str) -> gtk::Box {
 
     let stack = gtk::Overlay::new();
     stack.set_child(Some(&scroll));
-    stack.set_height_request(VISIBLE_ROWS * ROW_HEIGHT);
+    stack.set_height_request(visible_rows * ROW_HEIGHT);
     let fade = gtk::Box::new(gtk::Orientation::Vertical, 0);
     fade.add_css_class("kalam-updates-fade");
     fade.set_height_request(FADE_HEIGHT);

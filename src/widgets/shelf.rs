@@ -297,11 +297,19 @@ struct Geom {
 /// hanging over it, and the caption line (home-spec §1). The empty
 /// library draws the ruler's own empty face instead -- base line,
 /// Today ring and one Quote-style line (§64, decision 193).
+/// `band` is the ruler's drawn height in pixels (B41): §61's 340 at
+/// the natural rung, 300 and 260 on the compression ladder, when the
+/// window is shorter than the page and the page must fit instead of
+/// scroll. `with_caption` carries the ladder's last rung: the line
+/// under the ruler is the first thing Home is allowed to lose
+/// entirely.
 pub fn shelf_ruler(
     empty: bool,
     theme: &crate::theme::Theme,
     filter_pill: &gtk::Button,
     arrange: Arrange,
+    band: i32,
+    with_caption: bool,
 ) -> gtk::Box {
     // The filter is a date idea; other arrangements have no months
     // to filter (decision 193).
@@ -318,11 +326,11 @@ pub fn shelf_ruler(
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
 
     let overlay = gtk::Overlay::new();
-    overlay.set_size_request(-1, AREA_H);
+    overlay.set_size_request(-1, band);
     overlay.set_margin_top(crate::style::spacing::SM);
 
     let area = gtk::DrawingArea::new();
-    area.set_size_request(-1, AREA_H);
+    area.set_size_request(-1, band);
     area.set_hexpand(true);
     area.set_focusable(!empty);
 
@@ -473,7 +481,7 @@ pub fn shelf_ruler(
             }
             return gtk::glib::Propagation::Stop;
         }
-        let anchors = anchors_for(st.zoom, &scroll_dates, today, AREA_H as f64);
+        let anchors = anchors_for(st.zoom, &scroll_dates, today, band as f64);
         // Wheel down walks toward today (the rest), wheel up into the
         // past, like a list that reads bottom-first.
         st.pan = (st.pan - dy * 18.0).clamp(0.0, max_pan(&anchors));
@@ -508,7 +516,7 @@ pub fn shelf_ruler(
         }
     }));
     caption.add_css_class("kalam-ui-meta");
-    caption.set_visible(!empty);
+    caption.set_visible(!empty && with_caption);
     caption.set_halign(gtk::Align::Start);
     caption.set_margin_top(crate::style::spacing::XS);
     root.append(&caption);
@@ -786,7 +794,7 @@ pub fn shelf_ruler(
                 // The shelf opens at Today; walking toward older
                 // books pans them into the window.
                 if let Some(sel) = st.selected {
-                    scroll_to_show(&mut st, &k_dates, sel);
+                    scroll_to_show(&mut st, &k_dates, sel, band);
                 }
                 drop(st);
                 k_area.queue_draw();
@@ -896,15 +904,15 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
 
 /// Bring a bar into the visible window by panning the content
 /// (the shelf opens at Today; the oldest books stand above it).
-fn scroll_to_show(st: &mut ShelfState, dates: &[i64], sel: usize) {
+fn scroll_to_show(st: &mut ShelfState, dates: &[i64], sel: usize, band: i32) {
     let Some(day) = dates.get(sel) else { return };
-    let anchors = anchors_for(st.zoom, dates, today_day(), AREA_H as f64);
+    let anchors = anchors_for(st.zoom, dates, today_day(), band as f64);
     let y = map_date(&anchors, *day, st.pan);
     let max = max_pan(&anchors);
     if y < 50.0 {
         st.pan = (st.pan + (50.0 - y)).min(max);
-    } else if y > AREA_H as f64 - 30.0 {
-        st.pan = (st.pan - (y - (AREA_H as f64 - 30.0))).max(0.0);
+    } else if y > band as f64 - 30.0 {
+        st.pan = (st.pan - (y - (band as f64 - 30.0))).max(0.0);
     }
 }
 

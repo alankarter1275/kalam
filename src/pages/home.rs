@@ -213,9 +213,125 @@ pub enum HomeOut {
 }
 
 #[derive(Debug)]
+/// B41's compression ladder. Home is a fixed one-page surface: when
+/// the window is shorter than the page, the page gives way in the
+/// ruled order -- Updates' row window first (4, 3, 2), then the
+/// ruler's band (340, 300, 260), then the quote's air and the
+/// greeting's second line, and the ruler's caption last -- stopping
+/// at the first rung that fits. Below the last rung the page stands
+/// compressed to the bone and the shell scroller returns as the
+/// emergency exit, fold cue and all. The deltas are predictions only:
+/// the fit controller re-measures the built page after every repaint
+/// and walks again if a prediction missed, so the ladder converges on
+/// the truth instead of on my arithmetic.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Fit {
+    /// Rows visible in Updates' own scroll window (§62 draws four).
+    pub rows: i32,
+    /// The ruler's drawn band (§61 draws 340).
+    pub band: i32,
+    /// The quote's margins pulled in.
+    pub quote_tight: bool,
+    /// The greeting collapsed to one Display line, name kept.
+    pub one_line: bool,
+    /// The ruler's caption line.
+    pub with_caption: bool,
+}
+
+impl Default for Fit {
+    fn default() -> Self {
+        Self {
+            rows: updates::VISIBLE_ROWS,
+            band: crate::widgets::shelf::AREA_H,
+            quote_tight: false,
+            one_line: false,
+            with_caption: true,
+        }
+    }
+}
+
+impl Fit {
+    /// What each rung is predicted to remove from the natural page,
+    /// in the ruled order.
+    const DELTAS: [i32; 7] = [
+        updates::ROW_HEIGHT, // rows 4 -> 3
+        updates::ROW_HEIGHT, // rows 3 -> 2
+        40,                  // band 340 -> 300
+        40,                  // band 300 -> 260
+        24,                  // quote margins in
+        44,                  // greeting to one line
+        28,                  // caption gone
+    ];
+
+    /// Which rung this fit stands on.
+    pub fn step(&self) -> usize {
+        if !self.with_caption {
+            7
+        } else if self.one_line {
+            6
+        } else if self.quote_tight {
+            5
+        } else if self.band == 260 {
+            4
+        } else if self.band == 300 {
+            3
+        } else if self.rows == 2 {
+            2
+        } else if self.rows == 3 {
+            1
+        } else {
+            0
+        }
+    }
+
+    /// The fit standing on rung `step`.
+    pub fn from_step(step: usize) -> Self {
+        let mut f = Self::default();
+        if step >= 1 {
+            f.rows = 3;
+        }
+        if step >= 2 {
+            f.rows = 2;
+        }
+        if step >= 3 {
+            f.band = 300;
+        }
+        if step >= 4 {
+            f.band = 260;
+        }
+        if step >= 5 {
+            f.quote_tight = true;
+        }
+        if step >= 6 {
+            f.one_line = true;
+        }
+        if step >= 7 {
+            f.with_caption = false;
+        }
+        f
+    }
+
+    /// The total predicted removal at rung `step`.
+    pub fn offset(step: usize) -> i32 {
+        Self::DELTAS.iter().take(step).sum()
+    }
+
+    /// The first rung at which a page of natural height `natural`
+    /// fits `room`; the last rung when nothing fits, which is the
+    /// floor where the shell scroller takes over.
+    pub fn target(natural: i32, room: i32) -> usize {
+        (0..=Self::DELTAS.len())
+            .find(|&s| natural - Self::offset(s) <= room)
+            .unwrap_or(Self::DELTAS.len())
+    }
+}
+
 pub enum HomeMsg {
     /// The shelf's Arrange by dropdown chose a new order (193).
     Arrange(usize),
+    /// The fit controller walked the compression ladder (B41):
+    /// repaint the page at this rung.
+    Fit(Fit),
     AddBooks,
     FilesChosen(Vec<PathBuf>),
     /// The whole import finished.
@@ -265,6 +381,9 @@ pub struct HomePageModel {
     /// The shelf's Arrange by choice (decision 193); only the date
     /// arrangement draws the ruler.
     arrange: usize,
+    /// Which rung of the compression ladder the page stands on
+    /// (B41); the natural rung until the window says otherwise.
+    fit: Fit,
     /// The empty-library state card (§64) needs the difference between
     /// "nothing in progress" and "nothing at all".
     library_empty: bool,
@@ -350,11 +469,13 @@ impl Component for HomePageModel {
                     // until the customization area in Settings exists (B14,
                     // B21); it is not the date, which the design has no line
                     // for and which the build was standing in with.
+                    #[name = "greet_line"]
                     gtk::Label {
                         set_label: &greeting_line(),
                         add_css_class: "kalam-home-greeting",
                         set_halign: gtk::Align::Start,
                     },
+                    #[name = "greet_name"]
                     gtk::Label {
                         set_label: GREETING_NAME,
                         add_css_class: "kalam-home-greeting-name",
@@ -364,6 +485,7 @@ impl Component for HomePageModel {
                     // Quote (§63): Quote large behind a 1.5px accent rule,
                     // attribution 8 below. Placeholder until B13 settles —
                     // the swap is one constant, `PLACEHOLDER_QUOTE`.
+                    #[name = "quote_box"]
                     gtk::Box {
                         set_orientation: gtk::Orientation::Vertical,
                         add_css_class: "kalam-quote-large",
@@ -377,6 +499,7 @@ impl Component for HomePageModel {
                             set_max_width_chars: 36,
                             set_xalign: 0.0,
                         },
+                        #[name = "quote_src"]
                         gtk::Label {
                             set_label: PLACEHOLDER_QUOTE.1,
                             add_css_class: "kalam-quote-large-source",
@@ -494,6 +617,7 @@ impl Component for HomePageModel {
                 Ok("author") => 4,
                 _ => 0,
             },
+            fit: Fit::default(),
             // The CI photograph lever for §64's four faces: open Home
             // in one state however full the library is, the way
             // KALAM_HOME_BOOK opens a chosen book (B36). A normal
@@ -512,6 +636,53 @@ impl Component for HomePageModel {
             cards: Vec::new(),
             library_empty: false,
         };
+
+        // B41's fit controller: the page measures the room it
+        // actually got -- the shell scroller's viewport, which on
+        // this flush route is the window's own height -- and walks
+        // the compression ladder to the first rung that fits, so
+        // Home stands one fixed page tall and never scrolls above
+        // the floor. "changed" fires for every move of the fold: the
+        // window resizing, a repaint changing the page's height,
+        // content arriving late. The estimate adds back what the
+        // current rung already removed, so the walk always starts
+        // from the natural page; a repaint whose measure misses the
+        // prediction walks again on the next beat, and the Fit
+        // message's no-op guard absorbs the rest. On map, like the
+        // key controller below: at init the page root is in no
+        // window yet, so the scroller above it does not exist yet.
+        let fit_root = root.clone();
+        let fit_sender = sender.clone();
+        let fit_step = std::rc::Rc::new(std::cell::Cell::new(0usize));
+        root.connect_map(move |w| {
+            let Some(host) = w.parent() else { return };
+            let Some(scroller) = host
+                .parent()
+                .and_then(|p| p.downcast::<gtk::ScrolledWindow>().ok())
+            else {
+                return;
+            };
+            let adj = scroller.vadjustment();
+            let fit_root = fit_root.clone();
+            let fit_sender = fit_sender.clone();
+            let fit_step = fit_step.clone();
+            let eval = move || {
+                let room = adj.page_size() as i32;
+                if room < 50 {
+                    return;
+                }
+                let natural =
+                    fit_root.measure(gtk::Orientation::Vertical, -1).1 + Fit::offset(fit_step.get());
+                let target = Fit::target(natural, room);
+                if target != fit_step.get() {
+                    fit_step.set(target);
+                    fit_sender.input(HomeMsg::Fit(Fit::from_step(target)));
+                }
+            };
+            adj.connect_changed(move |_| eval());
+            eval();
+        });
+
         let widgets = view_output!();
 
 
@@ -796,6 +967,7 @@ impl Component for HomePageModel {
                     self.library_empty || self.forced_state.as_deref() == Some("empty"),
                     &crate::theme::current(self.service.catalog()),
                     self.arrange,
+                    self.fit,
                 );
                 paint_right(
                     widgets,
@@ -817,6 +989,23 @@ impl Component for HomePageModel {
                     focus_first_button(&host.upcast::<gtk::Widget>());
                 }
             }
+            HomeMsg::Fit(fit) => {
+                // The controller walks the ladder (B41); repainting
+                // for a rung already in force would rebuild the
+                // ruler for nothing, the way Arrange's own no-op
+                // guard does (B39).
+                if fit == self.fit {
+                    return;
+                }
+                self.fit = fit;
+                paint_below(
+                    widgets,
+                    self.library_empty || self.forced_state.as_deref() == Some("empty"),
+                    &crate::theme::current(self.service.catalog()),
+                    self.arrange,
+                    fit,
+                );
+            }
             HomeMsg::Arrange(idx) => {
                 // The dropdown announces its initial selection while
                 // it is being built; repainting for it built a second
@@ -831,6 +1020,7 @@ impl Component for HomePageModel {
                     self.library_empty || self.forced_state.as_deref() == Some("empty"),
                     &crate::theme::current(self.service.catalog()),
                     self.arrange,
+                    self.fit,
                 );
             }
             HomeMsg::Switch(i) => {
@@ -1012,6 +1202,7 @@ fn paint_below(
     library_empty: bool,
     theme: &crate::theme::Theme,
     arrange: usize,
+    fit: Fit,
 ) {
     let shelf = &widgets.shelf_host;
     while let Some(child) = shelf.first_child() {
@@ -1031,6 +1222,8 @@ fn paint_below(
             4 => crate::widgets::shelf::Arrange::Author,
             _ => crate::widgets::shelf::Arrange::Date,
         },
+        fit.band,
+        fit.with_caption,
     );
     ruler.set_vexpand(true);
     ruler.set_valign(gtk::Align::Start);
@@ -1042,7 +1235,30 @@ fn paint_below(
         host.remove(&child);
     }
     if !library_empty {
-        host.append(&updates::updates(&showcase_updates(), SHOWCASE_CHECKED));
+        host.append(&updates::updates(
+            &showcase_updates(),
+            SHOWCASE_CHECKED,
+            fit.rows,
+        ));
+    }
+
+    // The ladder's text rungs (B41): the quote's air, then the
+    // greeting's second line folded into the first with the name
+    // kept -- "Good evening, Harvey" rather than a nameless hello.
+    widgets
+        .quote_box
+        .set_margin_top(if fit.quote_tight { 10 } else { 28 });
+    widgets
+        .quote_src
+        .set_margin_top(if fit.quote_tight { 4 } else { 8 });
+    if fit.one_line {
+        widgets
+            .greet_line
+            .set_label(&format!("{}, {}", greeting_line(), GREETING_NAME));
+        widgets.greet_name.set_visible(false);
+    } else {
+        widgets.greet_line.set_label(&greeting_line());
+        widgets.greet_name.set_visible(true);
     }
 }
 
@@ -1595,6 +1811,38 @@ mod tests {
     /// B13: the placeholder must stay a real text/attribution pair, so
     /// §63's element never renders with an empty byline while the real
     /// source is being settled.
+    #[test]
+    fn the_ladder_stops_at_the_first_rung_that_fits() {
+        // The owner's tile: 783 of page in 711 of room. One row
+        // window (56) is not enough -- 727 still stands over -- so
+        // the second rung answers and the ruler never shrinks.
+        assert_eq!(Fit::target(783, 711), 2);
+        // A room taller than the page compresses nothing at all.
+        assert_eq!(Fit::target(783, 1000), 0);
+        // One row's room short: the first rung alone answers.
+        assert_eq!(Fit::target(783, 760), 1);
+        // Below the floor: the last rung, and the shell scroller
+        // takes over from there.
+        assert_eq!(Fit::target(783, 400), 7);
+    }
+
+    #[test]
+    fn the_rungs_walk_in_the_ruled_order() {
+        for step in 0..=7 {
+            assert_eq!(Fit::from_step(step).step(), step);
+        }
+        // Rows before ruler, ruler before text, caption last.
+        assert_eq!(Fit::from_step(2).band, crate::widgets::shelf::AREA_H);
+        assert_eq!(Fit::from_step(3).band, 300);
+        assert_eq!(Fit::from_step(4).band, 260);
+        assert!(!Fit::from_step(4).quote_tight);
+        assert!(Fit::from_step(5).quote_tight);
+        assert!(!Fit::from_step(5).one_line);
+        assert!(Fit::from_step(6).one_line);
+        assert!(Fit::from_step(6).with_caption);
+        assert!(!Fit::from_step(7).with_caption);
+    }
+
     #[test]
     fn placeholder_quote_has_text_and_attribution() {
         assert!(!PLACEHOLDER_QUOTE.0.is_empty());

@@ -1,402 +1,286 @@
-diff --git a/src/app.rs b/src/app.rs
-index 13a9e13..e0b8c80 100644
---- a/src/app.rs
-+++ b/src/app.rs
-@@ -452,9 +452,7 @@ impl AppModel {
-                         // instead of resetting the fraction inside it.
-                         HomeOut::Read { book_id } => AppMsg::OpenReader { book_id },
-                         // The nothing-in-progress face's pill (§64).
--                        HomeOut::OpenLibrary => {
--                            AppMsg::Push(Route::Module(NavItem::Library))
--                        }
-+                        HomeOut::OpenLibrary => AppMsg::Push(Route::Module(NavItem::Library)),
-                     },
-                 );
-                 PageSlot::Home(ctrl)
-diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 71f1d27..ef9165b 100644
---- a/src/pages/home.rs
-+++ b/src/pages/home.rs
-@@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
-         "2d",
-         false,
-     ),
--    ("Earthsea", "A new edition appeared at the source", "3d", false),
-+    (
-+        "Earthsea",
-+        "A new edition appeared at the source",
-+        "3d",
-+        false,
-+    ),
-     (
-         "The Left Hand of Darkness",
-         "Cover updated at the source",
-@@ -126,7 +131,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
-         false,
-     ),
-     ("Dune", "Synopsis updated at the source", "6d", false),
--    ("The Tombs of Atuan", "New edition listed at the source", "1w", false),
-+    (
-+        "The Tombs of Atuan",
-+        "New edition listed at the source",
-+        "1w",
-+        false,
-+    ),
-     (
-         "The Farthest Shore",
-         "The source saved a new chapter",
-@@ -418,7 +428,6 @@ impl HomePageModel {
-             }
-         }
-     }
--
- }
- 
- #[relm4::component(pub)]
-@@ -654,18 +663,18 @@ impl Component for HomePageModel {
-         let fit_sender = sender.clone();
-         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
-         // One connection per built page: map can fire again for the
--            // same root (an unmap/map round trip), and a second
--            // connect_changed on the shell's shared adjustment would
--            // double every eval and every queued send.
--            let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
--            // Cleared when this root is destroyed, so a send queued
--            // by a teardown beat stands down instead of reaching a
--            // controller the shell has already dropped (relm4 aborts
--            // the process on input to a shutdown runtime).
--            let alive = std::rc::Rc::new(std::cell::Cell::new(true));
--            let alive_destroy = alive.clone();
--            root.connect_destroy(move |_| alive_destroy.set(false));
--            root.connect_map(move |w| {
-+        // same root (an unmap/map round trip), and a second
-+        // connect_changed on the shell's shared adjustment would
-+        // double every eval and every queued send.
-+        let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
-+        // Cleared when this root is destroyed, so a send queued
-+        // by a teardown beat stands down instead of reaching a
-+        // controller the shell has already dropped (relm4 aborts
-+        // the process on input to a shutdown runtime).
-+        let alive = std::rc::Rc::new(std::cell::Cell::new(true));
-+        let alive_destroy = alive.clone();
-+        root.connect_destroy(move |_| alive_destroy.set(false));
-+        root.connect_map(move |w| {
-             if mapped.get() {
-                 return;
-             }
-@@ -746,7 +755,6 @@ impl Component for HomePageModel {
- 
-         let widgets = view_output!();
- 
--
-         // §57's bar and box and §62's timeline (B21): all three come from
-         // widget modules and go into the hosts the view reserves for them, the
-         // way the shelf and the book card do. The bar and the box are wired to
-@@ -837,9 +845,7 @@ impl Component for HomePageModel {
-             ["Date finished", "Colour", "Rating", "Length", "Author"]
-                 .iter()
-                 .map(|label| {
--                    crate::widgets::dropdown::DropdownOption::new(format!(
--                        "Arrange by · {label}"
--                    ))
-+                    crate::widgets::dropdown::DropdownOption::new(format!("Arrange by · {label}"))
-                 })
-                 .collect(),
-             model.arrange,
-@@ -1359,7 +1365,12 @@ fn paint_right(
-     }
- 
-     let Some(face) = face else {
--        host.append(&build_book_card(&cards[current], current, cards.len(), sender));
-+        host.append(&build_book_card(
-+            &cards[current],
-+            current,
-+            cards.len(),
-+            sender,
-+        ));
-         host.append(&build_pager(cards, current, sender));
-         return;
-     };
-@@ -1459,12 +1470,14 @@ fn arm_quiet(
-     // The closure moves what it captures, so it gets clones of its own
-     // and the originals stay here to store the source id.
-     let quiet_cb = quiet.clone();
--    let id =
--        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(SCROLL_QUIET_MS), move || {
--        locked.set(false);
--        pending.set(0.0);
--        *quiet_cb.borrow_mut() = None;
--    });
-+    let id = gtk::glib::timeout_add_local_once(
-+        std::time::Duration::from_millis(SCROLL_QUIET_MS),
-+        move || {
-+            locked.set(false);
-+            pending.set(0.0);
-+            *quiet_cb.borrow_mut() = None;
-+        },
-+    );
-     *quiet.borrow_mut() = Some(id);
- }
- 
-diff --git a/src/pages/library.rs b/src/pages/library.rs
-index 9dfeb37..d9f43dd 100644
---- a/src/pages/library.rs
-+++ b/src/pages/library.rs
-@@ -32,7 +32,9 @@ pub enum LibraryOut {
-     /// quick link is the door that replaces it.
-     Shelves,
-     /// One shelf's own page.
--    Shelf { shelf_id: i64 },
-+    Shelf {
-+        shelf_id: i64,
-+    },
-     Book {
-         book_id: i64,
-     },
-@@ -202,7 +204,12 @@ fn apply_snapshot(
-     // sphere (§52) join above and beside this section when the later
-     // unit builds them; until then the list takes the row alone.
-     if !snap.recently_added.is_empty() {
--        let (section, list) = plain_section("Recently added", "All books ›", LibraryOut::Section(LibrarySection::AllBooks), sender);
-+        let (section, list) = plain_section(
-+            "Recently added",
-+            "All books ›",
-+            LibraryOut::Section(LibrarySection::AllBooks),
-+            sender,
-+        );
-         for (i, book) in snap.recently_added.iter().enumerate() {
-             if i > 0 {
-                 list.append(&hairline());
-@@ -263,7 +270,13 @@ fn apply_snapshot(
-         grid.set_hexpand(true);
-         for (i, series) in snap.series.iter().enumerate() {
-             let segments = snap.series_segments.get(i).cloned().unwrap_or_default();
--            grid.attach(&series_row(series, &segments, sender), (i % 2) as i32, (i / 2) as i32, 1, 1);
-+            grid.attach(
-+                &series_row(series, &segments, sender),
-+                (i % 2) as i32,
-+                (i / 2) as i32,
-+                1,
-+                1,
-+            );
-         }
-         host.append(&grid);
-         body.append(&section);
-@@ -365,15 +378,35 @@ fn masthead(snap: &MyLibrarySnapshot, sender: &ComponentSender<LibraryPageModel>
-     let numerals = gtk::Box::new(gtk::Orientation::Horizontal, 48);
-     let hours = stats.total_seconds / 3600;
-     for (caption, value, unit) in [
--        ("Books", stats.total_books.to_string(), if stats.total_books == 1 { "book" } else { "books" }),
--        ("Finished", stats.finished.to_string(), if stats.finished == 1 { "book" } else { "books" }),
--        ("Time read", hours.to_string(), if hours == 1 { "hour" } else { "hours" }),
-+        (
-+            "Books",
-+            stats.total_books.to_string(),
-+            if stats.total_books == 1 {
-+                "book"
-+            } else {
-+                "books"
-+            },
-+        ),
-+        (
-+            "Finished",
-+            stats.finished.to_string(),
-+            if stats.finished == 1 { "book" } else { "books" },
-+        ),
-+        (
-+            "Time read",
-+            hours.to_string(),
-+            if hours == 1 { "hour" } else { "hours" },
-+        ),
-     ] {
-         numerals.append(&numeral_block(caption, &value, unit));
-     }
-     right.append(&numerals);
- 
--    let link = link_button("All analytics ›", LibraryOut::Section(LibrarySection::Analytics), sender);
-+    let link = link_button(
-+        "All analytics ›",
-+        LibraryOut::Section(LibrarySection::Analytics),
-+        sender,
-+    );
-     link.set_halign(gtk::Align::End);
-     right.append(&link);
-     head.append(&right);
-@@ -484,12 +517,7 @@ fn arrow_button(glyph: &str) -> gtk::Button {
- 
- /// The arrows step the row one card at a time and grey out at the
- /// ends (§53: the left one stands at 40% at the start).
--fn wire_arrows(
--    scroller: &gtk::ScrolledWindow,
--    left: &gtk::Button,
--    right: &gtk::Button,
--    step: i32,
--) {
-+fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::Button, step: i32) {
-     let hadj = scroller.hadjustment();
-     // One judge closure per hook: the sensitivity refresh needs the
-     // adjustment and both arrows, and neither gtk hook can share a
-@@ -606,7 +634,11 @@ fn shelf_card(row: &MyLibraryShelf, sender: &ComponentSender<LibraryPageModel>)
-     let count = gtk::Label::new(Some(&format!(
-         "{} {}",
-         row.shelf.book_count,
--        if row.shelf.book_count == 1 { "book" } else { "books" }
-+        if row.shelf.book_count == 1 {
-+            "book"
-+        } else {
-+            "books"
-+        }
-     )));
-     count.add_css_class("kalam-mylibrary-meta");
-     count.set_halign(gtk::Align::Start);
-@@ -729,11 +761,7 @@ fn series_row(
-         .iter()
-         .filter(|s| **s == SegmentState::Read)
-         .count();
--    let meta = gtk::Label::new(Some(&format!(
--        "{} of {} chapters",
--        read,
--        segments.len()
--    )));
-+    let meta = gtk::Label::new(Some(&format!("{} of {} chapters", read, segments.len())));
-     meta.add_css_class("kalam-mylibrary-meta");
-     meta.set_halign(gtk::Align::Start);
-     text.append(&meta);
-@@ -778,7 +806,12 @@ fn highlight_card(
-     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-     card.append(&title);
- 
--    let day = pretty_day(annotation.created_at.get(..10).unwrap_or(&annotation.created_at));
-+    let day = pretty_day(
-+        annotation
-+            .created_at
-+            .get(..10)
-+            .unwrap_or(&annotation.created_at),
-+    );
-     let meta = gtk::Label::new(Some(&day));
-     meta.add_css_class("kalam-mylibrary-meta");
-     meta.set_halign(gtk::Align::Start);
-@@ -796,7 +829,10 @@ fn highlight_card(
- 
- /// One author tile (§53): a 64 circle of initials, the name and a
- /// count, 146 wide.
--fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSender<LibraryPageModel>) -> gtk::Box {
-+fn author_tile(
-+    entry: &crate::service::AuthorIndexEntry,
-+    sender: &ComponentSender<LibraryPageModel>,
-+) -> gtk::Box {
-     let tile = gtk::Box::new(gtk::Orientation::Vertical, 6);
-     tile.set_size_request(AUTHOR_W, -1);
-     tile.set_valign(gtk::Align::Start);
-@@ -817,7 +853,11 @@ fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSende
-     let meta = gtk::Label::new(Some(&format!(
-         "{} {}",
-         entry.book_count,
--        if entry.book_count == 1 { "book" } else { "books" }
-+        if entry.book_count == 1 {
-+            "book"
-+        } else {
-+            "books"
-+        }
-     )));
-     meta.add_css_class("kalam-mylibrary-meta");
-     meta.set_halign(gtk::Align::Center);
-diff --git a/src/service.rs b/src/service.rs
-index 3a9e698..496c3d0 100644
---- a/src/service.rs
-+++ b/src/service.rs
-@@ -56,9 +56,9 @@ use crate::db::{
-     ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
- };
- use crate::models::{
--    Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER, COMIC_SERIES_FIELD_CREDITS,
--    COMIC_SERIES_FIELD_DESCRIPTION, COMIC_SERIES_FIELD_END_DATE, COMIC_SERIES_FIELD_GENRES,
--    COMIC_SERIES_FIELD_KNOWN_CHAPTERS, COMIC_SERIES_FIELD_KNOWN_VOLUMES,
-+    Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
-+    COMIC_SERIES_FIELD_CREDITS, COMIC_SERIES_FIELD_DESCRIPTION, COMIC_SERIES_FIELD_END_DATE,
-+    COMIC_SERIES_FIELD_GENRES, COMIC_SERIES_FIELD_KNOWN_CHAPTERS, COMIC_SERIES_FIELD_KNOWN_VOLUMES,
-     COMIC_SERIES_FIELD_MEDIA_TYPE, COMIC_SERIES_FIELD_ORIGINAL_TITLE, COMIC_SERIES_FIELD_PUBLISHED,
-     COMIC_SERIES_FIELD_PUBLISHER, COMIC_SERIES_FIELD_SERIALIZATION, COMIC_SERIES_FIELD_STATUS,
-     COMIC_SERIES_FIELD_TITLE,
-diff --git a/src/widgets/search_box.rs b/src/widgets/search_box.rs
-index 5e523a3..180295a 100644
---- a/src/widgets/search_box.rs
-+++ b/src/widgets/search_box.rs
-@@ -162,11 +162,7 @@ impl SearchItem {
- /// Hang the box under `bar` and wire it to the bar's field, count and picker.
- /// `items` is the dummy library the box filters; `history` is the dummy recent
- /// list (decision 197), which the crosses and Clear really do edit.
--pub fn search_box(
--    bar: &SearchBar,
--    items: &[SearchItem],
--    history: &[String],
--) -> gtk::Box {
-+pub fn search_box(bar: &SearchBar, items: &[SearchItem], history: &[String]) -> gtk::Box {
-     // Not a GtkPopover, and run 42893860400 is the reason: popup() on the
-     // popover died mid-call under headless sway (home_box:before2 logged,
-     // home_box:after2 never, the unflushed log buffer taking the line with
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
-index 7b4d331..e5c50fe 100644
+index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
 +++ b/src/widgets/shelf.rs
-@@ -50,10 +50,15 @@ pub fn order_books(books: &[ShelfBook], dates: &[i64], arrange: Arrange) -> Vec<
-     match arrange {
-         Arrange::Date => idx.sort_by_key(|i| dates[*i]),
-         Arrange::Colour => idx.sort_by(|a, b| {
--            hue(books[*a].colour).partial_cmp(&hue(books[*b].colour)).unwrap_or(std::cmp::Ordering::Equal)
-+            hue(books[*a].colour)
-+                .partial_cmp(&hue(books[*b].colour))
-+                .unwrap_or(std::cmp::Ordering::Equal)
-         }),
-         Arrange::Rating => idx.sort_by(|a, b| {
--            books[*b].rating.partial_cmp(&books[*a].rating).unwrap_or(std::cmp::Ordering::Equal)
-+            books[*b]
-+                .rating
-+                .partial_cmp(&books[*a].rating)
-+                .unwrap_or(std::cmp::Ordering::Equal)
-         }),
-         Arrange::Length => idx.sort_by_key(|i| std::cmp::Reverse(books[*i].pages)),
-         Arrange::Author => idx.sort_by_key(|i| books[*i].author),
-@@ -98,20 +103,146 @@ pub struct ShelfBook {
- pub fn showcase_shelf() -> Vec<ShelfBook> {
-     use ShelfBook as B;
-     vec![
--        B { title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", days_ago: 452, pages: 304, colour: (0.42, 0.50, 0.62), rating: 4.5, took_days: 148, note: "The north kept getting colder as she read it." },
--        B { title: "Piranesi", author: "Susanna Clarke", days_ago: 418, pages: 245, colour: (0.55, 0.47, 0.42), rating: 4.0, took_days: 96, note: "A house of staircases; she still draws them." },
--        B { title: "Wolf Hall", author: "Hilary Mantel", days_ago: 372, pages: 653, colour: (0.36, 0.30, 0.26), rating: 4.5, took_days: 210, note: "Cromwell's quiet, and the court's noise." },
--        B { title: "Kindred", author: "Octavia E. Butler", days_ago: 330, pages: 287, colour: (0.62, 0.36, 0.30), rating: 5.0, took_days: 61, note: "Time would not sit still for her either." },
--        B { title: "Blindsight", author: "Peter Watts", days_ago: 291, pages: 384, colour: (0.30, 0.42, 0.44), rating: 4.0, took_days: 44, note: "The scramblebirds are still in her head." },
--        B { title: "A Wizard of Earthsea", author: "Ursula K. Le Guin", days_ago: 244, pages: 183, colour: (0.47, 0.52, 0.38), rating: 4.5, took_days: 30, note: "The first word of the whole shelf." },
--        B { title: "The Dispossessed", author: "Ursula K. Le Guin", days_ago: 198, pages: 387, colour: (0.52, 0.40, 0.50), rating: 5.0, took_days: 77, note: "Anarchy, and the cost of holding it." },
--        B { title: "Solaris", author: "Stanisław Lem", days_ago: 151, pages: 204, colour: (0.35, 0.45, 0.55), rating: 4.0, took_days: 58, note: "The ocean thought back at them." },
--        B { title: "Wayward Pines", author: "Blake Crouch", days_ago: 96, pages: 320, colour: (0.60, 0.30, 0.26), rating: 3.5, took_days: 25, note: "Read in one night, lights on." },
--        B { title: "Pines", author: "Blake Crouch", days_ago: 88, pages: 320, colour: (0.28, 0.38, 0.32), rating: 4.0, took_days: 19, note: "Read in one night, lights on." },
--        B { title: "Ubik", author: "Philip K. Dick", days_ago: 61, pages: 272, colour: (0.58, 0.44, 0.36), rating: 4.5, took_days: 41, note: "Every ending felt like a door." },
--        B { title: "Dune", author: "Frank Herbert", days_ago: 34, pages: 688, colour: (0.66, 0.50, 0.30), rating: 5.0, took_days: 132, note: "The desert, and the worm, and the wait." },
--        B { title: "The Tombs of Atuan", author: "Ursula K. Le Guin", days_ago: 21, pages: 163, colour: (0.44, 0.36, 0.44), rating: 4.0, took_days: 24, note: "The tombs were quieter than the living." },
--        B { title: "The Farthest Shore", author: "Ursula K. Le Guin", days_ago: 9, pages: 259, colour: (0.32, 0.44, 0.50), rating: 4.5, took_days: 33, note: "Dragonflight, at last, and earned." },
-+        B {
-+            title: "The Left Hand of Darkness",
-+            author: "Ursula K. Le Guin",
-+            days_ago: 452,
-+            pages: 304,
-+            colour: (0.42, 0.50, 0.62),
-+            rating: 4.5,
-+            took_days: 148,
-+            note: "The north kept getting colder as she read it.",
-+        },
-+        B {
-+            title: "Piranesi",
-+            author: "Susanna Clarke",
-+            days_ago: 418,
-+            pages: 245,
-+            colour: (0.55, 0.47, 0.42),
-+            rating: 4.0,
-+            took_days: 96,
-+            note: "A house of staircases; she still draws them.",
-+        },
-+        B {
-+            title: "Wolf Hall",
-+            author: "Hilary Mantel",
-(truncated: 401 further diff lines not committed)
---- run 46757526546 ---
+@@ -262,8 +262,18 @@ const MIN_GAP_YEARS: f64 = 6.0;
+ const READOUT_MS: u64 = 900;
+ 
+ const MONTHS: [&str; 12] = [
+-    "January", "February", "March", "April", "May", "June", "July",
+-    "August", "September", "October", "November", "December",
++    "January",
++    "February",
++    "March",
++    "April",
++    "May",
++    "June",
++    "July",
++    "August",
++    "September",
++    "October",
++    "November",
++    "December",
+ ];
+ 
+ /// Day number (unix days) of a date; the ruler's only clock.
+@@ -521,8 +531,7 @@ pub fn shelf_ruler(
+             cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
+             cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
+             cr.stroke().ok();
+-            let layout =
+-                widget.create_pango_layout(Some("Your first finished book stands here."));
++            let layout = widget.create_pango_layout(Some("Your first finished book stands here."));
+             set_font(&layout, "Playfair Display", 18.0, false);
+             let (w, _) = layout.size();
+             cr.move_to(
+@@ -536,7 +545,12 @@ pub fn shelf_ruler(
+             return;
+         }
+ 
+-        let view = View { anchors: &anchors, pan, zoom: st.zoom, height };
++        let view = View {
++            anchors: &anchors,
++            pan,
++            zoom: st.zoom,
++            height,
++        };
+         let mut geom = draw_geom.borrow_mut();
+         geom.bars.clear();
+         geom.labels.clear();
+@@ -591,11 +605,13 @@ pub fn shelf_ruler(
+     // pill below keeps the original.
+     let readout_label = readout_label();
+     let scroll_label = readout_label.clone();
+-    let controller =
+-        gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
++    let controller = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+     controller.connect_scroll(move |ctrl, _dx, dy| {
+         let mut st = scroll_state.borrow_mut();
+-        if ctrl.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
++        if ctrl
++            .current_event_state()
++            .contains(gdk::ModifierType::CONTROL_MASK)
++        {
+             let next = match st.zoom {
+                 Zoom::Weeks if dy > 0.0 => Zoom::Months,
+                 Zoom::Months if dy < 0.0 => Zoom::Weeks,
+@@ -712,8 +728,13 @@ pub fn shelf_ruler(
+     popover.set_child(Some(&card_box));
+ 
+     let fill_card: std::rc::Rc<dyn Fn(usize)> = {
+-        let (title_l, author_l, stars_l, date_l, note_l) =
+-            (title_l.clone(), author_l.clone(), stars_l.clone(), date_l.clone(), note_l.clone());
++        let (title_l, author_l, stars_l, date_l, note_l) = (
++            title_l.clone(),
++            author_l.clone(),
++            stars_l.clone(),
++            date_l.clone(),
++            note_l.clone(),
++        );
+         let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
+         let cc = cover_colour.clone();
+         let cover = cover.clone();
+@@ -755,10 +776,7 @@ pub fn shelf_ruler(
+             }
+             let rect = {
+                 let g = geom.borrow();
+-                g.bars
+-                    .iter()
+-                    .copied()
+-                    .find(|r| r.4 == i && r.2 > 0.0)
++                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
+             };
+             let Some((x, y, len, thick, _)) = rect else {
+                 return;
+@@ -859,7 +877,11 @@ pub fn shelf_ruler(
+         if let Some((yy, mm)) = label {
+             let next = {
+                 let mut st = c_state.borrow_mut();
+-                st.filter = if st.filter == Some((yy, mm)) { None } else { Some((yy, mm)) };
++                st.filter = if st.filter == Some((yy, mm)) {
++                    None
++                } else {
++                    Some((yy, mm))
++                };
+                 st.filter
+             };
+             apply_filter(next, &c_pill, &c_caption);
+@@ -913,44 +935,43 @@ pub fn shelf_ruler(
+         let k_cancel = k_cancel.clone();
+         let k_pop = k_pop.clone();
+         keys.connect_key_pressed(move |_c, key, _code, _mod| {
+-        use gtk::gdk::Key;
+-        match key {
+-            Key::Right | Key::Down | Key::Left | Key::Up => {
+-                let mut st = k_state.borrow_mut();
+-                st.selected = Some(match (st.selected, key) {
+-                    (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
+-                    (Some(i), _) => i.saturating_sub(1),
+-                    (None, _) => 0,
+-                });
+-                // The shelf opens at Today; walking toward older
+-                // books pans them into the window.
+-                if let Some(sel) = st.selected {
+-                    scroll_to_show(&mut st, &k_dates, sel, band);
++            use gtk::gdk::Key;
++            match key {
++                Key::Right | Key::Down | Key::Left | Key::Up => {
++                    let mut st = k_state.borrow_mut();
++                    st.selected = Some(match (st.selected, key) {
++                        (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
++                        (Some(i), _) => i.saturating_sub(1),
++                        (None, _) => 0,
++                    });
++                    // The shelf opens at Today; walking toward older
++                    // books pans them into the window.
++                    if let Some(sel) = st.selected {
++                        scroll_to_show(&mut st, &k_dates, sel, band);
++                    }
++                    drop(st);
++                    k_area.queue_draw();
++                    gtk::glib::Propagation::Stop
+                 }
+-                drop(st);
+-                k_area.queue_draw();
+-                gtk::glib::Propagation::Stop
+-            }
+-            Key::Return | Key::KP_Enter => {
+-                let sel = k_state.borrow().selected;
+-                if let Some(i) = sel {
+-                    k_cancel();
+-                    k_fill(i);
+-                    k_show(i);
++                Key::Return | Key::KP_Enter => {
++                    let sel = k_state.borrow().selected;
++                    if let Some(i) = sel {
++                        k_cancel();
++                        k_fill(i);
++                        k_show(i);
++                    }
++                    gtk::glib::Propagation::Stop
+                 }
+-                gtk::glib::Propagation::Stop
+-            }
+-            Key::Escape => {
+-                k_pop.popdown();
+-                gtk::glib::Propagation::Stop
++                Key::Escape => {
++                    k_pop.popdown();
++                    gtk::glib::Propagation::Stop
++                }
++                _ => gtk::glib::Propagation::Proceed,
+             }
+-            _ => gtk::glib::Propagation::Proceed,
+-        }
+         });
+         root.add_controller(keys);
+     });
+ 
+-
+     // CI's photograph of the keyboard path (B38): the lever does
+     // what three Downs and an Enter would -- select a bar and open
+     // its card -- because the harness sends no arrows of its own.
+@@ -975,7 +996,8 @@ pub fn shelf_ruler(
+     // book, the way a resting pointer would -- but only once the
+     // widget is inside a mapped window, or the popover has no
+     // surface to open onto.
+-    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
++    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
++        .map_err(|_| ())
+         .and_then(|v| v.parse::<usize>().map_err(|_| ()))
+     {
+         let h_state = state.clone();
+@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
+     } else {
+         area.connect_map(move |_| {
+             let beat = beat.clone();
+-            gtk::glib::timeout_add_local_once(
+-                std::time::Duration::from_millis(300),
+-                move || beat(),
+-            );
++            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
++                beat()
++            });
+         });
+     }
+ }
+@@ -1106,9 +1127,21 @@ fn round_rect(cr: &gtk::cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64)
+     cr.line_to(x + w, y + h - r);
+     cr.arc(x + w - r, y + h - r, r, 0.0, std::f64::consts::FRAC_PI_2);
+     cr.line_to(x + r, y + h);
+-    cr.arc(x + r, y + h - r, r, std::f64::consts::FRAC_PI_2, std::f64::consts::PI);
++    cr.arc(
++        x + r,
++        y + h - r,
++        r,
++        std::f64::consts::FRAC_PI_2,
++        std::f64::consts::PI,
++    );
+     cr.line_to(x, y + r);
+-    cr.arc(x + r, y + r, r, std::f64::consts::PI, 3.0 * std::f64::consts::FRAC_PI_2);
++    cr.arc(
++        x + r,
++        y + r,
++        r,
++        std::f64::consts::PI,
++        3.0 * std::f64::consts::FRAC_PI_2,
++    );
+     cr.close_path();
+ }
+ 
+@@ -1132,8 +1165,7 @@ fn anchors_for(zoom: Zoom, dates: &[i64], today: i64, area_h: f64) -> Vec<(i64,
+ /// off charts.rs already uses (B38).
+ fn hex(s: &str) -> (f64, f64, f64) {
+     let bytes = s.trim_start_matches('#');
+-    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
+-        .unwrap_or(0x88_88_88);
++    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16).unwrap_or(0x88_88_88);
+     (
+         ((v >> 16) & 255) as f64 / 255.0,
+         ((v >> 8) & 255) as f64 / 255.0,
+@@ -1162,7 +1194,12 @@ fn draw_ticks(
+     geom: &mut Geom,
+     fx: &Fx,
+ ) {
+-    let View { anchors, pan, zoom, height } = *view;
++    let View {
++        anchors,
++        pan,
++        zoom,
++        height,
++    } = *view;
+     let (dim, text) = (pal.dim, pal.text);
+     let (y0, y1) = match (anchors.first(), anchors.last()) {
+         (Some(a), Some(b)) => (a.0.min(b.0), a.0.max(b.0)),
+@@ -1254,8 +1291,7 @@ fn draw_ticks(
+                         cr.line_to(AXIS_X + len, y);
+                         cr.stroke().ok();
+                         if weekday == 0 {
+-                            let layout =
+-                                widget.create_pango_layout(Some(&dom.to_string()));
++                            let layout = widget.create_pango_layout(Some(&dom.to_string()));
+                             set_font(&layout, "DM Sans", 11.0, false);
+                             cr.move_to(AXIS_X + 18.0, y - 6.0);
+                             cr.set_source_rgba(dim.0, dim.1, dim.2, 0.8);
+@@ -1372,13 +1408,13 @@ fn draw_dots(cr: &gtk::cairo::Context, ys: &[f64], view: &View<'_>, pal: &Palett
+     }
+ }
+ 
+-fn draw_today(
+-    cr: &gtk::cairo::Context,
+-    widget: &gtk::Widget,
+-    view: &View<'_>,
+-    pal: &Palette,
+-) {
+-    let View { anchors, pan, height, .. } = *view;
++fn draw_today(cr: &gtk::cairo::Context, widget: &gtk::Widget, view: &View<'_>, pal: &Palette) {
++    let View {
++        anchors,
++        pan,
++        height,
++        ..
++    } = *view;
+     let (accent, bg) = (pal.accent, pal.bg);
+     let today = today_day();
+     let y = map_date(anchors, today, pan);
+--- run 46758083229 ---

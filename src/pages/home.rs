@@ -655,15 +655,25 @@ impl Component for HomePageModel {
         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
         root.connect_map(move |w| {
             eprintln!("fit-map: root mapped, walking to the scroller");
-            let Some(host) = w.parent() else {
-                eprintln!("fit-map: no parent");
-                return;
-            };
-            let Some(scroller) = host
-                .parent()
-                .and_then(|p| p.downcast::<gtk::ScrolledWindow>().ok())
-            else {
-                eprintln!("fit-map: parent's parent is not a ScrolledWindow");
+            // Walk up to the shell scroller rather than assume the
+            // chain: a ScrolledWindow slips a Viewport between itself
+            // and a child that is not natively scrollable, so the
+            // page's grandparent is a Viewport, not the scroller
+            // (B41's first probe cycle learned that the hard way).
+            let mut cur = w.parent();
+            let mut scroller = None;
+            for _ in 0..4 {
+                let Some(p) = cur else { break };
+                match p.clone().downcast::<gtk::ScrolledWindow>() {
+                    Ok(sw) => {
+                        scroller = Some(sw);
+                        break;
+                    }
+                    Err(p) => cur = p.parent(),
+                }
+            }
+            let Some(scroller) = scroller else {
+                eprintln!("fit-map: no scroller above the page root");
                 return;
             };
             eprintln!("fit-map: scroller found, connecting");

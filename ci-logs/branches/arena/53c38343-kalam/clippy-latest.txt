@@ -1,4 +1,4 @@
-src/pages/library.rs:39:5: [1m[91merror[0m: variants `BookDialog` and `Read` are never constructed
+src/pages/library.rs:41:5: [1m[91merror[0m: variants `BookDialog` and `Read` are never constructed
 src/service.rs:491:12: [1m[91merror[0m: struct `NowReading` is never constructed
 src/service.rs:504:12: [1m[91merror[0m: struct `DashboardFeedRow` is never constructed
 src/service.rs:520:12: [1m[91merror[0m: struct `DashboardSnapshot` is never constructed
@@ -41,16 +41,16 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m chapbook-core v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-core)
 [1m[92m   Compiling[0m yeslogic-fontconfig-sys v6.0.2
 [1m[92m   Compiling[0m font-kit v0.14.3
+[1m[92m    Checking[0m mupdf v0.8.0
 [1m[92m    Checking[0m chapbook-paint v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-paint)
 [1m[92m    Checking[0m chapbook-epub v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-epub)
 [1m[92m    Checking[0m chapbook-layout v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-layout)
 [1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
-[1m[92m    Checking[0m mupdf v0.8.0
 [1m[92m    Checking[0m chapbook-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-reader)
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/pages/library.rs:39:5: [1m[91merror[0m: variants `BookDialog` and `Read` are never constructed
+src/pages/library.rs:41:5: [1m[91merror[0m: variants `BookDialog` and `Read` are never constructed
 src/service.rs:491:12: [1m[91merror[0m: struct `NowReading` is never constructed
 src/service.rs:504:12: [1m[91merror[0m: struct `DashboardFeedRow` is never constructed
 src/service.rs:520:12: [1m[91merror[0m: struct `DashboardSnapshot` is never constructed
@@ -80,4 +80,4 @@ src/service.rs:525:9: [1m[91merror[0m: fields `now_reading`, `recent`, `quote
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
---- run 46757526546 ---
+--- run 46758083229 ---

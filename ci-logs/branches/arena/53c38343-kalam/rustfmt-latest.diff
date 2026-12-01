@@ -14,7 +14,7 @@ index 01c4f95..e95cb5e 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 556b9c3..656e9b1 100644
+index 8f71278..0368625 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -53,7 +53,7 @@ index 556b9c3..656e9b1 100644
  }
  
  #[relm4::component(pub)]
-@@ -690,7 +699,6 @@ impl Component for HomePageModel {
+@@ -706,7 +715,6 @@ impl Component for HomePageModel {
  
          let widgets = view_output!();
  
@@ -61,7 +61,7 @@ index 556b9c3..656e9b1 100644
          // §57's bar and box and §62's timeline (B21): all three come from
          // widget modules and go into the hosts the view reserves for them, the
          // way the shelf and the book card do. The bar and the box are wired to
-@@ -781,9 +789,7 @@ impl Component for HomePageModel {
+@@ -797,9 +805,7 @@ impl Component for HomePageModel {
              ["Date finished", "Colour", "Rating", "Length", "Author"]
                  .iter()
                  .map(|label| {
@@ -72,7 +72,7 @@ index 556b9c3..656e9b1 100644
                  })
                  .collect(),
              model.arrange,
-@@ -1303,7 +1309,12 @@ fn paint_right(
+@@ -1319,7 +1325,12 @@ fn paint_right(
      }
  
      let Some(face) = face else {
@@ -86,7 +86,7 @@ index 556b9c3..656e9b1 100644
          host.append(&build_pager(cards, current, sender));
          return;
      };
-@@ -1403,12 +1414,14 @@ fn arm_quiet(
+@@ -1419,12 +1430,14 @@ fn arm_quiet(
      // The closure moves what it captures, so it gets clones of its own
      // and the originals stay here to store the source id.
      let quiet_cb = quiet.clone();
@@ -399,4 +399,4 @@ index 7b4d331..e5c50fe 100644
                  return;
 @@ -728,7 +877,11 @@ pub fn shelf_ruler(
 (truncated: 190 further diff lines not committed)
---- run 46714870143 ---
+--- run 46718905794 ---

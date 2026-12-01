@@ -159,7 +159,13 @@ fi
 if [ -n "$SETTINGS_EMPTY_DICTS" ]; then
   SEED_ARGS+=(--settings-empty-dicts)
 fi
-if ! python3 docs/ci/seed-library.py "${SEED_ARGS[@]}" 2>&1 | tee -a "$REPORT"; then
+# PIPESTATUS, not the pipeline's status: tee always succeeds, so the
+# old test never saw the seeder fail -- a crashing fixture (B48's
+# first cycle) sailed through into a launch against a half-built
+# catalog. The exit 0 stays: a seeding problem is reported, not
+# failed, by long-standing policy of this harness.
+python3 docs/ci/seed-library.py "${SEED_ARGS[@]}" 2>&1 | tee -a "$REPORT"
+if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   say "FATAL: seeding failed"
   exit 0
 fi

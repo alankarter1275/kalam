@@ -1,138 +1,101 @@
-[timing] startup_fonts           4.1 ms
-[timing] startup_gtk_init       81.8 ms
+[timing] startup_fonts           2.8 ms
+[timing] startup_gtk_init       49.6 ms
 
-(process:9042): Gtk-WARNING **: 19:48:53.374: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
-[timing] startup_splash_show      1.9 ms
+(process:10810): Gtk-WARNING **: 20:18:58.683: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+[timing] startup_splash_show      1.3 ms
 [timing] icons_write             0.2 ms
-[timing] icons_theme             0.1 ms
-[timing] icons_init              0.4 ms
-[timing] startup_splash_pump    120.5 ms
-[timing] startup_libraries       0.3 ms
-[timing] startup_db_open        12.3 ms
+[timing] icons_theme             0.0 ms
+[timing] icons_init              0.2 ms
+[timing] startup_splash_pump    120.1 ms
+[timing] startup_libraries       0.2 ms
+[timing] startup_db_open         8.0 ms
 kalam: KALAM_THEME=terracotta-light — applying terracotta-light for this run (not saved)
-[timing] startup_theme          41.8 ms
-[timing] pre_run               263.0 ms
-[timing] route_open:home        37.0 ms
-[timing] startup_first_page     37.0 ms
-[timing] service_home            0.8 ms
+[timing] startup_theme          24.7 ms
+[timing] pre_run               207.1 ms
+[timing] route_open:home        27.8 ms
+[timing] startup_first_page     27.9 ms
+[timing] service_home            0.6 ms
 kalam: KALAM_ROUTE=home — navigating
-[timing] init_done             326.4 ms
-[timing] window_shown          329.4 ms
+[timing] init_done             253.0 ms
+[timing] window_shown          254.9 ms
 fit-map: root mapped, walking to the scroller
 fit-map: scroller found, connecting
 fit-eval: room=0 upper=0 rung=0
 [timing] covers_queued             5
-[timing] home_fill               6.0 ms
+[timing] home_fill               8.0 ms
 [timing] page_cache_miss           1
-[timing] route_open:home         2.4 ms
+[timing] route_open:home         1.4 ms
 fit-map: root mapped, walking to the scroller
 fit-map: scroller found, connecting
 fit-eval: room=0 upper=0 rung=0
-[timing] service_home            0.6 ms
-fit-eval: room=711 upper=746 rung=0
-fit-eval: natural=746 target=1
+[timing] service_home            0.4 ms
+fit-eval: page gone, standing down
 fit-eval: room=711 upper=746 rung=0
 fit-eval: natural=746 target=1
 [timing] render_backend     GskCairoRenderer
-[timing] frame_after:startup_fonts    339.1 ms
-[timing] frame_after:startup_gtk_init    257.3 ms
-[timing] frame_after:startup_splash_show    255.3 ms
-[timing] frame_after:icons_write    250.2 ms
-[timing] frame_after:icons_theme    250.1 ms
-[timing] frame_after:icons_init    250.1 ms
-[timing] frame_after:startup_splash_pump    134.8 ms
-[timing] frame_after:startup_libraries    134.4 ms
-[timing] frame_after:startup_db_open    122.1 ms
-[timing] frame_after:startup_theme     80.3 ms
-[timing] frame_after:pre_run     80.3 ms
-[timing] frame_after:route_open:home     42.5 ms
-[timing] frame_after:startup_first_page     42.5 ms
-[timing] frame_after:service_home     41.7 ms
-[timing] frame_after:init_done     16.9 ms
-[timing] frame_after:window_shown     14.0 ms
-[timing] frame_after:home_fill      4.0 ms
-[timing] frame_after:route_open:home      1.1 ms
+[timing] frame_after:startup_fonts    265.3 ms
+[timing] frame_after:startup_gtk_init    215.6 ms
+[timing] frame_after:startup_splash_show    214.2 ms
+[timing] frame_after:icons_write    211.0 ms
+[timing] frame_after:icons_theme    210.9 ms
+[timing] frame_after:icons_init    210.9 ms
+[timing] frame_after:startup_splash_pump     94.0 ms
+[timing] frame_after:startup_libraries     93.8 ms
+[timing] frame_after:startup_db_open     85.8 ms
+[timing] frame_after:startup_theme     61.0 ms
+[timing] frame_after:pre_run     61.0 ms
+[timing] frame_after:route_open:home     32.6 ms
+[timing] frame_after:startup_first_page     32.6 ms
+[timing] frame_after:service_home     32.0 ms
+[timing] frame_after:init_done     15.2 ms
+[timing] frame_after:window_shown     13.2 ms
+[timing] frame_after:home_fill      2.3 ms
+[timing] frame_after:route_open:home      0.6 ms
 [timing] frame_after:service_home      0.0 ms
-[timing] covers_land             0.2 ms
+[timing] covers_land             0.1 ms
 [timing] covers_gap              0.0 ms
-[timing] covers_land             0.2 ms
+[timing] covers_land             0.1 ms
 [timing] covers_gap              0.0 ms
-[timing] covers_land             0.2 ms
-[timing] covers_queued             2
-[timing] home_fill               2.8 ms
+[timing] covers_land             0.1 ms
+[timing] covers_gap              0.0 ms
+[timing] covers_land             0.1 ms
+[timing] covers_queued             1
+[timing] home_fill               2.0 ms
 [timing] covers_decoded            5
 [timing] covers_thumb              3
 [timing] covers_full               2
-[timing] covers_decode          48.8 ms
-[timing] covers_decode_max      15.8 ms
-fit-eval: room=711 upper=783 rung=1
-fit-eval: natural=839 target=3
-fit-eval: room=711 upper=783 rung=1
-fit-eval: natural=839 target=3
-[timing] covers_decoded            2
+[timing] covers_decode          25.0 ms
+[timing] covers_decode_max       9.1 ms
+[timing] covers_decoded            1
 [timing] covers_thumb              1
-[timing] covers_full               1
-[timing] covers_decode          27.2 ms
-[timing] covers_decode_max      22.7 ms
-[timing] frame_after:covers_land      3.3 ms
-[timing] frame_after:covers_gap      3.3 ms
-[timing] frame_after:covers_land      3.1 ms
-[timing] frame_after:covers_gap      3.1 ms
-[timing] frame_after:covers_land      2.9 ms
+[timing] covers_full               0
+[timing] covers_decode           6.0 ms
+[timing] covers_decode_max       6.0 ms
+fit-eval: page gone, standing down
+fit-eval: room=711 upper=783 rung=1
+fit-eval: natural=839 target=3
+[timing] frame_after:covers_land      2.4 ms
+[timing] frame_after:covers_gap      2.4 ms
+[timing] frame_after:covers_land      2.3 ms
+[timing] frame_after:covers_gap      2.3 ms
+[timing] frame_after:covers_land      2.2 ms
+[timing] frame_after:covers_gap      2.2 ms
+[timing] frame_after:covers_land      2.1 ms
 [timing] frame_after:home_fill      0.1 ms
 [timing] frame_after:covers_decode      0.0 ms
 [timing] frame_after:covers_decode_max      0.0 ms
 [timing] frame_after:covers_decode      0.0 ms
 [timing] frame_after:covers_decode_max      0.0 ms
-[timing] frame_paint:covers_decode_max     52.2 ms
-[timing] covers_land             0.0 ms
-[timing] covers_gap              0.0 ms
 [timing] covers_land             0.1 ms
 [timing] covers_land             0.0 ms
-[timing] covers_gap              0.0 ms
-[timing] covers_land             0.0 ms
-[timing] frame_after:covers_land      0.9 ms
-[timing] frame_after:covers_gap      0.9 ms
-[timing] frame_after:covers_land      0.8 ms
-[timing] frame_after:covers_land      0.8 ms
-[timing] frame_after:covers_gap      0.8 ms
-[timing] frame_after:covers_land      0.8 ms
+[timing] frame_after:covers_land      0.6 ms
+[timing] frame_after:covers_land      0.6 ms
 [timing] home_focus:resting        1
 [timing] home_focus:resting        1
-
-thread 'main' (9042) panicked at /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/relm4-0.11.0/src/channel/component.rs:66:34:
-The runtime of the component was shutdown. Maybe you accidentally dropped a controller?: Fit(Fit { rows: 3, band: 340, quote_tight: false, one_line: false, with_caption: true })
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-thread 'main' (9042) panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:225:5:
-panic in a function that cannot unwind
-stack backtrace:
-   0:     0x617ff6384776 - <unknown>
-   1:     0x617ff4ddf8aa - <unknown>
-   2:     0x617ff638d30c - <unknown>
-   3:     0x617ff635d8c2 - <unknown>
-   4:     0x617ff63798c6 - <unknown>
-   5:     0x617ff6379d1b - <unknown>
-   6:     0x617ff635d9a4 - <unknown>
-   7:     0x617ff6355f29 - <unknown>
-   8:     0x617ff635ea8d - <unknown>
-   9:     0x617ff4ddfe4d - <unknown>
-  10:     0x617ff4ddfdcb - <unknown>
-  11:     0x617ff4ddff57 - <unknown>
-  12:     0x617ff53f0ec7 - <unknown>
-  13:     0x7efd42a55e9b - <unknown>
-  14:     0x7efd42a574d7 - <unknown>
-  15:     0x7efd42a576c3 - g_main_context_iteration
-  16:     0x7efd4190debd - g_application_run
-  17:     0x617ff54609b3 - <unknown>
-  18:     0x617ff59a3307 - <unknown>
-  19:     0x617ff530c7b0 - <unknown>
-  20:     0x617ff5148823 - <unknown>
-  21:     0x617ff579bd29 - <unknown>
-  22:     0x617ff63786b8 - <unknown>
-  23:     0x617ff5372695 - <unknown>
-  24:     0x7efd4082a8c1 - <unknown>
-  25:     0x7efd4082a9d8 - __libc_start_main
-  26:     0x617ff4c51f65 - <unknown>
-  27:                0x0 - <unknown>
-thread caused non-unwinding panic. aborting.
+[timing] thumbs_backfilled        18
+fit-eval: page gone, standing down
+fit-eval: room=711 upper=746 rung=3
+fit-eval: natural=898 target=4
+[timing] thumbs_backfill_done       18
+[timing] startup_dicts        1611.6 ms
+[timing] frame_after:startup_dicts    371.0 ms

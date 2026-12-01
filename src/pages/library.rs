@@ -226,7 +226,17 @@ fn apply_snapshot(
         for shelf in &snap.shelves {
             row.append(&shelf_card(shelf, sender));
         }
+        row.append(&row_spacer());
         body.append(&section);
+        // The fans ask for a size no other surface asks for; without
+        // this the covers stay placeholders for the life of the page
+        // (pitfalls §53).
+        let fan_books: Vec<Book> = snap
+            .shelves
+            .iter()
+            .flat_map(|s| s.covers.clone())
+            .collect();
+        crate::preload::warm_books(&fan_books, 0, FAN_COVER_W, FAN_COVER_H);
     }
 
     // Reading list: the queue as numbered covers.
@@ -241,6 +251,7 @@ fn apply_snapshot(
         for (i, entry) in snap.reading_list.iter().enumerate() {
             row.append(&reading_tile(entry, i, sender));
         }
+        row.append(&row_spacer());
         body.append(&section);
         // Deferred covers need their own decode (pitfalls §53): no
         // other surface asks for this size, so without this the row
@@ -288,6 +299,7 @@ fn apply_snapshot(
         for (annotation, qref) in &snap.highlights {
             row.append(&highlight_card(annotation, qref, sender));
         }
+        row.append(&row_spacer());
         body.append(&section);
     }
 
@@ -303,6 +315,7 @@ fn apply_snapshot(
         for entry in &snap.authors {
             row.append(&author_tile(entry, sender));
         }
+        row.append(&row_spacer());
         body.append(&section);
     }
 }
@@ -589,6 +602,16 @@ fn link_out(out: &LibraryOut) -> LibraryOut {
             author: author.clone(),
         },
     }
+}
+
+/// A sliding row with fewer cards than the window is wide would see
+/// GTK's box hand the spare width to every child -- cards stretched
+/// to fill the glass. One expanding spacer at the end takes it
+/// instead, and collapses to nothing once the row overflows.
+fn row_spacer() -> gtk::Box {
+    let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    spacer.set_hexpand(true);
+    spacer
 }
 
 fn hairline() -> gtk::Separator {

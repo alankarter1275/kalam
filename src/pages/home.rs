@@ -212,7 +212,6 @@ pub enum HomeOut {
     OpenLibrary,
 }
 
-#[derive(Debug)]
 /// B41's compression ladder. Home is a fixed one-page surface: when
 /// the window is shorter than the page, the page gives way in the
 /// ruled order -- Updates' row window first (4, 3, 2), then the
@@ -326,6 +325,7 @@ impl Fit {
     }
 }
 
+#[derive(Debug)]
 pub enum HomeMsg {
     /// The shelf's Arrange by dropdown chose a new order (193).
     Arrange(usize),
@@ -666,8 +666,9 @@ impl Component for HomePageModel {
             let fit_root = fit_root.clone();
             let fit_sender = fit_sender.clone();
             let fit_step = fit_step.clone();
+            let eval_adj = adj.clone();
             let eval = move || {
-                let room = adj.page_size() as i32;
+                let room = eval_adj.page_size() as i32;
                 if room < 50 {
                     return;
                 }
@@ -679,7 +680,8 @@ impl Component for HomePageModel {
                     fit_sender.input(HomeMsg::Fit(Fit::from_step(target)));
                 }
             };
-            adj.connect_changed(move |_| eval());
+            let eval_signal = eval.clone();
+            adj.connect_changed(move |_| eval_signal());
             eval();
         });
 

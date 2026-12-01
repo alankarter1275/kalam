@@ -1577,25 +1577,29 @@ impl Component for AppModel {
             move |_| sync_fold_cue()
         });
         sync_fold_cue();
-        // B40, second half: the page slot's height becomes the
+        // B40, second half: the window's height becomes the page
         // scroller's own height request. Home's content is a stack
         // of fixed-height blocks whose minimum equals their natural
-        // height, and a Box hands a child its minimum even when the
-        // room is shorter -- so without this the scroller's viewport
-        // ends up as tall as the page itself: there is no fold to
-        // report and no wheel answer, and a window shorter than the
-        // page (the owner's ~711px tile) just clips the rest, which
-        // is exactly the "cut off" this unit set out to answer.
-        // Pinning the request to the slot's allocated height gives
-        // the viewport the window's height instead, and the page
-        // scrolls like every other route's. The guard keeps the
-        // request write from re-entering the allocation it was born
-        // in: it writes only when the slot's height actually moved.
+        // height, and every Box in the chain hands a child its
+        // minimum even when the room is shorter -- so without this
+        // the whole slot inflates to the content's height, the
+        // viewport ends up as tall as the page itself, there is no
+        // fold to report and no wheel answer, and a window shorter
+        // than the page (the owner's ~711px tile) just clips the
+        // rest: exactly the "cut off" this unit set out to answer.
+        // Pinning the scroller's request to the window's allocated
+        // height caps the chain's minimum at the room that exists,
+        // the viewport becomes the window, and the page scrolls like
+        // every other route's. The guard keeps the request write
+        // from re-entering the allocation it was born in: it writes
+        // only when the window's height actually moved. (The slot's
+        // own allocation cannot serve as the source: it is already
+        // inflated by the same minimum it is meant to cure.)
         let fold_scroller = widgets.page_scroller.clone();
-        widgets.content_overlay.connect_allocate(move |overlay, _| {
-            let slot_h = overlay.height();
-            if fold_scroller.size_request().1 != slot_h {
-                fold_scroller.set_size_request(-1, slot_h);
+        widgets.main_window.connect_allocate(move |win, _| {
+            let win_h = win.height();
+            if fold_scroller.size_request().1 != win_h {
+                fold_scroller.set_size_request(-1, win_h);
             }
         });
         widgets

@@ -699,6 +699,10 @@ impl Component for HomePageModel {
             let eval_adj = adj.clone();
             let eval_root = w.clone();
             let eval_alive = alive.clone();
+            // A local clone for the idle send's own guard: the map
+            // callback is an Fn closure, so the eval closure may not
+            // move the captured flag out of it (E0507).
+            let eval_idle_alive = alive.clone();
             let eval = move || {
                 // The shell scroller outlives this page: when the
                 // shell swaps routes the orphaned adjustment keeps
@@ -740,7 +744,7 @@ impl Component for HomePageModel {
                     // allocation cascade (B41's panic cycle).
                     let fit_sender = fit_sender.clone();
                     let next = Fit::from_step(target);
-                    let idle_alive = alive.clone();
+                    let idle_alive = eval_idle_alive.clone();
                     gtk::glib::idle_add_local_once(move || {
                         if !idle_alive.get() {
                             eprintln!("fit-idle: page gone, standing down");

@@ -1,7 +1,4 @@
-src/service.rs:525:22: [1m[91merror[E0425][0m: cannot find type `DictLookup` in this scope: not found in this scope
-src/db.rs:42:19: [1m[91merror[0m: unused import: `LibrarySession`
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 2 previous errors
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 2 previous errors
+(no lines matched; last 100 lines of output)
 
 === last 80 lines of the raw log ===
 --- system libraries (the agent cannot read Actions logs, and
@@ -43,11 +40,6 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/service.rs:525:22: [1m[91merror[E0425][0m: cannot find type `DictLookup` in this scope: not found in this scope
-src/db.rs:42:19: [1m[91merror[0m: unused import: `LibrarySession`
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 2 previous errors
-[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 2 previous errors
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m
@@ -66,4 +58,5 @@ src/db.rs:42:19: [1m[91merror[0m: unused import: `LibrarySession`
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
---- run 46758424146 ---
+[1m[92m    Finished[0m `dev` profile [optimized + debuginfo] target(s) in 17.56s
+--- run 46758919615 ---

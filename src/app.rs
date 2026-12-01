@@ -1367,6 +1367,28 @@ impl Component for AppModel {
                                 },
                             },
 
+                            // The fold cue (B40): a soft fade standing at
+                            // the page's bottom edge while more of the
+                            // page lies below the fold. The shell scroller
+                            // hides its scrollbar by design (decision 90),
+                            // so on a window shorter than the page -- the
+                            // owner's 1366x768 screen leaves ~711px between
+                            // its two bars -- the bottom reads as cut off
+                            // rather than scrollable. The cue is the
+                            // design's own language for "there is more":
+                            // the same gradient Updates already fades
+                            // into. It takes no events, and its opacity
+                            // transition dies with the reduce-motion kill
+                            // sheet like every other motion here.
+                            #[name = "fold_cue"]
+                            add_overlay = &gtk::Box {
+                                set_valign: gtk::Align::End,
+                                set_size_request: (-1, 64),
+                                set_can_target: false,
+                                add_css_class: "kalam-fold-cue",
+                            },
+
+                            #[name = "page_scroller"]
                             #[wrap(Some)]
                             set_child = &gtk::ScrolledWindow {
                                 set_hexpand: true,
@@ -1509,6 +1531,34 @@ impl Component for AppModel {
         widgets
             .content_overlay
             .add_overlay(model.bubbles.window_widget());
+        // The fold cue (B40): the fade at the page's bottom edge
+        // stands while any of the page still lies below the fold.
+        // Both adjustment signals matter: "value-changed" for the
+        // scroll itself, "changed" for the moments the fold moves
+        // without a scroll -- a window resize, a page swap, content
+        // arriving late.
+        let fold_adj = widgets.page_scroller.vadjustment();
+        let fold_cue = widgets.fold_cue.clone();
+        let sync_fold_cue = {
+            let fold_cue = fold_cue.clone();
+            let fold_adj = fold_adj.clone();
+            move || {
+                if more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper()) {
+                    fold_cue.add_css_class("kalam-fold-on");
+                } else {
+                    fold_cue.remove_css_class("kalam-fold-on");
+                }
+            }
+        };
+        fold_adj.connect_changed({
+            let sync_fold_cue = sync_fold_cue.clone();
+            move |_| sync_fold_cue()
+        });
+        fold_adj.connect_value_changed({
+            let sync_fold_cue = sync_fold_cue.clone();
+            move |_| sync_fold_cue()
+        });
+        sync_fold_cue();
         widgets
             .content_overlay
             .add_overlay(model.bubbles.bubble_widget());
@@ -2943,9 +2993,33 @@ fn route_label(route: &Route) -> &'static str {
     }
 }
 
+/// Whether any of a scrolled page still lies below the visible fold
+/// (B40). The epsilon absorbs the rounding at the bottom end so the
+/// cue leaves exactly when the page does, not a pixel early; a page
+/// shorter than its window has `upper <= page_size` and therefore no
+/// fold at all.
+fn more_below_fold(value: f64, page_size: f64, upper: f64) -> bool {
+    const EPSILON: f64 = 2.0;
+    value + page_size < upper - EPSILON
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_fold_cue_stands_above_a_fold_and_leaves_at_the_bottom() {
+        // A page taller than the window, seen from the top: more of
+        // it lies below, so the cue stands (the owner's ~711px tile
+        // over a ~1000px Home).
+        assert!(more_below_fold(0.0, 711.0, 1000.0));
+        // Mid-scroll, the same story.
+        assert!(more_below_fold(150.0, 711.0, 1000.0));
+        // At the bottom the page ends where the fold is: cue leaves.
+        assert!(!more_below_fold(289.0, 711.0, 1000.0));
+        // A page shorter than its window has no fold at all.
+        assert!(!more_below_fold(0.0, 711.0, 600.0));
+    }
 
     #[test]
     fn every_advertised_route_name_resolves() {

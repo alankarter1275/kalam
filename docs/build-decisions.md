@@ -1278,6 +1278,53 @@ the accessible ListView alternative of §6 is not built (Proposed
 there too); the scrub marker and drag on the ruler remain undesigned
 (decisions.md "Not designed yet").
 
+## B40. The fold cue: the page's bottom edge answers the owner's bars
+
+The discussion the owner opened over the shelf photograph closed with
+three rulings: the scroll-with-cue feel ("1 feels good"), the window's
+opening left exactly as it is ("keep it as it is"), and a full-screen
+photograph of Kalam as the owner actually runs it ("this is how it
+looks"). The photograph measures the whole problem: a 1366x768 screen
+whose top bar takes ~44px and whose bottom strip takes ~13 leaves a
+tile of ~711px, and Home as composed is taller than that, so its
+bottom -- the last Updates rows, the ruler's recent months -- sat
+below the fold. The shell scroller shows no scrollbar by decision 90,
+so nothing on screen said the rest existed; "cut off" is exactly how
+that reads.
+
+What stands now is the cue half of option 1, at the shell so every
+page carries it, not just Home: a 64px box overlaid on the page
+slot's bottom edge, painting the same gradient the excerpt already
+fades into -- transparent to `@kalam_bg` -- under the class
+`kalam-fold-cue`. The shell toggles `kalam-fold-on` from the page
+scroller's vertical adjustment: `value-changed` for the scroll
+itself, `changed` for the moments the fold moves without one (a
+window resize, a page swap, late content), plus one sync at startup.
+`more_below_fold` is the whole rule -- value plus page size short of
+upper by 2px -- and a unit test pins its four cases: standing at the
+top of a tall page, standing mid-scroll, gone at the bottom, gone on
+a page shorter than its window. The box takes no events
+(`set_can_target: false`), and its 180ms opacity transition is one of
+the motions §12's reduce-motion kill sheet stops, so under reduced
+motion the cue simply appears and leaves instead of fading.
+
+The window's opening is untouched, per the ruling: the default
+1100x720 and the owner's own tiling stay the whole of how Kalam gets
+its size. Scrolling remains the design's overflow answer; the cue
+only makes the overflow honest. Routes that own their surface leave
+the shell adjustment still, so the cue stays hidden over the readers
+and the editor without being told to.
+
+CI photographs the cue at the owner's real tile: a new step opens
+Home at 1366x711, published as `home-fold-terracotta-light.png`,
+because the default 1600x1000 frame is taller than Home and would
+never show a fold at all.
+
+Deviation carried: the cue is shell chrome no board draws. It speaks
+the design's own language (the excerpt's gradient, §12's motion
+rules) and exists only because the boards were composed for a bare
+1366x768 while the owner's desktop keeps two bars of it.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

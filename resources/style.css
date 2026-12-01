@@ -357,6 +357,24 @@ button.kalam-notify-clear:focus-visible {
     padding-top: 72px;
 }
 
+/* The fold cue (B40): a fade at the page's bottom edge that stands
+   while any of the page lies below the fold. The shell scroller
+   shows no scrollbar (decision 90), so on a window shorter than the
+   page the bottom otherwise reads as cut off, not scrollable. The
+   same gradient the excerpt fades into, over the page background;
+   the shell toggles .kalam-fold-on from the scroller's adjustment,
+   and the opacity transition is one of the motions the reduce-motion
+   kill sheet stops (§12). */
+.kalam-fold-cue {
+    background: linear-gradient(to bottom, alpha(@kalam_bg, 0) 0%, @kalam_bg 100%);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+}
+
+.kalam-fold-cue.kalam-fold-on {
+    opacity: 1;
+}
+
 /* ── breadcrumbs / back ─────────────────────────────── */
 /* The page specs' Back pill: top-left at a 16px inset (set in app.rs),
    40 high, card fill. The readers grow their own hidden variant with the

@@ -2612,14 +2612,6 @@ jobs:
           # height (B40).
           cp ci-shots-home-fold-light/03-home-settled.png \
             "$CILOG_DIR/home-fold-terracotta-light.png" 2>/dev/null || true
-          # ...and for as long as the cue is being debugged, the fold
-          # step's widget tree and app log ride along: the tree
-          # carries every allocation, the log every probe line, and
-          # between them they say what the frame alone cannot.
-          cp ci-shots-home-fold-light/tree.json \
-            "$CILOG_DIR/home-fold-tree.json" 2>/dev/null || true
-          cp ci-shots-home-fold-light/kalam.log \
-            "$CILOG_DIR/home-fold-kalam.log" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

@@ -1562,29 +1562,11 @@ impl Component for AppModel {
         // arriving late.
         let fold_adj = widgets.page_scroller.vadjustment();
         let fold_cue = widgets.fold_cue.clone();
-        // B40 probe, removed once the fold frame confirms the cue:
-        // one stderr line per flip of the cue's state, carrying the
-        // three adjustment numbers the rule reads, so a frame with no
-        // fade can be told "cue off, and here is why" from the report
-        // alone.
-        let fold_last = std::rc::Rc::new(std::cell::Cell::new(None::<bool>));
-        let fold_scroller = widgets.page_scroller.clone();
         let sync_fold_cue = {
             let fold_cue = fold_cue.clone();
             let fold_adj = fold_adj.clone();
-            let fold_last = fold_last.clone();
             move || {
                 let on = more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper());
-                if fold_last.get() != Some(on) {
-                    eprintln!(
-                        "fold-probe: value={} page_size={} upper={} cue_on={}",
-                        fold_adj.value(),
-                        fold_adj.page_size(),
-                        fold_adj.upper(),
-                        on
-                    );
-                    fold_last.set(Some(on));
-                }
                 if on {
                     fold_cue.add_css_class("kalam-fold-on");
                 } else {
@@ -1601,33 +1583,6 @@ impl Component for AppModel {
             move |_| sync_fold_cue()
         });
         sync_fold_cue();
-        // B40 probe, second instrument: three timed ticks reading the
-        // adjustment and the scroller's request straight, two seconds
-        // apart. The flip-probe can only speak when the cue's state
-        // changes and the adjustment's signals can only speak when
-        // they fire; a tick speaks no matter what, so a frame with no
-        // fade can be told "the viewport is dead" from "the viewport
-        // lives but the signals never fired" from the report alone.
-        // Removed with the flip-probe once the frame confirms.
-        let tick_adj = fold_adj.clone();
-        let tick_scr = fold_scroller.clone();
-        let ticks = std::rc::Rc::new(std::cell::Cell::new(0u32));
-        glib::timeout_add_local(std::time::Duration::from_secs(2), move || {
-            let n = ticks.get();
-            eprintln!(
-                "fold-tick {n}: value={} page_size={} upper={} request={:?}",
-                tick_adj.value(),
-                tick_adj.page_size(),
-                tick_adj.upper(),
-                tick_scr.size_request()
-            );
-            ticks.set(n + 1);
-            if n + 1 < 3 {
-                glib::ControlFlow::Continue
-            } else {
-                glib::ControlFlow::Break
-            }
-        });
         widgets
             .content_overlay
             .add_overlay(model.bubbles.bubble_widget());

@@ -1286,13 +1286,28 @@ opening left exactly as it is ("keep it as it is"), and a full-screen
 photograph of Kalam as the owner actually runs it ("this is how it
 looks"). The photograph measures the whole problem: a 1366x768 screen
 whose top bar takes ~44px and whose bottom strip takes ~13 leaves a
-tile of ~711px, and Home as composed is taller than that, so its
-bottom -- the last Updates rows, the ruler's recent months -- sat
-below the fold. The shell scroller shows no scrollbar by decision 90,
-so nothing on screen said the rest existed; "cut off" is exactly how
-that reads.
+tile of ~711px -- and Home as composed stands ~783.
 
-What stands now is the cue half of option 1, at the shell so every
+Chasing the cue that would not stand found the deeper half first.
+Decision 90's invisible scrollbar had been implemented as
+`POLICY NEVER` on the shell scroller, and NEVER does not mean "hide
+the bar": GTK reads it as "this direction never scrolls", and its
+measure then passes the child's whole minimum size straight through
+the scroller as the scroller's own. Home is a stack of fixed-height
+blocks whose minimum equals its natural height, so the page's 783
+became the window's minimum: on the owner's tile the window stood
+783 tall with its bottom 72px off the screen, the scroller's viewport
+was exactly as tall as the content, there was nothing to scroll and
+no fold to cue. "Cut off at the bottom" was never a fold problem; it
+was a window that could not fit and a page that could not move. The
+readers and the editor keep NEVER, which is what it was always for --
+they truly own their scrolling -- and Home takes `AUTOMATIC`, where
+the invisible bar is the stylesheet's job exactly as decision 90
+drew it: a transparent slider no wheel stroke ever paints. With the
+policy split, the window fits the tile, the page scrolls, and the
+fold the cue reports finally exists.
+
+The cue itself is the second half of option 1, at the shell so every
 page carries it, not just Home: a 64px box overlaid on the page
 slot's bottom edge, painting the same gradient the excerpt already
 fades into -- transparent to `@kalam_bg` -- under the class
@@ -1306,14 +1321,18 @@ top of a tall page, standing mid-scroll, gone at the bottom, gone on
 a page shorter than its window. The box takes no events
 (`set_can_target: false`), and its 180ms opacity transition is one of
 the motions §12's reduce-motion kill sheet stops, so under reduced
-motion the cue simply appears and leaves instead of fading.
+motion the cue simply appears and leaves instead of fading. Routes
+that keep NEVER leave the shell adjustment still, so the cue stays
+hidden over the readers and the editor without being told to.
 
 The window's opening is untouched, per the ruling: the default
 1100x720 and the owner's own tiling stay the whole of how Kalam gets
-its size. Scrolling remains the design's overflow answer; the cue
-only makes the overflow honest. Routes that own their surface leave
-the shell adjustment still, so the cue stays hidden over the readers
-and the editor without being told to.
+its size. Two instruments rode the debug and are gone again: a
+flip-probe that logged the adjustment on every change of the cue's
+state, and three timed ticks that read it whether or not any signal
+fired; between them and the fold step's published widget tree they
+are what told the dead viewport from the silent signal from the
+inflated window.
 
 CI photographs the cue at the owner's real tile: a new step opens
 Home at 1366x711, published as `home-fold-terracotta-light.png`,
@@ -1360,6 +1379,16 @@ rules) and exists only because the boards were composed for a bare
    from "starved" in one number. Roadmap 1.2's own note — *revisit when a large
    library makes those reads measurable* — is the standing invitation this
    answers.
+
+5. **The search box stands open at startup in CI frames.** Every Home
+   frame since the B39 publish shows the §58 box dropped over the
+   greeting and the quote from the very first shot, while the same
+   build on the owner's machine opens with the bar closed. The
+   headless harness focuses the window at startup and something in
+   that focus lands on the search entry, whose focus face is the
+   dropped box (B27). It veils the top of every Home frame CI
+   publishes, so it deserves an answer before the next visual
+   judgement; B40 found it pre-existing and left it untouched.
 
 Settled while the rail was built, and built: the entries and their order (B1),
 the "My Library" label (B1, decision 173), the active glyph (B8), the rail's

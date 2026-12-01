@@ -1393,6 +1393,22 @@ impl Component for AppModel {
                             set_child = &gtk::ScrolledWindow {
                                 set_hexpand: true,
                                 set_vexpand: true,
+                                // B40: Home's content is a stack of
+                                // fixed-height blocks, so its minimum
+                                // height equals its natural height --
+                                // and a scroller whose request carries
+                                // the content's minimum can never be
+                                // allocated less than the content, which
+                                // means it never scrolls: a window
+                                // shorter than the page (the owner's
+                                // ~711px tile) just clips the rest, with
+                                // no fold and no wheel answer. Asking
+                                // the scroller to keep nothing visible
+                                // drops its own request floor below the
+                                // content's minimum, so the Box above
+                                // can hand it the window's height and
+                                // the page finally scrolls (B40).
+                                set_min_content_height: 0,
                                 // GTK4 dropped the global gtk-overlay-scrolling setting;
                                 // it is per-widget now. Without this the scrollbar can be
                                 // a permanent widget that takes layout space and is always
@@ -1539,11 +1555,29 @@ impl Component for AppModel {
         // arriving late.
         let fold_adj = widgets.page_scroller.vadjustment();
         let fold_cue = widgets.fold_cue.clone();
+        // B40 probe, removed once the fold frame confirms the cue:
+        // one stderr line per flip of the cue's state, carrying the
+        // three adjustment numbers the rule reads, so a frame with no
+        // fade can be told "cue off, and here is why" from the report
+        // alone.
+        let fold_last = std::rc::Rc::new(std::cell::Cell::new(None::<bool>));
         let sync_fold_cue = {
             let fold_cue = fold_cue.clone();
             let fold_adj = fold_adj.clone();
+            let fold_last = fold_last.clone();
             move || {
-                if more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper()) {
+                let on = more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper());
+                if fold_last.get() != Some(on) {
+                    eprintln!(
+                        "fold-probe: value={} page_size={} upper={} cue_on={}",
+                        fold_adj.value(),
+                        fold_adj.page_size(),
+                        fold_adj.upper(),
+                        on
+                    );
+                    fold_last.set(Some(on));
+                }
+                if on {
                     fold_cue.add_css_class("kalam-fold-on");
                 } else {
                     fold_cue.remove_css_class("kalam-fold-on");

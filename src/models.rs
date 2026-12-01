@@ -211,9 +211,14 @@ impl Route {
         // `bg`" whose measurements are taken from the rail and the top of the
         // page, and the shell's 20/24 padding was offsetting every one of them
         // by that much — the left column stood 80 from the rail rather than
-        // the board's 56. Flushing it also brings decision 90's external
-        // scrollbar policy, which §6 asks for, and drops the back chip, which
-        // the root of the app has no use for.
+        // the board's 56. Flushing it also drops the back chip, which
+        // the root of the app has no use for. It used to also carry
+        // decision 90's no-scrollbar policy as POLICY NEVER on the
+        // shell scroller; NEVER means "never scroll", not "hide the
+        // bar", and it made Home's content minimum the window's
+        // minimum (B40), so the policy split now lives in app.rs:
+        // NEVER only where a page truly owns its scrolling, and
+        // Home scrolls behind the stylesheet's invisible bar.
         self.is_reader()
             || matches!(self, Route::EditorWorkspace { .. })
             || matches!(self, Route::Module(NavItem::Home))

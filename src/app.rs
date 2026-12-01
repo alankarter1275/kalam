@@ -1400,7 +1400,30 @@ impl Component for AppModel {
                                 set_overlay_scrolling: true,
                                 set_hscrollbar_policy: gtk::PolicyType::Never,
                                 #[watch]
-                                set_vscrollbar_policy: if model.route.owns_its_surface() {
+                                // B40, the root of the owner's "cut
+                                // off": POLICY NEVER does not mean
+                                // "hide the scrollbar", it means
+                                // "never scroll this direction" --
+                                // GTK's measure passes the child's
+                                // whole minimum size straight through
+                                // the scroller when the policy says
+                                // the content cannot move, so Home's
+                                // stack of fixed-height blocks became
+                                // the WINDOW's minimum size: on a
+                                // 1366x768 screen whose bars leave
+                                // ~711px, the window stood 783 tall,
+                                // its bottom off the screen, with
+                                // nothing to scroll and no fold to
+                                // cue. The readers and the editor
+                                // keep NEVER because they truly own
+                                // their scrolling; Home gets
+                                // AUTOMATIC, and decision 90's
+                                // invisible bar is the stylesheet's
+                                // job -- a transparent slider no
+                                // wheel stroke ever paints.
+                                set_vscrollbar_policy: if model.route.owns_its_surface()
+                                    && !matches!(model.route, Route::Module(NavItem::Home))
+                                {
                                     gtk::PolicyType::Never
                                 } else {
                                     gtk::PolicyType::Automatic
@@ -1546,37 +1569,11 @@ impl Component for AppModel {
         // alone.
         let fold_last = std::rc::Rc::new(std::cell::Cell::new(None::<bool>));
         let fold_scroller = widgets.page_scroller.clone();
-        let fold_win = widgets.main_window.clone();
         let sync_fold_cue = {
             let fold_cue = fold_cue.clone();
             let fold_adj = fold_adj.clone();
             let fold_last = fold_last.clone();
-            let fold_scroller = fold_scroller.clone();
-            let fold_win = fold_win.clone();
             move || {
-                // B40, second half, done here because the adjustment's
-                // "changed" is the one signal that fires for every move
-                // of the fold -- content arriving, window resizing --
-                // and this gtk4 has no connect_allocate to hang it on.
-                // Home's content is a stack of fixed-height blocks
-                // whose minimum equals their natural height, and every
-                // Box in the chain hands a child its minimum even when
-                // the room is shorter, so without this pin the slot
-                // inflates to the content's height, the viewport ends
-                // up as tall as the page, there is no fold to report
-                // and no wheel answer, and a window shorter than the
-                // page (the owner's ~711px tile) just clips the rest:
-                // exactly the "cut off" this unit set out to answer.
-                // Capping the scroller's own height request at the
-                // window's allocated height caps the chain's minimum
-                // at the room that exists; the guard keeps the write
-                // from re-entering the allocation it was born in. (The
-                // slot's own allocation cannot serve as the source: it
-                // is already inflated by the minimum it must cure.)
-                let win_h = fold_win.height();
-                if win_h > 0 && fold_scroller.size_request().1 != win_h {
-                    fold_scroller.set_size_request(-1, win_h);
-                }
                 let on = more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper());
                 if fold_last.get() != Some(on) {
                     eprintln!(

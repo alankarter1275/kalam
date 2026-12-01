@@ -1,5 +1,5 @@
 diff --git a/src/app.rs b/src/app.rs
-index 01c4f95..e95cb5e 100644
+index 01c4f957b..e95cb5e96 100644
 --- a/src/app.rs
 +++ b/src/app.rs
 @@ -452,9 +452,7 @@ impl AppModel {
@@ -14,7 +14,7 @@ index 01c4f95..e95cb5e 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 71f1d27..ef9165b 100644
+index 71f1d27bd..ef9165bf3 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -138,8 +138,25 @@ index 71f1d27..ef9165b 100644
      *quiet.borrow_mut() = Some(id);
  }
  
+diff --git a/src/service.rs b/src/service.rs
+index 59369daef..c3055affb 100644
+--- a/src/service.rs
++++ b/src/service.rs
+@@ -56,9 +56,9 @@ use crate::db::{
+     ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
+ };
+ use crate::models::{
+-    Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER, COMIC_SERIES_FIELD_CREDITS,
+-    COMIC_SERIES_FIELD_DESCRIPTION, COMIC_SERIES_FIELD_END_DATE, COMIC_SERIES_FIELD_GENRES,
+-    COMIC_SERIES_FIELD_KNOWN_CHAPTERS, COMIC_SERIES_FIELD_KNOWN_VOLUMES,
++    Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
++    COMIC_SERIES_FIELD_CREDITS, COMIC_SERIES_FIELD_DESCRIPTION, COMIC_SERIES_FIELD_END_DATE,
++    COMIC_SERIES_FIELD_GENRES, COMIC_SERIES_FIELD_KNOWN_CHAPTERS, COMIC_SERIES_FIELD_KNOWN_VOLUMES,
+     COMIC_SERIES_FIELD_MEDIA_TYPE, COMIC_SERIES_FIELD_ORIGINAL_TITLE, COMIC_SERIES_FIELD_PUBLISHED,
+     COMIC_SERIES_FIELD_PUBLISHER, COMIC_SERIES_FIELD_SERIALIZATION, COMIC_SERIES_FIELD_STATUS,
+     COMIC_SERIES_FIELD_TITLE,
 diff --git a/src/widgets/search_box.rs b/src/widgets/search_box.rs
-index 5e523a3..180295a 100644
+index 5e523a3f8..180295adb 100644
 --- a/src/widgets/search_box.rs
 +++ b/src/widgets/search_box.rs
 @@ -162,11 +162,7 @@ impl SearchItem {
@@ -156,7 +173,7 @@ index 5e523a3..180295a 100644
      // popover died mid-call under headless sway (home_box:before2 logged,
      // home_box:after2 never, the unflushed log buffer taking the line with
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
-index 7b4d331..e5c50fe 100644
+index 7b4d3316c..e5c50fea7 100644
 --- a/src/widgets/shelf.rs
 +++ b/src/widgets/shelf.rs
 @@ -50,10 +50,15 @@ pub fn order_books(books: &[ShelfBook], dates: &[i64], arrange: Arrange) -> Vec<
@@ -381,22 +398,5 @@ index 7b4d331..e5c50fe 100644
 +            height,
 +        };
          let mut geom = draw_geom.borrow_mut();
-         geom.bars.clear();
-         geom.labels.clear();
-@@ -460,11 +605,13 @@ pub fn shelf_ruler(
-     // pill below keeps the original.
-     let readout_label = readout_label();
-     let scroll_label = readout_label.clone();
--    let controller =
--        gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-+    let controller = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-     controller.connect_scroll(move |ctrl, _dx, dy| {
-         let mut st = scroll_state.borrow_mut();
--        if ctrl.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
-+        if ctrl
-+            .current_event_state()
-+            .contains(gdk::ModifierType::CONTROL_MASK)
-+        {
-             let next = match st.zoom {
-(truncated: 221 further diff lines not committed)
---- run 46738872615 ---
+(truncated: 238 further diff lines not committed)
+--- run 46755572702 ---

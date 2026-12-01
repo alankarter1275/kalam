@@ -680,13 +680,13 @@ fn dashboard_snapshot_does_not_scale_with_events() {
     let rows = |svc: &LibraryService, out: &std::cell::Cell<usize>| {
         svc.catalog().count_queries(|| {
             out.set(svc.history(None, "", 500).events.len());
-            let _ = svc.dashboard(10);
+            let _ = svc.my_library();
         })
     };
     let (ra, rb) = (std::cell::Cell::new(0usize), std::cell::Cell::new(0usize));
     let a = rows(&few, &ra);
     let b = rows(&many, &rb);
-    assert_constant_in_page_rows("service.dashboard(10)", ra.get(), rb.get(), a, b);
+    assert_constant_in_page_rows("service.my_library()", ra.get(), rb.get(), a, b);
 }
 
 #[test]

@@ -38,12 +38,6 @@ pub enum LibraryOut {
     Book {
         book_id: i64,
     },
-    BookDialog {
-        book_id: i64,
-    },
-    Read {
-        book_id: i64,
-    },
     ComicSeries {
         series_name: String,
     },
@@ -579,8 +573,6 @@ fn link_out(out: &LibraryOut) -> LibraryOut {
             shelf_id: *shelf_id,
         },
         LibraryOut::Book { book_id } => LibraryOut::Book { book_id: *book_id },
-        LibraryOut::BookDialog { book_id } => LibraryOut::BookDialog { book_id: *book_id },
-        LibraryOut::Read { book_id } => LibraryOut::Read { book_id: *book_id },
         LibraryOut::ComicSeries { series_name } => LibraryOut::ComicSeries {
             series_name: series_name.clone(),
         },

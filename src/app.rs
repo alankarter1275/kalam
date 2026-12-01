@@ -470,8 +470,6 @@ impl AppModel {
                         LibraryOut::Comics => AppMsg::Push(Route::Module(NavItem::Comics)),
                         LibraryOut::Author { author } => AppMsg::Push(Route::AuthorPage { author }),
                         LibraryOut::Book { book_id } => AppMsg::Push(Route::BookPage { book_id }),
-                        LibraryOut::BookDialog { book_id } => AppMsg::OpenBookDialog { book_id },
-                        LibraryOut::Read { book_id } => AppMsg::OpenReader { book_id },
                         LibraryOut::ComicSeries { series_name } => {
                             AppMsg::Push(Route::ComicSeries { series_name })
                         }

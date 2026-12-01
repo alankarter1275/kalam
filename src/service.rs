@@ -52,7 +52,7 @@
 
 use crate::db::{
     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
-    DictLookup, Dictionary, EventKind, LibrarySession, LibraryStats, QuoteRef, ReadingBookmark,
+    Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
     ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
 };
 use crate::models::{
@@ -480,59 +480,6 @@ pub struct WordsSnapshot {
 #[derive(Debug, Default)]
 pub struct QuotesSnapshot {
     pub quotes: Vec<(Annotation, Option<Book>)>,
-    pub errors: Errors,
-}
-
-/// Everything the dashboard's "Now reading" card needs, resolved off the
-/// UI thread (7.1 step 2b): the EPUB spine is a file open + parse — a
-/// 2.20 violation the old inline card carried — and the chapter index is
-/// a database read.
-#[derive(Debug)]
-pub struct NowReading {
-    pub book: Book,
-    /// Spine entry titles, in order. Empty for non-EPUB books (and for
-    /// EPUBs that fail to open — the card falls back to a bare percent).
-    pub spine_titles: Vec<String>,
-    /// 0-based index of the current chapter, already read on the worker.
-    pub chapter_index: usize,
-}
-
-/// One merged history-feed row, fully resolved: the per-event progress and
-/// format lookups the page used to do **while building its widgets** are
-/// baked into `sub` here (7.1 step 2b).
-#[derive(Debug, Default)]
-pub struct DashboardFeedRow {
-    pub at: String,
-    pub title: String,
-    pub sub: String,
-    pub icon: &'static str,
-    pub tint: &'static str,
-    pub icon_tint: &'static str,
-    pub book_id: i64,
-}
-
-/// The My Library dashboard. One read of everything the page shows, so a
-/// broken database cannot render as a cheerful empty dashboard.
-///
-/// The page previously made **eight** independent reads and
-/// `unwrap_or_default()`d every one of them.
-#[derive(Debug, Default)]
-pub struct DashboardSnapshot {
-    pub stats: LibraryStats,
-    /// Most recently opened books; the page picks "now reading" from these.
-    pub recently_opened: Vec<Book>,
-    /// The resolved "Now reading" card data (None when nothing qualifies).
-    pub now_reading: Option<NowReading>,
-    /// The merged, lookups-already-done history feed, truncated to the
-    /// caller's limit.
-    pub feed: Vec<DashboardFeedRow>,
-    /// Fallback for the continue strip when nothing has been opened yet.
-    pub recent: Vec<Book>,
-    pub quotes: Vec<(Annotation, QuoteRef)>,
-    pub words: Vec<SavedWord>,
-    pub lookups: Vec<DictLookup>,
-    pub goal: i64,
-    pub finished_this_year: i64,
     pub errors: Errors,
 }
 
@@ -1424,78 +1371,6 @@ impl LibraryService {
         QuotesSnapshot { quotes, errors }
     }
 
-    /// My Library dashboard: every strip on the page, in one call.
-    ///
-    /// `feed_limit` is doubled internally the way the page does it: the feed
-    /// merges events with sessions and then trims, so both sides need slack.
-    pub fn dashboard(&self, feed_limit: usize) -> DashboardSnapshot {
-        let _t = crate::timing::measure("service_dashboard");
-        let mut errors = Errors::new();
-        let cat = &self.catalog;
-        let stats = take(cat.library_stats(), "library stats", &mut errors);
-        let recently_opened = take(cat.recently_opened(6), "recently opened", &mut errors);
-        // "Now reading": the most recently opened book that isn't finished.
-        // Resolved here — on the worker — so the page never opens an EPUB
-        // or reads progress while building widgets (7.1 step 2b).
-        let now_reading = recently_opened
-            .iter()
-            .find(|b| b.progress < 100)
-            .map(|book| {
-                let spine_titles = if book.format == crate::models::BookFormat::Epub {
-                    crate::epub_book::OpenBook::open(
-                        &book.file_path,
-                        &crate::paths::reader_cache_dir(&book.uuid),
-                    )
-                    .map(|ob| ob.spine.iter().map(|sp| sp.title.clone()).collect())
-                    .unwrap_or_default()
-                } else {
-                    Vec::new()
-                };
-                let chapter_index = cat
-                    .get_reading_progress(book.id)
-                    .ok()
-                    .flatten()
-                    .map(|(idx, _)| idx)
-                    .unwrap_or(0);
-                NowReading {
-                    book: book.clone(),
-                    spine_titles,
-                    chapter_index,
-                }
-            });
-        let recent = take(cat.recent_books(60), "recent books", &mut errors);
-        let quotes = take(cat.recent_quotes(2), "recent quotes", &mut errors);
-        let words = take(cat.list_saved_words("", None), "saved words", &mut errors);
-        let lookups = take(cat.list_dict_lookups("", 3), "recent lookups", &mut errors);
-        let events = take(
-            cat.list_events(None, "", feed_limit * 2),
-            "reading history",
-            &mut errors,
-        );
-        let sessions = take(
-            cat.recent_sessions(feed_limit * 2),
-            "reading sessions",
-            &mut errors,
-        );
-        let feed = dashboard_feed(cat, &events, &sessions, feed_limit);
-        DashboardSnapshot {
-            stats,
-            recently_opened,
-            now_reading,
-            feed,
-            recent,
-            quotes,
-            words,
-            lookups,
-            // Infallible by construction (they fall back to a default inside
-            // the catalog), so they contribute no error rows.
-            goal: cat.reading_goal(),
-            finished_this_year: cat.finished_this_year(),
-            errors,
-        }
-    }
-
-    /// History page: reading events, optionally filtered by kind and text.
     /// The My Library page in one worker read (§53, B42). Every section
     /// the page draws arrives resolved here -- counts, fans, queues --
     /// so the UI thread only packs widgets, the same recipe the
@@ -2393,115 +2268,6 @@ fn take<T: Default>(result: crate::db::Result<T>, what: &str, errors: &mut Error
     }
 }
 
-/// The merged history feed (events + reading sessions), fully resolved on
-/// the worker: the per-event progress and format lookups the page used to
-/// do while building are baked into `sub` here (7.1 step 2b).
-fn dashboard_feed(
-    cat: &Catalog,
-    events: &[ReadingEvent],
-    sessions: &[LibrarySession],
-    feed_limit: usize,
-) -> Vec<DashboardFeedRow> {
-    // Batched up front. The feed used to call `get_reading_progress` once
-    // per Opened event and `get_book` once per Imported event — bounded by
-    // the feed limit, but "small × one-query-per-row" is exactly the shape
-    // the step-4 perf budgets exist to catch, and the dashboard budget
-    // caught this on its first run (2026-10-04).
-    let progress_by_id: std::collections::HashMap<i64, (usize, f64)> = cat
-        .reading_progress_by_ids(
-            &events
-                .iter()
-                .filter(|e| e.kind == EventKind::Opened)
-                .map(|e| e.book_id)
-                .collect::<Vec<_>>(),
-        )
-        .unwrap_or_default();
-    let books_by_id = cat
-        .books_by_ids(
-            &events
-                .iter()
-                .filter(|e| e.kind == EventKind::Imported)
-                .map(|e| e.book_id)
-                .collect::<Vec<_>>(),
-        )
-        .unwrap_or_default();
-
-    let mut items: Vec<DashboardFeedRow> = Vec::new();
-
-    for e in events {
-        let sub = match e.kind {
-            // Opened events carry no detail -- show where the book
-            // currently sits instead.
-            EventKind::Opened => progress_by_id
-                .get(&e.book_id)
-                .map(|(_, frac)| format!("Resumed at {}%", (frac * 100.0).round() as i64))
-                .unwrap_or_default(),
-            EventKind::Finished => {
-                if e.detail == "auto" {
-                    format!("{} · auto-finished", e.book_authors)
-                } else {
-                    e.book_authors.clone()
-                }
-            }
-            EventKind::Unfinished => e.book_authors.clone(),
-            EventKind::Imported => {
-                let format_label = books_by_id
-                    .get(&e.book_id)
-                    .map(|b| b.format.as_str().to_string())
-                    .unwrap_or_default();
-                if format_label.is_empty() {
-                    e.book_authors.clone()
-                } else {
-                    format!("{} · {}", e.book_authors, format_label)
-                }
-            }
-        };
-        items.push(DashboardFeedRow {
-            at: e.at.clone(),
-            title: format!("{} {}", e.kind.label(), e.book_title),
-            sub,
-            icon: e.kind.icon(),
-            tint: match e.kind {
-                EventKind::Finished => "kalam-hist-tint-success",
-                EventKind::Imported => "kalam-hist-tint-warning",
-                _ => "kalam-hist-tint-accent",
-            },
-            icon_tint: match e.kind {
-                EventKind::Finished => "kalam-event-finished",
-                EventKind::Imported => "kalam-event-imported",
-                _ => "kalam-event-opened",
-            },
-            book_id: e.book_id,
-        });
-    }
-
-    for s in sessions {
-        if s.seconds < 30 {
-            continue; // ignore flip-in-and-out sessions
-        }
-        let mins = (s.seconds / 60).max(1);
-        let sub = if (1..100).contains(&s.end_pct) {
-            format!("{mins} min session · reached {}%", s.end_pct)
-        } else {
-            format!("{mins} min session")
-        };
-        items.push(DashboardFeedRow {
-            at: s.started_at.clone(),
-            title: format!("Read {}", s.book_title),
-            sub,
-            icon: "media-playback-start-symbolic",
-            tint: "kalam-hist-tint-accent",
-            icon_tint: "kalam-event-opened",
-            book_id: s.book_id,
-        });
-    }
-
-    // ISO-8601 UTC strings compare chronologically.
-    items.sort_by(|a, b| b.at.cmp(&a.at));
-    items.truncate(feed_limit);
-    items
-}
-
 // ---------------------------------------------------------------------------
 // Deep EPUB editor (editor-spec.md, decisions 118–143)
 // ---------------------------------------------------------------------------
@@ -3266,7 +3032,6 @@ mod tests {
         assert_send::<AnalyticsSnapshot>();
         assert_send::<TagsSnapshot>();
         assert_send::<TagBooksSnapshot>();
-        assert_send::<DashboardSnapshot>();
         // The My Library page crosses the same boundary (B42).
         assert_send::<MyLibrarySnapshot>();
         assert_send::<QuotesSnapshot>();
@@ -4053,7 +3818,7 @@ mod tests {
     }
 
     #[test]
-    fn dashboard_reads_every_strip_without_errors() {
+    fn my_library_reads_every_section_without_errors() {
         let cat = Catalog::open_in_memory().unwrap();
         let svc = LibraryService::new(Arc::new(cat));
         let id = seed(svc.catalog(), "Dune", &["scifi"]);
@@ -4061,30 +3826,32 @@ mod tests {
             .log_event(id, EventKind::Opened, "")
             .expect("log event");
 
-        let snap = svc.dashboard(4);
+        let snap = svc.my_library();
         assert!(
             snap.errors.is_empty(),
-            "healthy dashboard reported errors: {:?}",
+            "healthy library reported errors: {:?}",
             snap.errors
         );
         assert_eq!(snap.stats.total_books, 1);
-        // The raw events/sessions left the snapshot when the feed moved
-        // in (2b): the dashboard's contract is the merged feed itself.
-        assert_eq!(snap.feed.len(), 1);
-        // The goal counters are infallible, so they always have a value.
-        assert!(snap.goal >= 0);
-        assert!(snap.finished_this_year >= 0);
+        // Every section the page draws arrives resolved (B42): the
+        // seeded book is the Recently added row and the one author.
+        assert_eq!(snap.recently_added.len(), 1);
+        assert_eq!(snap.authors.len(), 1);
     }
 
     #[test]
-    fn an_empty_dashboard_is_not_an_error() {
+    fn an_empty_my_library_is_not_an_error() {
         let cat = Catalog::open_in_memory().unwrap();
         let svc = LibraryService::new(Arc::new(cat));
-        let snap = svc.dashboard(4);
+        let snap = svc.my_library();
         assert!(snap.errors.is_empty(), "{:?}", snap.errors);
         assert_eq!(snap.stats.total_books, 0);
-        assert!(snap.recently_opened.is_empty());
-        assert!(snap.feed.is_empty());
+        assert!(snap.recently_added.is_empty());
+        assert!(snap.shelves.is_empty());
+        assert!(snap.reading_list.is_empty());
+        assert!(snap.series.is_empty());
+        assert!(snap.authors.is_empty());
+        assert!(snap.highlights.is_empty());
     }
 
     #[test]

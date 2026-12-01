@@ -2702,7 +2702,7 @@ impl Catalog {
 
     /// Reading positions for many books at once — `get_reading_progress`
     /// batched. The dashboard feed used to call the single-book form once per
-    /// Opened event; the step-4 `service.dashboard()` budget exists to keep
+    /// Opened event; the step-4 `service.my_library()` budget exists to keep
     /// it batched. Same shape as `books_by_ids`: dedupe, chunk at 500,
     /// empty input is not an error and issues nothing.
     pub fn reading_progress_by_ids(&self, ids: &[i64]) -> Result<HashMap<i64, (usize, f64)>> {

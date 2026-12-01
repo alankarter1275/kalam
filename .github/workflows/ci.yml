@@ -2627,6 +2627,11 @@ jobs:
           # the scroller and the cue return (B41).
           cp ci-shots-home-floor-light/03-home-settled.png \
             "$CILOG_DIR/home-floor-terracotta-light.png" 2>/dev/null || true
+          # While the fit controller is being debugged (B41), the fit
+          # step's app log rides along: every eval line, every map
+          # line, the whole walk.
+          cp ci-shots-home-fold-light/kalam.log \
+            "$CILOG_DIR/home-fit-kalam.log" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

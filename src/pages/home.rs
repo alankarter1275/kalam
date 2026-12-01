@@ -654,19 +654,34 @@ impl Component for HomePageModel {
         let fit_sender = sender.clone();
         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
         root.connect_map(move |w| {
-            let Some(host) = w.parent() else { return };
+            eprintln!("fit-map: root mapped, walking to the scroller");
+            let Some(host) = w.parent() else {
+                eprintln!("fit-map: no parent");
+                return;
+            };
             let Some(scroller) = host
                 .parent()
                 .and_then(|p| p.downcast::<gtk::ScrolledWindow>().ok())
             else {
+                eprintln!("fit-map: parent's parent is not a ScrolledWindow");
                 return;
             };
+            eprintln!("fit-map: scroller found, connecting");
             let adj = scroller.vadjustment();
             let fit_sender = fit_sender.clone();
             let fit_step = fit_step.clone();
             let eval_adj = adj.clone();
             let eval = move || {
                 let room = eval_adj.page_size() as i32;
+                // B41 probe, one cycle: eval must speak even when it
+                // decides nothing, or a silent controller is
+                // indistinguishable from an absent one.
+                eprintln!(
+                    "fit-eval: room={} upper={} rung={}",
+                    room,
+                    eval_adj.upper(),
+                    fit_step.get().step()
+                );
                 if room < 50 {
                     return;
                 }
@@ -678,6 +693,7 @@ impl Component for HomePageModel {
                 let rung = fit_step.get().step();
                 let natural = eval_adj.upper() as i32 + Fit::offset(rung);
                 let target = Fit::target(natural, room);
+                eprintln!("fit-eval: natural={} target={}", natural, target);
                 if target != rung {
                     fit_step.set(Fit::from_step(target));
                     fit_sender.input(HomeMsg::Fit(Fit::from_step(target)));

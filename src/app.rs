@@ -1604,6 +1604,33 @@ impl Component for AppModel {
             move |_| sync_fold_cue()
         });
         sync_fold_cue();
+        // B40 probe, second instrument: three timed ticks reading the
+        // adjustment and the scroller's request straight, two seconds
+        // apart. The flip-probe can only speak when the cue's state
+        // changes and the adjustment's signals can only speak when
+        // they fire; a tick speaks no matter what, so a frame with no
+        // fade can be told "the viewport is dead" from "the viewport
+        // lives but the signals never fired" from the report alone.
+        // Removed with the flip-probe once the frame confirms.
+        let tick_adj = fold_adj.clone();
+        let tick_scr = fold_scroller.clone();
+        let ticks = std::rc::Rc::new(std::cell::Cell::new(0u32));
+        glib::timeout_add_local(std::time::Duration::from_secs(2), move || {
+            let n = ticks.get();
+            eprintln!(
+                "fold-tick {n}: value={} page_size={} upper={} request={:?}",
+                tick_adj.value(),
+                tick_adj.page_size(),
+                tick_adj.upper(),
+                tick_scr.size_request()
+            );
+            ticks.set(n + 1);
+            if n + 1 < 3 {
+                glib::ControlFlow::Continue
+            } else {
+                glib::ControlFlow::Break
+            }
+        });
         widgets
             .content_overlay
             .add_overlay(model.bubbles.bubble_widget());

@@ -1649,6 +1649,53 @@ def seed_my_library_fixture(conn, now: datetime) -> None:
     drawn content against the generic books, with no new files.
     """
     stamp = now.isoformat()
+    # The app's migration creates these at startup, long after the
+    # seeder ran; like the Settings fixture, this one brings its own
+    # schema so a seeded catalog can hold the rows.
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS shelves (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name        TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+            kind        TEXT    NOT NULL DEFAULT 'manual',
+            description TEXT    NOT NULL DEFAULT '',
+            rules       TEXT    NOT NULL DEFAULT '',
+            position    INTEGER NOT NULL DEFAULT 0,
+            created_at  TEXT    NOT NULL,
+            updated_at  TEXT    NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS shelf_books (
+            shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+            book_id  INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL DEFAULT 0,
+            added_at TEXT    NOT NULL,
+            PRIMARY KEY (shelf_id, book_id)
+        );
+        CREATE TABLE IF NOT EXISTS reading_list (
+            book_id  INTEGER PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL DEFAULT 0,
+            note     TEXT    NOT NULL DEFAULT '',
+            added_at TEXT    NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS annotations (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            book_id       INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+            kind          TEXT    NOT NULL,
+            chapter_index INTEGER NOT NULL,
+            start_path    TEXT    NOT NULL,
+            start_offset  INTEGER NOT NULL,
+            end_path      TEXT    NOT NULL,
+            end_offset    INTEGER NOT NULL,
+            color         TEXT    NOT NULL DEFAULT 'yellow',
+            style         TEXT    NOT NULL DEFAULT 'solid',
+            text_excerpt  TEXT    NOT NULL DEFAULT '',
+            note          TEXT    NOT NULL DEFAULT '',
+            cfi           TEXT,
+            created_at    TEXT    NOT NULL,
+            updated_at    TEXT    NOT NULL
+        );
+        """
+    )
     ids = [r[0] for r in conn.execute("SELECT id FROM books ORDER BY id LIMIT 12")]
     if len(ids) < 12:
         return

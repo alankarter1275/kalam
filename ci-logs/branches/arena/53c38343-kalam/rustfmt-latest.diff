@@ -1,5 +1,5 @@
 diff --git a/src/app.rs b/src/app.rs
-index c960ac3..d4ee5f1 100644
+index 4dc69eb..2c95304 100644
 --- a/src/app.rs
 +++ b/src/app.rs
 @@ -452,9 +452,7 @@ impl AppModel {
@@ -399,4 +399,4 @@ index 0d6b765..59d9837 100644
                  return;
 @@ -720,7 +869,11 @@ pub fn shelf_ruler(
 (truncated: 190 further diff lines not committed)
---- run 46676264286 ---
+--- run 46681901619 ---

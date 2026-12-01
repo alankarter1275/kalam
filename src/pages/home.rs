@@ -653,7 +653,23 @@ impl Component for HomePageModel {
         // window yet, so the scroller above it does not exist yet.
         let fit_sender = sender.clone();
         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
-        root.connect_map(move |w| {
+        // One connection per built page: map can fire again for the
+            // same root (an unmap/map round trip), and a second
+            // connect_changed on the shell's shared adjustment would
+            // double every eval and every queued send.
+            let mapped = Rc::new(Cell::new(false));
+            // Cleared when this root is destroyed, so a send queued
+            // by a teardown beat stands down instead of reaching a
+            // controller the shell has already dropped (relm4 aborts
+            // the process on input to a shutdown runtime).
+            let alive = Rc::new(Cell::new(true));
+            let alive_destroy = alive.clone();
+            root.connect_destroy(move |_| alive_destroy.set(false));
+            root.connect_map(move |w| {
+            if mapped.get() {
+                return;
+            }
+            mapped.set(true);
             eprintln!("fit-map: root mapped, walking to the scroller");
             // Walk up to the shell scroller rather than assume the
             // chain: a ScrolledWindow slips a Viewport between itself
@@ -681,7 +697,17 @@ impl Component for HomePageModel {
             let fit_sender = fit_sender.clone();
             let fit_step = fit_step.clone();
             let eval_adj = adj.clone();
+            let eval_root = w.clone();
+            let eval_alive = alive.clone();
             let eval = move || {
+                // The shell scroller outlives this page: when the
+                // shell swaps routes the orphaned adjustment keeps
+                // changing under us, so a root with no parent means
+                // this page is gone and its sender with it.
+                if eval_root.parent().is_none() || !eval_alive.get() {
+                    eprintln!("fit-eval: page gone, standing down");
+                    return;
+                }
                 let room = eval_adj.page_size() as i32;
                 // B41 probe, one cycle: eval must speak even when it
                 // decides nothing, or a silent controller is
@@ -714,7 +740,12 @@ impl Component for HomePageModel {
                     // allocation cascade (B41's panic cycle).
                     let fit_sender = fit_sender.clone();
                     let next = Fit::from_step(target);
+                    let idle_alive = alive.clone();
                     gtk::glib::idle_add_local_once(move || {
+                        if !idle_alive.get() {
+                            eprintln!("fit-idle: page gone, standing down");
+                            return;
+                        }
                         fit_sender.input(HomeMsg::Fit(next));
                     });
                 }

@@ -465,6 +465,12 @@ impl AppModel {
                     |out| match out {
                         LibraryOut::Section(sec) => AppMsg::Push(Route::LibrarySection(sec)),
                         LibraryOut::Shelves => AppMsg::Push(Route::ShelvesGrid),
+                        LibraryOut::Shelf { shelf_id } => {
+                            AppMsg::Push(Route::ShelfDetail { shelf_id })
+                        }
+                        LibraryOut::Authors => AppMsg::Push(Route::AuthorsIndex),
+                        LibraryOut::Comics => AppMsg::Push(Route::Module(NavItem::Comics)),
+                        LibraryOut::Author { author } => AppMsg::Push(Route::AuthorPage { author }),
                         LibraryOut::Book { book_id } => AppMsg::Push(Route::BookPage { book_id }),
                         LibraryOut::BookDialog { book_id } => AppMsg::OpenBookDialog { book_id },
                         LibraryOut::Read { book_id } => AppMsg::OpenReader { book_id },

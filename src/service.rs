@@ -64,6 +64,7 @@ use crate::models::{
     COMIC_SERIES_FIELD_TITLE,
 };
 use crate::watch_folder::WatchFolderRule;
+use crate::widgets::progress::SegmentState;
 use std::sync::Arc;
 
 /// Reads the catalog on behalf of the UI.
@@ -556,6 +557,9 @@ pub struct MyLibrarySnapshot {
     pub shelves: Vec<MyLibraryShelf>,
     pub reading_list: Vec<ReadingListEntry>,
     pub series: Vec<ComicSeries>,
+    /// One segment bar per series row, parallel to `series`: the read
+    /// state of every chapter this library owns (§19).
+    pub series_segments: Vec<Vec<SegmentState>>,
     pub authors: Vec<AuthorIndexEntry>,
     pub highlights: Vec<(Annotation, QuoteRef)>,
     pub errors: Errors,
@@ -1512,7 +1516,7 @@ impl LibraryService {
                 MyLibraryShelf { shelf, covers }
             })
             .collect();
-        let mut reading_list = self.reading_list();
+        let reading_list = self.reading_list();
         errors.extend(reading_list.errors);
         // "Series you follow": the catalog's comic series, the one the
         // owner last read first, never-read ones after by title.
@@ -1522,7 +1526,26 @@ impl LibraryService {
                 .cmp(&a.last_read_at)
                 .then(a.title.cmp(&b.title))
         });
-        let mut author_snap = self.authors();
+        // The bar of §19 is per chapter, so the worker reads each
+        // series' chapters once; a series whose chapters fail to read
+        // gets no bar rather than a wrong one.
+        let series_segments = series
+            .iter()
+            .map(|s| {
+                cat.chapters_for_series(s.id)
+                    .map(|chs| {
+                        chs.into_iter()
+                            .map(|ch| match ch.book.progress {
+                                p if p >= 100 => SegmentState::Read,
+                                p if p > 0 => SegmentState::InProgress(p as f64 / 100.0),
+                                _ => SegmentState::Unread,
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            })
+            .collect();
+        let author_snap = self.authors();
         errors.extend(author_snap.errors);
         let mut authors = author_snap.entries;
         authors.sort_by(|a, b| {
@@ -1539,6 +1562,7 @@ impl LibraryService {
             shelves,
             reading_list: reading_list.entries,
             series,
+            series_segments,
             authors,
             highlights,
             errors,

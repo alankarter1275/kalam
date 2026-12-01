@@ -52,7 +52,7 @@
 
 use crate::db::{
     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
-    Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
+    DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
     ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
 };
 use crate::models::{

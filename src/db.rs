@@ -39,7 +39,7 @@ pub use tags::BulkMetadataEdit;
 // build so it is not an unused import.
 #[cfg(test)]
 pub use dictionaries::Sense;
-pub use history::{LibrarySession, SessionRow};
+pub use history::SessionRow;
 pub use lookup_history::DictLookup;
 #[allow(unused_imports)]
 pub use pronunciation::pronunciation_for;

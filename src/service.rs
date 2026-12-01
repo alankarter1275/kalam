@@ -56,7 +56,7 @@ use crate::db::{
     ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
 };
 use crate::models::{
-    Book, BookFormat, ComicCredit, COMIC_SERIES_FIELD_COVER, COMIC_SERIES_FIELD_CREDITS,
+    Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER, COMIC_SERIES_FIELD_CREDITS,
     COMIC_SERIES_FIELD_DESCRIPTION, COMIC_SERIES_FIELD_END_DATE, COMIC_SERIES_FIELD_GENRES,
     COMIC_SERIES_FIELD_KNOWN_CHAPTERS, COMIC_SERIES_FIELD_KNOWN_VOLUMES,
     COMIC_SERIES_FIELD_MEDIA_TYPE, COMIC_SERIES_FIELD_ORIGINAL_TITLE, COMIC_SERIES_FIELD_PUBLISHED,
@@ -532,6 +532,32 @@ pub struct DashboardSnapshot {
     pub lookups: Vec<DictLookup>,
     pub goal: i64,
     pub finished_this_year: i64,
+    pub errors: Errors,
+}
+
+/// One shelf row of the My Library page (§53): the shelf itself and up
+/// to four of its books, newest first, for the cover fan of §26.
+#[derive(Debug, Clone)]
+pub struct MyLibraryShelf {
+    pub shelf: Shelf,
+    pub covers: Vec<Book>,
+}
+
+/// The My Library page (§53) as one worker read: the masthead numerals,
+/// the Recently added list, shelf cards with their fans, the reading
+/// list queue, the followed series, the most-read authors and the quote
+/// highlights. The reading timeline and the saved-words sphere are
+/// absent by the owner's ruling -- both are saved for a later unit and
+/// join this snapshot when they arrive.
+#[derive(Debug)]
+pub struct MyLibrarySnapshot {
+    pub stats: LibraryStats,
+    pub recently_added: Vec<Book>,
+    pub shelves: Vec<MyLibraryShelf>,
+    pub reading_list: Vec<ReadingListEntry>,
+    pub series: Vec<ComicSeries>,
+    pub authors: Vec<AuthorIndexEntry>,
+    pub highlights: Vec<(Annotation, QuoteRef)>,
     pub errors: Errors,
 }
 
@@ -1466,6 +1492,59 @@ impl LibraryService {
     }
 
     /// History page: reading events, optionally filtered by kind and text.
+    /// The My Library page in one worker read (§53, B42). Every section
+    /// the page draws arrives resolved here -- counts, fans, queues --
+    /// so the UI thread only packs widgets, the same recipe the
+    /// dashboard it replaces already followed (7.1 step 2b).
+    pub fn my_library(&self) -> MyLibrarySnapshot {
+        let _t = crate::timing::measure("service_my_library");
+        let mut errors = Errors::new();
+        let cat = &self.catalog;
+        let stats = take(cat.library_stats(), "library stats", &mut errors);
+        let recently_added = take(cat.recent_books(8), "recently added", &mut errors);
+        let shelves = take(cat.list_shelves(), "shelves", &mut errors)
+            .into_iter()
+            .map(|shelf| {
+                let covers = cat
+                    .shelf_books(&shelf, SortKey::Added, "")
+                    .map(|books| books.into_iter().take(4).collect())
+                    .unwrap_or_default();
+                MyLibraryShelf { shelf, covers }
+            })
+            .collect();
+        let mut reading_list = self.reading_list();
+        errors.extend(reading_list.errors);
+        // "Series you follow": the catalog's comic series, the one the
+        // owner last read first, never-read ones after by title.
+        let mut series = take(cat.list_comic_series(""), "series", &mut errors);
+        series.sort_by(|a, b| {
+            b.last_read_at
+                .cmp(&a.last_read_at)
+                .then(a.title.cmp(&b.title))
+        });
+        let mut author_snap = self.authors();
+        errors.extend(author_snap.errors);
+        let mut authors = author_snap.entries;
+        authors.sort_by(|a, b| {
+            b.read_count
+                .cmp(&a.read_count)
+                .then(b.book_count.cmp(&a.book_count))
+                .then(a.name.cmp(&b.name))
+        });
+        authors.truncate(8);
+        let highlights = take(cat.recent_quotes(6), "highlights", &mut errors);
+        MyLibrarySnapshot {
+            stats,
+            recently_added,
+            shelves,
+            reading_list: reading_list.entries,
+            series,
+            authors,
+            highlights,
+            errors,
+        }
+    }
+
     pub fn history(&self, kind: Option<EventKind>, query: &str, limit: usize) -> HistorySnapshot {
         let _t = crate::timing::measure("service_history");
         let mut errors = Errors::new();
@@ -3164,6 +3243,8 @@ mod tests {
         assert_send::<TagsSnapshot>();
         assert_send::<TagBooksSnapshot>();
         assert_send::<DashboardSnapshot>();
+        // The My Library page crosses the same boundary (B42).
+        assert_send::<MyLibrarySnapshot>();
         assert_send::<QuotesSnapshot>();
         assert_send::<WordsSnapshot>();
         assert_send::<BookDetailSnapshot>();

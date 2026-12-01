@@ -14,7 +14,7 @@ index 01c4f95..e95cb5e 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 514c3cf..9fe1fee 100644
+index 23bb898..a3a9bc1 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -53,7 +53,38 @@ index 514c3cf..9fe1fee 100644
  }
  
  #[relm4::component(pub)]
-@@ -726,7 +735,6 @@ impl Component for HomePageModel {
+@@ -654,18 +663,18 @@ impl Component for HomePageModel {
+         let fit_sender = sender.clone();
+         let fit_step = std::rc::Rc::new(std::cell::Cell::new(Fit::default()));
+         // One connection per built page: map can fire again for the
+-            // same root (an unmap/map round trip), and a second
+-            // connect_changed on the shell's shared adjustment would
+-            // double every eval and every queued send.
+-            let mapped = Rc::new(Cell::new(false));
+-            // Cleared when this root is destroyed, so a send queued
+-            // by a teardown beat stands down instead of reaching a
+-            // controller the shell has already dropped (relm4 aborts
+-            // the process on input to a shutdown runtime).
+-            let alive = Rc::new(Cell::new(true));
+-            let alive_destroy = alive.clone();
+-            root.connect_destroy(move |_| alive_destroy.set(false));
+-            root.connect_map(move |w| {
++        // same root (an unmap/map round trip), and a second
++        // connect_changed on the shell's shared adjustment would
++        // double every eval and every queued send.
++        let mapped = Rc::new(Cell::new(false));
++        // Cleared when this root is destroyed, so a send queued
++        // by a teardown beat stands down instead of reaching a
++        // controller the shell has already dropped (relm4 aborts
++        // the process on input to a shutdown runtime).
++        let alive = Rc::new(Cell::new(true));
++        let alive_destroy = alive.clone();
++        root.connect_destroy(move |_| alive_destroy.set(false));
++        root.connect_map(move |w| {
+             if mapped.get() {
+                 return;
+             }
+@@ -757,7 +766,6 @@ impl Component for HomePageModel {
  
          let widgets = view_output!();
  
@@ -61,7 +92,7 @@ index 514c3cf..9fe1fee 100644
          // §57's bar and box and §62's timeline (B21): all three come from
          // widget modules and go into the hosts the view reserves for them, the
          // way the shelf and the book card do. The bar and the box are wired to
-@@ -817,9 +825,7 @@ impl Component for HomePageModel {
+@@ -848,9 +856,7 @@ impl Component for HomePageModel {
              ["Date finished", "Colour", "Rating", "Length", "Author"]
                  .iter()
                  .map(|label| {
@@ -72,7 +103,7 @@ index 514c3cf..9fe1fee 100644
                  })
                  .collect(),
              model.arrange,
-@@ -1339,7 +1345,12 @@ fn paint_right(
+@@ -1370,7 +1376,12 @@ fn paint_right(
      }
  
      let Some(face) = face else {
@@ -86,7 +117,7 @@ index 514c3cf..9fe1fee 100644
          host.append(&build_pager(cards, current, sender));
          return;
      };
-@@ -1439,12 +1450,14 @@ fn arm_quiet(
+@@ -1470,12 +1481,14 @@ fn arm_quiet(
      // The closure moves what it captures, so it gets clones of its own
      // and the originals stay here to store the source id.
      let quiet_cb = quiet.clone();
@@ -367,36 +398,5 @@ index 7b4d331..e5c50fe 100644
 +            .contains(gdk::ModifierType::CONTROL_MASK)
 +        {
              let next = match st.zoom {
-                 Zoom::Weeks if dy > 0.0 => Zoom::Months,
-                 Zoom::Months if dy < 0.0 => Zoom::Weeks,
-@@ -581,8 +728,13 @@ pub fn shelf_ruler(
-     popover.set_child(Some(&card_box));
- 
-     let fill_card: std::rc::Rc<dyn Fn(usize)> = {
--        let (title_l, author_l, stars_l, date_l, note_l) =
--            (title_l.clone(), author_l.clone(), stars_l.clone(), date_l.clone(), note_l.clone());
-+        let (title_l, author_l, stars_l, date_l, note_l) = (
-+            title_l.clone(),
-+            author_l.clone(),
-+            stars_l.clone(),
-+            date_l.clone(),
-+            note_l.clone(),
-+        );
-         let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
-         let cc = cover_colour.clone();
-         let cover = cover.clone();
-@@ -624,10 +776,7 @@ pub fn shelf_ruler(
-             }
-             let rect = {
-                 let g = geom.borrow();
--                g.bars
--                    .iter()
--                    .copied()
--                    .find(|r| r.4 == i && r.2 > 0.0)
-+                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
-             };
-             let Some((x, y, len, thick, _)) = rect else {
-                 return;
-@@ -728,7 +877,11 @@ pub fn shelf_ruler(
-(truncated: 190 further diff lines not committed)
---- run 46728122960 ---
+(truncated: 221 further diff lines not committed)
+--- run 46732450178 ---

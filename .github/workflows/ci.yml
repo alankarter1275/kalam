@@ -1791,6 +1791,7 @@ jobs:
             ci-shots-*/report.txt
             ci-shots-*/03-*-settled.png
             ci-shots-keys/*-keys-*.png
+            ci-shots-home-fold-light/kalam.log
           if-no-files-found: warn
           retention-days: 1
 

@@ -706,7 +706,17 @@ impl Component for HomePageModel {
                 eprintln!("fit-eval: natural={} target={}", natural, target);
                 if target != rung {
                     fit_step.set(Fit::from_step(target));
-                    fit_sender.input(HomeMsg::Fit(Fit::from_step(target)));
+                    // Send from an idle tick, never from inside the
+                    // signal: the adjustment's "changed" fires from
+                    // within gtk_widget_allocate itself, and a
+                    // repaint -- or whatever the message loop does
+                    // on the way to one -- must not run inside the
+                    // allocation cascade (B41's panic cycle).
+                    let fit_sender = fit_sender.clone();
+                    let next = Fit::from_step(target);
+                    gtk::glib::idle_add_local_once(move || {
+                        fit_sender.input(HomeMsg::Fit(next));
+                    });
                 }
             };
             let eval_signal = eval.clone();

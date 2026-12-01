@@ -1,5 +1,5 @@
 diff --git a/src/app.rs b/src/app.rs
-index 4dc69eb..2c95304 100644
+index 01c4f95..e95cb5e 100644
 --- a/src/app.rs
 +++ b/src/app.rs
 @@ -452,9 +452,7 @@ impl AppModel {
@@ -14,7 +14,7 @@ index 4dc69eb..2c95304 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 525bc54..f1dd8b0 100644
+index 22bbe18..007f3ed 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -45,7 +45,7 @@ index 525bc54..f1dd8b0 100644
      (
          "The Farthest Shore",
          "The source saved a new chapter",
-@@ -299,7 +309,6 @@ impl HomePageModel {
+@@ -418,7 +428,6 @@ impl HomePageModel {
              }
          }
      }
@@ -53,15 +53,26 @@ index 525bc54..f1dd8b0 100644
  }
  
  #[relm4::component(pub)]
-@@ -514,7 +523,6 @@ impl Component for HomePageModel {
-         };
+@@ -671,8 +680,8 @@ impl Component for HomePageModel {
+                 if room < 50 {
+                     return;
+                 }
+-                let natural =
+-                    fit_root.measure(gtk::Orientation::Vertical, -1).1 + Fit::offset(fit_step.get());
++                let natural = fit_root.measure(gtk::Orientation::Vertical, -1).1
++                    + Fit::offset(fit_step.get());
+                 let target = Fit::target(natural, room);
+                 if target != fit_step.get() {
+                     fit_step.set(target);
+@@ -685,7 +694,6 @@ impl Component for HomePageModel {
+ 
          let widgets = view_output!();
  
 -
          // §57's bar and box and §62's timeline (B21): all three come from
          // widget modules and go into the hosts the view reserves for them, the
          // way the shelf and the book card do. The bar and the box are wired to
-@@ -605,9 +613,7 @@ impl Component for HomePageModel {
+@@ -776,9 +784,7 @@ impl Component for HomePageModel {
              ["Date finished", "Colour", "Rating", "Length", "Author"]
                  .iter()
                  .map(|label| {
@@ -72,7 +83,7 @@ index 525bc54..f1dd8b0 100644
                  })
                  .collect(),
              model.arrange,
-@@ -1082,7 +1088,12 @@ fn paint_right(
+@@ -1298,7 +1304,12 @@ fn paint_right(
      }
  
      let Some(face) = face else {
@@ -86,7 +97,7 @@ index 525bc54..f1dd8b0 100644
          host.append(&build_pager(cards, current, sender));
          return;
      };
-@@ -1182,12 +1193,14 @@ fn arm_quiet(
+@@ -1398,12 +1409,14 @@ fn arm_quiet(
      // The closure moves what it captures, so it gets clones of its own
      // and the originals stay here to store the source id.
      let quiet_cb = quiet.clone();
@@ -125,7 +136,7 @@ index 5e523a3..180295a 100644
      // popover died mid-call under headless sway (home_box:before2 logged,
      // home_box:after2 never, the unflushed log buffer taking the line with
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
-index 0d6b765..59d9837 100644
+index 7b4d331..e5c50fe 100644
 --- a/src/widgets/shelf.rs
 +++ b/src/widgets/shelf.rs
 @@ -50,10 +50,15 @@ pub fn order_books(books: &[ShelfBook], dates: &[i64], arrange: Arrange) -> Vec<
@@ -328,7 +339,7 @@ index 0d6b765..59d9837 100644
  ];
  
  /// Day number (unix days) of a date; the ruler's only clock.
-@@ -382,8 +523,7 @@ pub fn shelf_ruler(
+@@ -390,8 +531,7 @@ pub fn shelf_ruler(
              cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
              cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
              cr.stroke().ok();
@@ -338,7 +349,7 @@ index 0d6b765..59d9837 100644
              set_font(&layout, "Playfair Display", 18.0, false);
              let (w, _) = layout.size();
              cr.move_to(
-@@ -397,7 +537,12 @@ pub fn shelf_ruler(
+@@ -405,7 +545,12 @@ pub fn shelf_ruler(
              return;
          }
  
@@ -352,7 +363,7 @@ index 0d6b765..59d9837 100644
          let mut geom = draw_geom.borrow_mut();
          geom.bars.clear();
          geom.labels.clear();
-@@ -452,11 +597,13 @@ pub fn shelf_ruler(
+@@ -460,11 +605,13 @@ pub fn shelf_ruler(
      // pill below keeps the original.
      let readout_label = readout_label();
      let scroll_label = readout_label.clone();
@@ -369,7 +380,7 @@ index 0d6b765..59d9837 100644
              let next = match st.zoom {
                  Zoom::Weeks if dy > 0.0 => Zoom::Months,
                  Zoom::Months if dy < 0.0 => Zoom::Weeks,
-@@ -573,8 +720,13 @@ pub fn shelf_ruler(
+@@ -581,8 +728,13 @@ pub fn shelf_ruler(
      popover.set_child(Some(&card_box));
  
      let fill_card: std::rc::Rc<dyn Fn(usize)> = {
@@ -385,18 +396,7 @@ index 0d6b765..59d9837 100644
          let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
          let cc = cover_colour.clone();
          let cover = cover.clone();
-@@ -616,10 +768,7 @@ pub fn shelf_ruler(
+@@ -624,10 +776,7 @@ pub fn shelf_ruler(
              }
-             let rect = {
-                 let g = geom.borrow();
--                g.bars
--                    .iter()
--                    .copied()
--                    .find(|r| r.4 == i && r.2 > 0.0)
-+                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
-             };
-             let Some((x, y, len, thick, _)) = rect else {
-                 return;
-@@ -720,7 +869,11 @@ pub fn shelf_ruler(
-(truncated: 190 further diff lines not committed)
---- run 46681901619 ---
+(truncated: 201 further diff lines not committed)
+--- run 46707925912 ---

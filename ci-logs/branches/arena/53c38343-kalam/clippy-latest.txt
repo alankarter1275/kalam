@@ -1,4 +1,12 @@
-(no lines matched; last 100 lines of output)
+src/service.rs:1515:13: [1m[91merror[0m: variable does not need to be mutable
+src/service.rs:1525:13: [1m[91merror[0m: variable does not need to be mutable
+src/service.rs:541:12: [1m[91merror[0m: struct `MyLibraryShelf` is never constructed
+src/service.rs:553:12: [1m[91merror[0m: struct `MyLibrarySnapshot` is never constructed
+src/service.rs:1499:12: [1m[91merror[0m: method `my_library` is never used
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 5 previous errors
+src/service.rs:542:9: [1m[91merror[0m: fields `shelf` and `covers` are never read
+src/service.rs:554:9: [1m[91merror[0m: multiple fields are never read
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 5 previous errors
 
 === last 80 lines of the raw log ===
 --- system libraries (the agent cannot read Actions logs, and
@@ -40,6 +48,16 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
+src/service.rs:1515:13: [1m[91merror[0m: variable does not need to be mutable
+src/service.rs:1525:13: [1m[91merror[0m: variable does not need to be mutable
+src/service.rs:541:12: [1m[91merror[0m: struct `MyLibraryShelf` is never constructed
+src/service.rs:553:12: [1m[91merror[0m: struct `MyLibrarySnapshot` is never constructed
+src/service.rs:1499:12: [1m[91merror[0m: method `my_library` is never used
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 5 previous errors
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+src/service.rs:542:9: [1m[91merror[0m: fields `shelf` and `covers` are never read
+src/service.rs:554:9: [1m[91merror[0m: multiple fields are never read
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 5 previous errors
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m
@@ -58,5 +76,4 @@ glib-2.0: 2.88.0
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
-[1m[92m    Finished[0m `dev` profile [optimized + debuginfo] target(s) in 15.17s
---- run 46738872615 ---
+--- run 46755572702 ---

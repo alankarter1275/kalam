@@ -1381,6 +1381,22 @@ owner's 783-in-711 stops at the second rung with the ruler untouched,
 a tall window compresses nothing, and a room below the floor lands
 on the last rung where the scroller takes over.
 
+The controller outlives nothing, and that took three debug cycles to
+learn. The shell scroller is shared by every route and outlives each
+built page; the shell builds Home once at startup and again when the
+route request lands, dropping the first controller while its eval
+closure stays hooked to the live adjustment. A send from that orphan
+reaches a shutdown relm4 runtime, which aborts the process, so eval
+stands down when its root has no parent or its destroy has fired, the
+idle send re-checks the same flag, and a mapped cell keeps one
+connection per built page. The send itself rides an idle tick because
+the adjustment's "changed" fires from inside gtk_widget_allocate, and
+no repaint belongs in the allocation cascade. Observed in CI at the
+owner's 711px tile: the walk goes 0, 1, 3, 4 in the first second while
+the covers land and keep raising the natural height, then rests --
+the deltas over-predict what each rung saves and the re-measure loop
+is what actually lands the page in the room.
+
 What this retires: B40's scrolling Home (the fold cue stays on every
 page that genuinely scrolls, and returns on Home only below the
 floor), and the last of the NEVER policy on Home -- the page is

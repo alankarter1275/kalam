@@ -670,7 +670,6 @@ impl Component for HomePageModel {
                 return;
             }
             mapped.set(true);
-            eprintln!("fit-map: root mapped, walking to the scroller");
             // Walk up to the shell scroller rather than assume the
             // chain: a ScrolledWindow slips a Viewport between itself
             // and a child that is not natively scrollable, so the
@@ -689,10 +688,8 @@ impl Component for HomePageModel {
                 }
             }
             let Some(scroller) = scroller else {
-                eprintln!("fit-map: no scroller above the page root");
                 return;
             };
-            eprintln!("fit-map: scroller found, connecting");
             let adj = scroller.vadjustment();
             let fit_sender = fit_sender.clone();
             let fit_step = fit_step.clone();
@@ -709,19 +706,9 @@ impl Component for HomePageModel {
                 // changing under us, so a root with no parent means
                 // this page is gone and its sender with it.
                 if eval_root.parent().is_none() || !eval_alive.get() {
-                    eprintln!("fit-eval: page gone, standing down");
                     return;
                 }
                 let room = eval_adj.page_size() as i32;
-                // B41 probe, one cycle: eval must speak even when it
-                // decides nothing, or a silent controller is
-                // indistinguishable from an absent one.
-                eprintln!(
-                    "fit-eval: room={} upper={} rung={}",
-                    room,
-                    eval_adj.upper(),
-                    fit_step.get().step()
-                );
                 if room < 50 {
                     return;
                 }
@@ -733,7 +720,6 @@ impl Component for HomePageModel {
                 let rung = fit_step.get().step();
                 let natural = eval_adj.upper() as i32 + Fit::offset(rung);
                 let target = Fit::target(natural, room);
-                eprintln!("fit-eval: natural={} target={}", natural, target);
                 if target != rung {
                     fit_step.set(Fit::from_step(target));
                     // Send from an idle tick, never from inside the
@@ -747,7 +733,6 @@ impl Component for HomePageModel {
                     let idle_alive = eval_idle_alive.clone();
                     gtk::glib::idle_add_local_once(move || {
                         if !idle_alive.get() {
-                            eprintln!("fit-idle: page gone, standing down");
                             return;
                         }
                         fit_sender.input(HomeMsg::Fit(next));

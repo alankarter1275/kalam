@@ -1545,11 +1545,38 @@ impl Component for AppModel {
         // fade can be told "cue off, and here is why" from the report
         // alone.
         let fold_last = std::rc::Rc::new(std::cell::Cell::new(None::<bool>));
+        let fold_scroller = widgets.page_scroller.clone();
+        let fold_win = widgets.main_window.clone();
         let sync_fold_cue = {
             let fold_cue = fold_cue.clone();
             let fold_adj = fold_adj.clone();
             let fold_last = fold_last.clone();
+            let fold_scroller = fold_scroller.clone();
+            let fold_win = fold_win.clone();
             move || {
+                // B40, second half, done here because the adjustment's
+                // "changed" is the one signal that fires for every move
+                // of the fold -- content arriving, window resizing --
+                // and this gtk4 has no connect_allocate to hang it on.
+                // Home's content is a stack of fixed-height blocks
+                // whose minimum equals their natural height, and every
+                // Box in the chain hands a child its minimum even when
+                // the room is shorter, so without this pin the slot
+                // inflates to the content's height, the viewport ends
+                // up as tall as the page, there is no fold to report
+                // and no wheel answer, and a window shorter than the
+                // page (the owner's ~711px tile) just clips the rest:
+                // exactly the "cut off" this unit set out to answer.
+                // Capping the scroller's own height request at the
+                // window's allocated height caps the chain's minimum
+                // at the room that exists; the guard keeps the write
+                // from re-entering the allocation it was born in. (The
+                // slot's own allocation cannot serve as the source: it
+                // is already inflated by the minimum it must cure.)
+                let win_h = fold_win.height();
+                if win_h > 0 && fold_scroller.size_request().1 != win_h {
+                    fold_scroller.set_size_request(-1, win_h);
+                }
                 let on = more_below_fold(fold_adj.value(), fold_adj.page_size(), fold_adj.upper());
                 if fold_last.get() != Some(on) {
                     eprintln!(
@@ -1577,31 +1604,6 @@ impl Component for AppModel {
             move |_| sync_fold_cue()
         });
         sync_fold_cue();
-        // B40, second half: the window's height becomes the page
-        // scroller's own height request. Home's content is a stack
-        // of fixed-height blocks whose minimum equals their natural
-        // height, and every Box in the chain hands a child its
-        // minimum even when the room is shorter -- so without this
-        // the whole slot inflates to the content's height, the
-        // viewport ends up as tall as the page itself, there is no
-        // fold to report and no wheel answer, and a window shorter
-        // than the page (the owner's ~711px tile) just clips the
-        // rest: exactly the "cut off" this unit set out to answer.
-        // Pinning the scroller's request to the window's allocated
-        // height caps the chain's minimum at the room that exists,
-        // the viewport becomes the window, and the page scrolls like
-        // every other route's. The guard keeps the request write
-        // from re-entering the allocation it was born in: it writes
-        // only when the window's height actually moved. (The slot's
-        // own allocation cannot serve as the source: it is already
-        // inflated by the same minimum it is meant to cure.)
-        let fold_scroller = widgets.page_scroller.clone();
-        widgets.main_window.connect_allocate(move |win, _| {
-            let win_h = win.height();
-            if fold_scroller.size_request().1 != win_h {
-                fold_scroller.set_size_request(-1, win_h);
-            }
-        });
         widgets
             .content_overlay
             .add_overlay(model.bubbles.bubble_widget());

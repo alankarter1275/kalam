@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-home-shelf-kbd-light settle=20 output=1280x800
 config home: /home/runner/work/kalam/kalam/ci-shots-home-shelf-kbd-light/config-home
-binary: 74986736 bytes
+binary: 74996656 bytes
 
 === seeding 20 books ===
 seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.9435.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.10813.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -30,45 +30,149 @@ requested PDF action: <none>
 settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
-FATAL: kalam exited during startup. Its output:
-    22:     0x7c5790f2cd97 - gtk_widget_allocate
-    23:     0x7c5790e1bc18 - <unknown>
-    24:     0x7c5790f2cc57 - gtk_widget_allocate
-    25:     0x7c5790d2ba7e - <unknown>
-    26:     0x7c5790f2cc57 - gtk_widget_allocate
-    27:     0x7c5790d2ba7e - <unknown>
-    28:     0x7c5790f2cc57 - gtk_widget_allocate
-    29:     0x7c5790e1bc18 - <unknown>
-    30:     0x7c5790f2cc57 - gtk_widget_allocate
-    31:     0x7c5790f4cf61 - <unknown>
-    32:     0x7c5790f2cd97 - gtk_widget_allocate
-    33:     0x7c5790f3f4fb - <unknown>
-    34:     0x7c5790e470b4 - <unknown>
-    35:     0x7c5790cf0186 - <unknown>
-    36:     0x7c5791e1bdc2 - <unknown>
-    37:     0x7c5791e1bec8 - g_signal_emit_valist
-    38:     0x7c5791e1bf8b - g_signal_emit
-    39:     0x7c5791dfb7ec - g_closure_invoke
-    40:     0x7c5791e19d09 - <unknown>
-    41:     0x7c5791e1bc5e - <unknown>
-    42:     0x7c5791e1bec8 - g_signal_emit_valist
-    43:     0x7c5791e1bf8b - g_signal_emit
-    44:     0x7c579116c164 - <unknown>
-    45:     0x7c5791cecd01 - <unknown>
-    46:     0x7c5791ceae9b - <unknown>
-    47:     0x7c5791cec4d7 - <unknown>
-    48:     0x7c5791cec6c3 - g_main_context_iteration
-    49:     0x7c5790b0debd - g_application_run
-    50:     0x64e6bfca3f73 - <unknown>
-    51:     0x64e6c01c8197 - <unknown>
-    52:     0x64e6c00704ae - <unknown>
-    53:     0x64e6bfaa7083 - <unknown>
-    54:     0x64e6bff6d399 - <unknown>
-    55:     0x64e6c0cd3f88 - <unknown>
-    56:     0x64e6c00d07d5 - <unknown>
-    57:     0x7c578fa2a8c1 - <unknown>
-    58:     0x7c578fa2a9d8 - __libc_start_main
-    59:     0x64e6bf5b03e5 - <unknown>
-    60:                0x0 - <unknown>
+readiness: route and window seen after 0s
+toplevel windows seen: 1
+  shot: 01-home (101676 bytes)
+focused: 1
+  shot: 02-home-settling (3057 bytes)
+  shot: 03-home-settled (latest frame; no stable pair within 30s)
+navigation: app accepted route 'home'
+navigation: 'home' is not a grid page; no grid_build expected
+navigation: OK -- the images below are 'home'
+
+=== timing lines from the app ===
+  [timing] startup_fonts           4.2 ms
+  [timing] startup_gtk_init       79.9 ms
+  [timing] startup_splash_show      2.0 ms
+  [timing] icons_write             0.2 ms
+  [timing] icons_theme             0.1 ms
+  [timing] icons_init              0.4 ms
+  [timing] startup_splash_pump    123.8 ms
+  [timing] startup_libraries       0.3 ms
+  [timing] startup_db_open        12.6 ms
+  [timing] startup_theme          43.5 ms
+  [timing] pre_run               266.6 ms
+  [timing] route_open:home        35.9 ms
+  [timing] startup_first_page     35.9 ms
+  [timing] service_home            0.8 ms
+  [timing] init_done             329.1 ms
+  [timing] window_shown          332.1 ms
+  [timing] covers_queued             5
+  [timing] home_fill               8.2 ms
+  [timing] page_cache_miss           1
+  [timing] route_open:home         1.9 ms
+  [timing] service_home            0.9 ms
+  [timing] render_backend     GskCairoRenderer
+  [timing] frame_after:startup_fonts    347.5 ms
+  [timing] frame_after:startup_gtk_init    267.6 ms
+  [timing] frame_after:startup_splash_show    265.5 ms
+  [timing] frame_after:icons_write    260.2 ms
+  [timing] frame_after:icons_theme    260.1 ms
+  [timing] frame_after:icons_init    260.1 ms
+  [timing] frame_after:startup_splash_pump    141.6 ms
+  [timing] frame_after:startup_libraries    141.3 ms
+  [timing] frame_after:startup_db_open    128.7 ms
+  [timing] frame_after:startup_theme     85.2 ms
+  [timing] frame_after:pre_run     85.2 ms
+  [timing] frame_after:route_open:home     48.4 ms
+  [timing] frame_after:startup_first_page     48.4 ms
+  [timing] frame_after:service_home     47.6 ms
+  [timing] frame_after:init_done     22.7 ms
+  [timing] frame_after:window_shown     19.7 ms
+  [timing] frame_after:home_fill      7.4 ms
+  [timing] frame_after:route_open:home      1.8 ms
+  [timing] frame_after:service_home      0.2 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_queued             2
+  [timing] home_fill               8.0 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_decoded            5
+  [timing] covers_thumb              2
+  [timing] covers_full               3
+  [timing] covers_decode          51.8 ms
+  [timing] covers_decode_max      15.4 ms
+  [timing] covers_decoded            2
+  [timing] covers_thumb              2
+  [timing] covers_full               0
+  [timing] covers_decode          20.1 ms
+  [timing] covers_decode_max      11.8 ms
+  [timing] frame_after:covers_land      8.7 ms
+  [timing] frame_after:covers_gap      8.7 ms
+  [timing] frame_after:covers_land      8.5 ms
+  [timing] frame_after:covers_gap      8.5 ms
+  [timing] frame_after:covers_land      8.4 ms
+  [timing] frame_after:home_fill      0.4 ms
+  [timing] frame_after:covers_land      0.1 ms
+  [timing] frame_after:covers_decode      0.0 ms
+  [timing] frame_after:covers_decode_max      0.0 ms
+  [timing] frame_after:covers_decode      0.0 ms
+  [timing] frame_after:covers_decode_max      0.0 ms
+  [timing] frame_paint:covers_decode_max     61.2 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] home_focus:resting        1
+  [timing] home_focus:resting        1
+
+=== main-thread stalls (roadmap 7.1 watchdog) ===
+  (none -- no UI-loop block over ~100 ms was detected)
+
+=== screenshot pixel sample ===
+  low colour is a cover warning only on a seeded library-grid route.
+  01-home.png: 1280x800  coloured=8.7%  lit=100.0%
+  02-home-settling.png: 1280x800  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
+  03-home-settled.png: 1280x800  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
+  (numbers only -- no threshold is enforced yet; see the docstring)
+
+=== screenshot fingerprints ===
+  c8206511f22ad18a99793f518a49bc06  ci-shots-home-shelf-kbd-light/01-home.png
+  43d37b9cf7d216b406ef530e70e996ce  ci-shots-home-shelf-kbd-light/02-home-settling.png
+  43d37b9cf7d216b406ef530e70e996ce  ci-shots-home-shelf-kbd-light/03-home-settled.png
+
+=== app stderr (non-timing lines) ===
+     9:     0x5853a7d70e4d - <unknown>
+    10:     0x5853a7d70dcb - <unknown>
+    11:     0x5853a7d70f57 - <unknown>
+    12:     0x5853a8381ec7 - <unknown>
+    13:     0x77ffdbf54e9b - <unknown>
+    14:     0x77ffdbf564d7 - <unknown>
+    15:     0x77ffdbf566c3 - g_main_context_iteration
+    16:     0x77ffdad0debd - g_application_run
+    17:     0x5853a83f19b3 - <unknown>
+    18:     0x5853a8934307 - <unknown>
+    19:     0x5853a829d7b0 - <unknown>
+    20:     0x5853a80d9823 - <unknown>
+    21:     0x5853a872cd29 - <unknown>
+    22:     0x5853a93096b8 - <unknown>
+    23:     0x5853a8303695 - <unknown>
+    24:     0x77ffd9c2a8c1 - <unknown>
+    25:     0x77ffd9c2a9d8 - __libc_start_main
+    26:     0x5853a7be2f65 - <unknown>
+    27:                0x0 - <unknown>
   thread caused non-unwinding panic. aborting.
---- run 46724630755 ---
+
+=== peak memory ===
+books=20 peak_rss_kb=140608 peak_rss_mb=137
+
+=== shutting down ===
+
+=== artifacts ===
+  total 152
+  drwxr-xr-x  3 runner runner   4096 Dec  1 19:49 .
+  drwxr-xr-x 35 runner runner   4096 Dec  1 19:49 ..
+  -rw-r--r--  1 runner runner   3057 Dec  1 19:49 .stable-previous.png
+  -rw-r--r--  1 runner runner 101676 Dec  1 19:49 01-home.png
+  -rw-r--r--  1 runner runner   3057 Dec  1 19:49 02-home-settling.png
+  -rw-r--r--  1 runner runner   3057 Dec  1 19:49 03-home-settled.png
+  drwxr-xr-x  3 runner runner   4096 Dec  1 19:49 config-home
+  -rw-r--r--  1 runner runner      0 Dec  1 19:49 grim.log
+  -rw-r--r--  1 runner runner   5897 Dec  1 19:49 kalam.log
+  -rw-r--r--  1 runner runner   6593 Dec  1 19:49 report.txt
+  -rw-r--r--  1 runner runner     88 Dec  1 19:49 sway.log
+  -rw-r--r--  1 runner runner   7177 Dec  1 19:49 tree.json
+--- run 46728122960 ---

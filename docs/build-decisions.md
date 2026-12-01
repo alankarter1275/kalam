@@ -1412,6 +1412,56 @@ drew, accepted by the owner's ruling in this unit's discussion; the
 greeting's one-line face and the caption's absence exist only on
 windows the boards were never composed for.
 
+## B42–B50. My Library becomes the §53 page, and the dashboard retires
+
+The unit opened with four rulings: the rail's Library page rebuilds
+to §53 first and the browsing page waits; the dashboard's pieces
+(Now reading, stat sparklines, yearly goal, continue strip, quote
+card, history feed) retire because the board has no place for them —
+Now reading already lives on Home, the quotes return as the
+Highlights row, the feed stays on the History page; the reading
+timeline (§51) and the saved-words sphere (§52) are saved for a later
+unit; and the masthead's three numerals are my pick, reported here:
+books owned, finished, and hours read, the three the stats table
+keeps without computation.
+
+The page draws the board's order — masthead, Recently added, sliding
+shelf cards with their §26 fans, the numbered reading-list covers,
+two-column series rows with §19 bars per chapter, the Highlights row,
+the most-read authors — from one worker snapshot, the same
+skeleton/worker/apply recipe the dashboard followed. Sections with
+nothing to show stand out rather than drawing an empty head.
+
+Where the deferrals and the undrawn corners left gaps, the page
+decides and says so here: Recently added takes its row alone at full
+content width until the sphere arrives beside it (the list returns
+to 608 when it does); the timeline's slot between masthead and list
+stays open, recorded in the page's header comment; the arrow buttons
+carry ‹ and › glyphs until §7's placeholder arrows are drawn; the
+page margin is a fixed 56 because the narrow and wide My Library are
+not drawn; "All series ›" opens the comics hub, the only door to the
+series the library follows; a highlight card opens the saved-quotes
+page, the board draws no nearer destination; the shelf fan's covers
+are 44×66, a size the 124-high card has room for.
+
+Two GTK laws this unit re-learned: a Never scrollbar policy in the
+sliding direction hands the row's natural width to the whole page
+(the B40 lesson, sideways), so the rows scroll automatically under
+the app's overlay-bar rules; and a box with no expanding child hands
+spare width to every child, so a half-filled sliding row stretched
+its cards across the glass until a trailing spacer took the spare.
+
+CI photographs the page at the board's own 1280×900 in both modes,
+empty (a zero-book seed), and once at 1900px tall to prove the
+sections below the fold. The seed grew a My Library fixture — two
+manual shelves with members, a four-book queue, two highlights —
+because a bare catalog fills only Recently added and the authors
+row; the fixture brings its own schema, as the Settings fixture does,
+since the app's migration creates those tables long after the seeder
+ran. The harness's seed check now reads PIPESTATUS: tee's success
+used to mask a crashing seeder, and one cycle photographed a
+half-built catalog while reporting nothing.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a
@@ -1457,6 +1507,17 @@ windows the boards were never composed for.
    dropped box (B27). It veils the top of every Home frame CI
    publishes, so it deserves an answer before the next visual
    judgement; B40 found it pre-existing and left it untouched.
+
+6. **The reading timeline (§51) and the saved-words sphere (§52).**
+   The owner saved both hand-drawn widgets for a later unit when this
+   one rebuilt My Library; their slots stand recorded in the page's
+   header — the timeline between the masthead and Recently added, the
+   sphere beside Recently added, which takes its row alone at full
+   content width until the sphere arrives and returns it to 608. The
+   sphere's word frequencies need a background fts5vocab count that
+   nothing computes yet; the timeline's impressions do not exist in
+   any store, and the boards draw a "no impression" card for exactly
+   that.
 
 Settled while the rail was built, and built: the entries and their order (B1),
 the "My Library" label (B1, decision 173), the active glyph (B8), the rail's

@@ -108,6 +108,13 @@ fi
 # READER_FIXTURE plants the three-word dictionary (bank/river/shore) the
 # reader popover frames look up; the bundled packs install at startup
 # and land after the snapshot, so a capture cannot wait for them.
+# MY_LIBRARY_FIXTURE populates the My Library page's sections (two
+# shelves with members, a reading-list queue, two highlights) so the
+# §53 face photographs with content in every one of its rows.
+MY_LIBRARY_FIXTURE="${MY_LIBRARY_FIXTURE:-}"
+if [ -n "$MY_LIBRARY_FIXTURE" ]; then
+  SEED_ARGS+=(--my-library-fixture)
+fi
 READER_FIXTURE="${READER_FIXTURE:-}"
 if [ -n "$READER_FIXTURE" ]; then
   SEED_ARGS+=(--reader-fixture)

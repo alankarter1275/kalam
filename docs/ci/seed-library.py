@@ -1640,6 +1640,62 @@ def seed_author_fixture(conn, library: pathlib.Path, now: datetime, first_index:
     return covers_written
 
 
+def seed_my_library_fixture(conn, now: datetime) -> None:
+    """Populate the sections the My Library page (§53) draws.
+
+    A bare seeded catalog fills only Recently added and the authors
+    row: shelves, the reading list and highlights all live in stores
+    nothing else in CI writes. This fixture gives each section its
+    drawn content against the generic books, with no new files.
+    """
+    stamp = now.isoformat()
+    ids = [r[0] for r in conn.execute("SELECT id FROM books ORDER BY id LIMIT 12")]
+    if len(ids) < 12:
+        return
+    for position, (name, members) in enumerate(
+        (("Night stands", ids[0:5]), ("Rereads", ids[5:8]))
+    ):
+        cur = conn.execute(
+            "INSERT OR REPLACE INTO shelves "
+            "(name, kind, description, rules, position, created_at, updated_at) "
+            "VALUES (?, 'manual', '', '', ?, ?, ?)",
+            (name, position, stamp, stamp),
+        )
+        shelf_id = cur.lastrowid
+        for i, book_id in enumerate(members):
+            conn.execute(
+                "INSERT OR REPLACE INTO shelf_books "
+                "(shelf_id, book_id, position, added_at) VALUES (?,?,?,?)",
+                (shelf_id, book_id, i, stamp),
+            )
+    for i, book_id in enumerate(ids[8:12]):
+        conn.execute(
+            "INSERT OR REPLACE INTO reading_list "
+            "(book_id, position, note, added_at) VALUES (?,?,?,?)",
+            (book_id, i, "", stamp),
+        )
+    conn.executemany(
+        "INSERT INTO annotations (book_id, kind, chapter_index, start_path, "
+        "start_offset, end_path, end_offset, color, style, text_excerpt, note, "
+        "cfi, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        [
+            (
+                ids[0], "highlight", 2, "", 0, "", 0, "yellow", "solid",
+                "The light in the hallway had gone out again, and she stood at "
+                "the top of the stairs listening to the house settle.",
+                "", "", stamp, stamp,
+            ),
+            (
+                ids[1], "highlight", 5, "", 0, "", 0, "green", "solid",
+                "Somewhere below a door closed, and the sound came up through "
+                "the floor and into the soles of her feet.",
+                "", "", stamp, stamp,
+            ),
+        ],
+    )
+    conn.commit()
+
+
 def seed_settings_fixture(
     conn,
     library: pathlib.Path,
@@ -1942,6 +1998,13 @@ def seed_reader_fixture(conn, now: datetime) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--my-library-fixture",
+        action="store_true",
+        help="populate the My Library page's sections: two manual "
+        "shelves with members, a four-book reading list and two "
+        "highlights, so the §53 face photographs with content",
+    )
     ap.add_argument("--books", type=int, default=139)
     ap.add_argument(
         "--no-cover-every",
@@ -2130,6 +2193,9 @@ def main() -> int:
     if args.series_fixture:
         covers_written += seed_series_fixture(conn, library, now, args.books)
         total_books += 3
+
+    if args.my_library_fixture:
+        seed_my_library_fixture(conn, now)
 
     if args.author_fixture:
         covers_written += seed_author_fixture(

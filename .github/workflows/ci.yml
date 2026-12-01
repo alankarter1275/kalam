@@ -1202,13 +1202,13 @@ jobs:
         run: |
           BOOKS=20 OUT=ci-shots-library-light SETTLE=20 ROUTE=library \
             THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 \
-            docs/ci/screenshot.sh
+            MY_LIBRARY_FIXTURE=1 docs/ci/screenshot.sh
       - name: open my library (dark) and report
         if: matrix.group == 'pages'
         run: |
           BOOKS=20 OUT=ci-shots-library-dark SETTLE=20 ROUTE=library \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
-            docs/ci/screenshot.sh
+            MY_LIBRARY_FIXTURE=1 docs/ci/screenshot.sh
       # The §53 empty face: zeros in the masthead and one dashed
       # card. Seeding no books at all is the only honest way to ask
       # for it; if the seed script ever grows a one-book minimum this

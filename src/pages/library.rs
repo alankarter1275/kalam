@@ -471,7 +471,14 @@ fn sliding_section(
     step: i32,
 ) -> (gtk::Box, gtk::Box) {
     let scroller = gtk::ScrolledWindow::new();
-    scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
+    // Automatic, not Never: a Never policy tells GTK this direction
+    // cannot scroll, and the scroller then hands its child's natural
+    // width to the page -- one sliding row would widen the whole
+    // window (the B40 lesson, sideways). The bar stays unseen the
+    // way every scrollbar in this app is: overlay, and the sheet's
+    // edge-pill rules.
+    scroller.set_hscrollbar_policy(gtk::PolicyType::Automatic);
+    scroller.set_overlay_scrolling(true);
     scroller.set_vscrollbar_policy(gtk::PolicyType::Never);
     scroller.set_hexpand(true);
     let row = gtk::Box::new(gtk::Orientation::Horizontal, ROW_GAP);

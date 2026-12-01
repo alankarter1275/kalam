@@ -1,5 +1,5 @@
 diff --git a/src/app.rs b/src/app.rs
-index 01c4f957b..e95cb5e96 100644
+index 13a9e13..e0b8c80 100644
 --- a/src/app.rs
 +++ b/src/app.rs
 @@ -452,9 +452,7 @@ impl AppModel {
@@ -14,7 +14,7 @@ index 01c4f957b..e95cb5e96 100644
                  );
                  PageSlot::Home(ctrl)
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 71f1d27bd..ef9165bf3 100644
+index 71f1d27..ef9165b 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
 @@ -112,7 +112,12 @@ const SHOWCASE_UPDATES: &[(&str, &str, &str, bool)] = &[
@@ -138,8 +138,171 @@ index 71f1d27bd..ef9165bf3 100644
      *quiet.borrow_mut() = Some(id);
  }
  
+diff --git a/src/pages/library.rs b/src/pages/library.rs
+index 9dfeb37..d9f43dd 100644
+--- a/src/pages/library.rs
++++ b/src/pages/library.rs
+@@ -32,7 +32,9 @@ pub enum LibraryOut {
+     /// quick link is the door that replaces it.
+     Shelves,
+     /// One shelf's own page.
+-    Shelf { shelf_id: i64 },
++    Shelf {
++        shelf_id: i64,
++    },
+     Book {
+         book_id: i64,
+     },
+@@ -202,7 +204,12 @@ fn apply_snapshot(
+     // sphere (§52) join above and beside this section when the later
+     // unit builds them; until then the list takes the row alone.
+     if !snap.recently_added.is_empty() {
+-        let (section, list) = plain_section("Recently added", "All books ›", LibraryOut::Section(LibrarySection::AllBooks), sender);
++        let (section, list) = plain_section(
++            "Recently added",
++            "All books ›",
++            LibraryOut::Section(LibrarySection::AllBooks),
++            sender,
++        );
+         for (i, book) in snap.recently_added.iter().enumerate() {
+             if i > 0 {
+                 list.append(&hairline());
+@@ -263,7 +270,13 @@ fn apply_snapshot(
+         grid.set_hexpand(true);
+         for (i, series) in snap.series.iter().enumerate() {
+             let segments = snap.series_segments.get(i).cloned().unwrap_or_default();
+-            grid.attach(&series_row(series, &segments, sender), (i % 2) as i32, (i / 2) as i32, 1, 1);
++            grid.attach(
++                &series_row(series, &segments, sender),
++                (i % 2) as i32,
++                (i / 2) as i32,
++                1,
++                1,
++            );
+         }
+         host.append(&grid);
+         body.append(&section);
+@@ -365,15 +378,35 @@ fn masthead(snap: &MyLibrarySnapshot, sender: &ComponentSender<LibraryPageModel>
+     let numerals = gtk::Box::new(gtk::Orientation::Horizontal, 48);
+     let hours = stats.total_seconds / 3600;
+     for (caption, value, unit) in [
+-        ("Books", stats.total_books.to_string(), if stats.total_books == 1 { "book" } else { "books" }),
+-        ("Finished", stats.finished.to_string(), if stats.finished == 1 { "book" } else { "books" }),
+-        ("Time read", hours.to_string(), if hours == 1 { "hour" } else { "hours" }),
++        (
++            "Books",
++            stats.total_books.to_string(),
++            if stats.total_books == 1 {
++                "book"
++            } else {
++                "books"
++            },
++        ),
++        (
++            "Finished",
++            stats.finished.to_string(),
++            if stats.finished == 1 { "book" } else { "books" },
++        ),
++        (
++            "Time read",
++            hours.to_string(),
++            if hours == 1 { "hour" } else { "hours" },
++        ),
+     ] {
+         numerals.append(&numeral_block(caption, &value, unit));
+     }
+     right.append(&numerals);
+ 
+-    let link = link_button("All analytics ›", LibraryOut::Section(LibrarySection::Analytics), sender);
++    let link = link_button(
++        "All analytics ›",
++        LibraryOut::Section(LibrarySection::Analytics),
++        sender,
++    );
+     link.set_halign(gtk::Align::End);
+     right.append(&link);
+     head.append(&right);
+@@ -484,12 +517,7 @@ fn arrow_button(glyph: &str) -> gtk::Button {
+ 
+ /// The arrows step the row one card at a time and grey out at the
+ /// ends (§53: the left one stands at 40% at the start).
+-fn wire_arrows(
+-    scroller: &gtk::ScrolledWindow,
+-    left: &gtk::Button,
+-    right: &gtk::Button,
+-    step: i32,
+-) {
++fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::Button, step: i32) {
+     let hadj = scroller.hadjustment();
+     // One judge closure per hook: the sensitivity refresh needs the
+     // adjustment and both arrows, and neither gtk hook can share a
+@@ -606,7 +634,11 @@ fn shelf_card(row: &MyLibraryShelf, sender: &ComponentSender<LibraryPageModel>)
+     let count = gtk::Label::new(Some(&format!(
+         "{} {}",
+         row.shelf.book_count,
+-        if row.shelf.book_count == 1 { "book" } else { "books" }
++        if row.shelf.book_count == 1 {
++            "book"
++        } else {
++            "books"
++        }
+     )));
+     count.add_css_class("kalam-mylibrary-meta");
+     count.set_halign(gtk::Align::Start);
+@@ -729,11 +761,7 @@ fn series_row(
+         .iter()
+         .filter(|s| **s == SegmentState::Read)
+         .count();
+-    let meta = gtk::Label::new(Some(&format!(
+-        "{} of {} chapters",
+-        read,
+-        segments.len()
+-    )));
++    let meta = gtk::Label::new(Some(&format!("{} of {} chapters", read, segments.len())));
+     meta.add_css_class("kalam-mylibrary-meta");
+     meta.set_halign(gtk::Align::Start);
+     text.append(&meta);
+@@ -778,7 +806,12 @@ fn highlight_card(
+     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+     card.append(&title);
+ 
+-    let day = pretty_day(annotation.created_at.get(..10).unwrap_or(&annotation.created_at));
++    let day = pretty_day(
++        annotation
++            .created_at
++            .get(..10)
++            .unwrap_or(&annotation.created_at),
++    );
+     let meta = gtk::Label::new(Some(&day));
+     meta.add_css_class("kalam-mylibrary-meta");
+     meta.set_halign(gtk::Align::Start);
+@@ -796,7 +829,10 @@ fn highlight_card(
+ 
+ /// One author tile (§53): a 64 circle of initials, the name and a
+ /// count, 146 wide.
+-fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSender<LibraryPageModel>) -> gtk::Box {
++fn author_tile(
++    entry: &crate::service::AuthorIndexEntry,
++    sender: &ComponentSender<LibraryPageModel>,
++) -> gtk::Box {
+     let tile = gtk::Box::new(gtk::Orientation::Vertical, 6);
+     tile.set_size_request(AUTHOR_W, -1);
+     tile.set_valign(gtk::Align::Start);
+@@ -817,7 +853,11 @@ fn author_tile(entry: &crate::service::AuthorIndexEntry, sender: &ComponentSende
+     let meta = gtk::Label::new(Some(&format!(
+         "{} {}",
+         entry.book_count,
+-        if entry.book_count == 1 { "book" } else { "books" }
++        if entry.book_count == 1 {
++            "book"
++        } else {
++            "books"
++        }
+     )));
+     meta.add_css_class("kalam-mylibrary-meta");
+     meta.set_halign(gtk::Align::Center);
 diff --git a/src/service.rs b/src/service.rs
-index 59369daef..c3055affb 100644
+index 3a9e698..496c3d0 100644
 --- a/src/service.rs
 +++ b/src/service.rs
 @@ -56,9 +56,9 @@ use crate::db::{
@@ -156,7 +319,7 @@ index 59369daef..c3055affb 100644
      COMIC_SERIES_FIELD_PUBLISHER, COMIC_SERIES_FIELD_SERIALIZATION, COMIC_SERIES_FIELD_STATUS,
      COMIC_SERIES_FIELD_TITLE,
 diff --git a/src/widgets/search_box.rs b/src/widgets/search_box.rs
-index 5e523a3f8..180295adb 100644
+index 5e523a3..180295a 100644
 --- a/src/widgets/search_box.rs
 +++ b/src/widgets/search_box.rs
 @@ -162,11 +162,7 @@ impl SearchItem {
@@ -173,7 +336,7 @@ index 5e523a3f8..180295adb 100644
      // popover died mid-call under headless sway (home_box:before2 logged,
      // home_box:after2 never, the unflushed log buffer taking the line with
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
-index 7b4d3316c..e5c50fea7 100644
+index 7b4d331..e5c50fe 100644
 --- a/src/widgets/shelf.rs
 +++ b/src/widgets/shelf.rs
 @@ -50,10 +50,15 @@ pub fn order_books(books: &[ShelfBook], dates: &[i64], arrange: Arrange) -> Vec<
@@ -235,168 +398,5 @@ index 7b4d3316c..e5c50fea7 100644
 +        B {
 +            title: "Wolf Hall",
 +            author: "Hilary Mantel",
-+            days_ago: 372,
-+            pages: 653,
-+            colour: (0.36, 0.30, 0.26),
-+            rating: 4.5,
-+            took_days: 210,
-+            note: "Cromwell's quiet, and the court's noise.",
-+        },
-+        B {
-+            title: "Kindred",
-+            author: "Octavia E. Butler",
-+            days_ago: 330,
-+            pages: 287,
-+            colour: (0.62, 0.36, 0.30),
-+            rating: 5.0,
-+            took_days: 61,
-+            note: "Time would not sit still for her either.",
-+        },
-+        B {
-+            title: "Blindsight",
-+            author: "Peter Watts",
-+            days_ago: 291,
-+            pages: 384,
-+            colour: (0.30, 0.42, 0.44),
-+            rating: 4.0,
-+            took_days: 44,
-+            note: "The scramblebirds are still in her head.",
-+        },
-+        B {
-+            title: "A Wizard of Earthsea",
-+            author: "Ursula K. Le Guin",
-+            days_ago: 244,
-+            pages: 183,
-+            colour: (0.47, 0.52, 0.38),
-+            rating: 4.5,
-+            took_days: 30,
-+            note: "The first word of the whole shelf.",
-+        },
-+        B {
-+            title: "The Dispossessed",
-+            author: "Ursula K. Le Guin",
-+            days_ago: 198,
-+            pages: 387,
-+            colour: (0.52, 0.40, 0.50),
-+            rating: 5.0,
-+            took_days: 77,
-+            note: "Anarchy, and the cost of holding it.",
-+        },
-+        B {
-+            title: "Solaris",
-+            author: "Stanisław Lem",
-+            days_ago: 151,
-+            pages: 204,
-+            colour: (0.35, 0.45, 0.55),
-+            rating: 4.0,
-+            took_days: 58,
-+            note: "The ocean thought back at them.",
-+        },
-+        B {
-+            title: "Wayward Pines",
-+            author: "Blake Crouch",
-+            days_ago: 96,
-+            pages: 320,
-+            colour: (0.60, 0.30, 0.26),
-+            rating: 3.5,
-+            took_days: 25,
-+            note: "Read in one night, lights on.",
-+        },
-+        B {
-+            title: "Pines",
-+            author: "Blake Crouch",
-+            days_ago: 88,
-+            pages: 320,
-+            colour: (0.28, 0.38, 0.32),
-+            rating: 4.0,
-+            took_days: 19,
-+            note: "Read in one night, lights on.",
-+        },
-+        B {
-+            title: "Ubik",
-+            author: "Philip K. Dick",
-+            days_ago: 61,
-+            pages: 272,
-+            colour: (0.58, 0.44, 0.36),
-+            rating: 4.5,
-+            took_days: 41,
-+            note: "Every ending felt like a door.",
-+        },
-+        B {
-+            title: "Dune",
-+            author: "Frank Herbert",
-+            days_ago: 34,
-+            pages: 688,
-+            colour: (0.66, 0.50, 0.30),
-+            rating: 5.0,
-+            took_days: 132,
-+            note: "The desert, and the worm, and the wait.",
-+        },
-+        B {
-+            title: "The Tombs of Atuan",
-+            author: "Ursula K. Le Guin",
-+            days_ago: 21,
-+            pages: 163,
-+            colour: (0.44, 0.36, 0.44),
-+            rating: 4.0,
-+            took_days: 24,
-+            note: "The tombs were quieter than the living.",
-+        },
-+        B {
-+            title: "The Farthest Shore",
-+            author: "Ursula K. Le Guin",
-+            days_ago: 9,
-+            pages: 259,
-+            colour: (0.32, 0.44, 0.50),
-+            rating: 4.5,
-+            took_days: 33,
-+            note: "Dragonflight, at last, and earned.",
-+        },
-     ]
- }
- 
-@@ -131,8 +262,18 @@ const MIN_GAP_YEARS: f64 = 6.0;
- const READOUT_MS: u64 = 900;
- 
- const MONTHS: [&str; 12] = [
--    "January", "February", "March", "April", "May", "June", "July",
--    "August", "September", "October", "November", "December",
-+    "January",
-+    "February",
-+    "March",
-+    "April",
-+    "May",
-+    "June",
-+    "July",
-+    "August",
-+    "September",
-+    "October",
-+    "November",
-+    "December",
- ];
- 
- /// Day number (unix days) of a date; the ruler's only clock.
-@@ -390,8 +531,7 @@ pub fn shelf_ruler(
-             cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
-             cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
-             cr.stroke().ok();
--            let layout =
--                widget.create_pango_layout(Some("Your first finished book stands here."));
-+            let layout = widget.create_pango_layout(Some("Your first finished book stands here."));
-             set_font(&layout, "Playfair Display", 18.0, false);
-             let (w, _) = layout.size();
-             cr.move_to(
-@@ -405,7 +545,12 @@ pub fn shelf_ruler(
-             return;
-         }
- 
--        let view = View { anchors: &anchors, pan, zoom: st.zoom, height };
-+        let view = View {
-+            anchors: &anchors,
-+            pan,
-+            zoom: st.zoom,
-+            height,
-+        };
-         let mut geom = draw_geom.borrow_mut();
-(truncated: 238 further diff lines not committed)
---- run 46755572702 ---
+(truncated: 401 further diff lines not committed)
+--- run 46757526546 ---

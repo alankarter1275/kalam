@@ -657,12 +657,12 @@ impl Component for HomePageModel {
             // same root (an unmap/map round trip), and a second
             // connect_changed on the shell's shared adjustment would
             // double every eval and every queued send.
-            let mapped = Rc::new(Cell::new(false));
+            let mapped = std::rc::Rc::new(std::cell::Cell::new(false));
             // Cleared when this root is destroyed, so a send queued
             // by a teardown beat stands down instead of reaching a
             // controller the shell has already dropped (relm4 aborts
             // the process on input to a shutdown runtime).
-            let alive = Rc::new(Cell::new(true));
+            let alive = std::rc::Rc::new(std::cell::Cell::new(true));
             let alive_destroy = alive.clone();
             root.connect_destroy(move |_| alive_destroy.set(false));
             root.connect_map(move |w| {

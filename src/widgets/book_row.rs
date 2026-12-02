@@ -362,7 +362,7 @@ pub fn build_book_card(
     {
         let quick = quick.clone();
         card.connect_state_flags_changed(move |w, _| {
-            quick.set_visible(w.state_flags().contains(gtk::StateFlags::HOVER));
+            quick.set_visible(w.state_flags().contains(gtk::StateFlags::PRELIGHT));
         });
     }
     card.append(&overlay);
@@ -652,6 +652,60 @@ fn build_windowed_grid_selectable(
     });
 
     shell
+}
+
+pub fn windowed_grid_enabled() -> bool {
+    windowed_grid_enabled_for(std::env::var_os("KALAM_NO_WINDOWED_GRID").as_deref())
+}
+
+/// The rule as a pure function, so it can be tested without touching
+/// process-wide environment state mid-run.
+fn windowed_grid_enabled_for(disable: Option<&std::ffi::OsStr>) -> bool {
+    match disable {
+        None => true,
+        // Unset-but-present and an explicit "0" both mean "leave it on", so a
+        // stray `KALAM_NO_WINDOWED_GRID=` in a shell profile cannot silently
+        // switch it off. Matches `preload_enabled_for` exactly.
+        Some(v) => v.is_empty() || v == "0",
+    }
+}
+
+/// Extra rows built above and below the visible ones.
+///
+/// Scrolling can outrun the fill: GTK hands us the new scroll position and we
+/// build cards in response, so a fast flick can reach rows that do not exist
+/// yet and show blank space. A margin means we have already built what the
+/// user is about to reach. Three rows is ~850 px of runway in each direction,
+/// at a cost of ~36 extra cards.
+const OVERSCAN_ROWS: i32 = 3;
+
+/// Which rows to build for a given scroll position.
+///
+/// Returns `(first_row, last_row)` inclusive. Split out from the widget code
+/// because it is the part that can be wrong in an interesting way, and it is
+/// pure arithmetic -- no display needed, so CI can test it.
+///
+/// `scroll_top` is how far the page is scrolled down, `viewport_h` the visible
+/// height, both in pixels.
+fn visible_rows(scroll_top: f64, viewport_h: f64, total_rows: i32, pitch: i32) -> (i32, i32) {
+    if total_rows <= 0 {
+        return (0, -1);
+    }
+
+    // A viewport height of 0 means GTK has not laid out yet. Guessing "no rows
+    // are visible" would leave the page blank until the first scroll, so build
+    // the top of the grid and let the first real measurement correct it.
+    let viewport_h = if viewport_h <= 1.0 {
+        1000.0
+    } else {
+        viewport_h
+    };
+    let scroll_top = scroll_top.max(0.0);
+
+    let first = (scroll_top / pitch as f64).floor() as i32 - OVERSCAN_ROWS;
+    let last = ((scroll_top + viewport_h) / pitch as f64).ceil() as i32 + OVERSCAN_ROWS;
+
+    (first.max(0), last.min(total_rows - 1))
 }
 
 fn build_windowed_grid(

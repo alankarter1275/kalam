@@ -1802,3 +1802,87 @@ the "My Library" label (B1, decision 173), the active glyph (B8), the rail's
 fill and divider (§56: no fill, no border, a 2px rounded divider inset 28 from
 the top and 24 from the bottom), the bell dot (§56: 8 from the top, 9 from the
 right), the bundled glyphs (B6, B10) and the drawn tooltip (B11).
+
+## B69. The pilot: the Library page wears the freeze, and the owner chose the quiet wall
+
+Section 0 froze a system — four type steps, five heights, five radii,
+one hover, one pressed step, one elevation, two motion numbers, a
+keyboard-only ring, icons drawn or from the symbolic theme, and one
+source of truth per state — and named the Library page as the place
+the freeze is proved before it ripples anywhere else. Two composition
+mocks were drawn for the recomposition: A, a quiet three-band wall
+(identity, controls, content) with the cover grid as the hero; B, the
+same wall wearing a continue-reading card and an A–Z jump strip.
+The owner's ruling came back in three words: **pure A**. Mock B was
+deleted from the repo rather than left to argue with the ruling, and
+the continue-reading card — already built behind it in the first
+pilot commit — was taken out again: model fields, snapshot field,
+CSS and all. Resuming stays where the reader left off, on the Home
+page's continue slot; the Library page keeps one job, browse.
+
+What the pilot kept is the purge, and the 1280 frames are its
+evidence. Every text glyph wearing an icon's clothes on this page is
+gone: the Add books plus is the symbolic theme's `list-add` at §47's
+18 in the 44 pill; the title chevron is `pan-down` at §47's 24 beside
+the Display title; the submenu's "›" is `pan-end` at 12; the chips'
+"×" is a drawn `window-close` at 10 inside the chip widget itself, so
+every caller keeps speaking a plain label and gains a "Remove the X
+filter" tooltip; the three tick circles (§17 menu rows, the book
+page's tag rows, the Library's tag submenu) share one `check_tick`
+helper drawing `object-select` at the 12 §48 asks for, hidden by the
+circle's transparent colour while unchecked exactly as before; the
+22 finished badge keeps its circle and trades its glyph for the same
+drawn tick; and §48's finished mark on a cover is now a Cairo double
+tick — 20px, stroke 1.8, accent taken from the token probe, no
+background — because no symbolic icon in any theme is a double tick
+and "✓✓" set as type was the worst offender on the page. The book
+page's tag-remove chip trades its "×" label for the same drawn close.
+
+The permanent hint sentence ("Click cover for float · Ctrl+click for
+full page") left the page for good. The knowledge was never lost: it
+is `CLICK_HINT_LIBRARY`, the last line of every card's tooltip, one
+constant feeding both, so §0's "one source per fact" holds. The
+status line now stands out of the layout entirely when it has nothing
+to say — its label hides on the empty string — which also ends the
+thin band of dead space under the toolbar that every earlier frame
+carried. The two empty states stay, because they are data speaking,
+not a control narrating itself.
+
+Heights and radii were measured against the frozen set rather than
+assumed: the page already stood on it. The 44 pill and search, the 36
+dropdown field (a 34 box plus its two 1px borders), the 32 ghost and
+help circles, the 28 chips, the 40 menu rows and the chrome's shared
+trigger; radii 999 on the pills, 14 on cards and popovers, 10 on the
+title button and fields, 6 on the format chips. The numbers outside
+the set on this page — a 22 tick circle, an 18 format chip, a 3px
+bar — belong to marks and bars, not controls, and §0 now says so
+explicitly so the next reader does not "fix" them. Contrast needed no
+token change: light `text-2` measures 4.76:1 on paper and dark 7.8:1
+on ink, both past the 4.5 the freeze asks.
+
+Three things were drafted for the pilot and cut, each with its reason
+on the record. The first-run gesture cue — the one sentence §0 allows
+— was built against `app_prefs` and then removed: on a fresh install
+it would be the single line of narration in the very photograph that
+proves narration is gone, and it needs a dismissal story of its own;
+if the gestures prove undiscoverable in use, the cue returns as its
+own unit with its own design. The continue-reading card was cut by
+the owner's ruling, as above. The jump strip remains deferred to its
+own slice, and §48's 72px bottom fade is still served by the app's
+existing fold cue, both as B68 recorded.
+
+Evidence: CI green on the first try at `9e535c9`; the 1280 frames
+`allbooks-terracotta-light.png` and `-dark.png` show the quiet wall —
+drawn chevron and plus, chips with drawn closes, the progress slot
+under every cover, Playfair titles, eight columns edge to margin —
+with no narration line anywhere; the console logs carry no
+Gtk-CRITICAL and no theme-parser warning, only the headless harness's
+standing a11y-bus notice. The repo-wide rustfmt drift that CI
+publishes as a report (402 lines, none of it this unit's code) was
+left where it stands: it predates B69 and a repo-wide sweep is its
+own unit.
+
+Still open after the pilot, in the owner's order: §49's bulk bar;
+§50's list view, with drag-reorder and column resize as their own
+unit with their own photographs; §54/§55's search states; and the
+narrow ~640 face, which gets its own 640 CI frame when its unit runs.

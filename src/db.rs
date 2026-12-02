@@ -2013,12 +2013,25 @@ impl Catalog {
     }
 
     pub fn list_books(&self, sort: SortKey, query: &str) -> Result<Vec<Book>> {
-        let conn = self.conn();
-        let order = match sort {
-            SortKey::Title => "sort_title COLLATE NOCASE ASC",
-            SortKey::Author => "authors COLLATE NOCASE ASC, sort_title COLLATE NOCASE ASC",
-            SortKey::Added => "added_at DESC",
+        let (mapped, asc) = match sort {
+            SortKey::Title => (LibrarySort::Title, true),
+            SortKey::Author => (LibrarySort::Author, true),
+            SortKey::Added => (LibrarySort::RecentlyAdded, false),
         };
+        self.list_books_sorted(mapped, asc, query)
+    }
+
+    /// The All books listing: any of the six designed keys in either
+    /// direction, under the same operator search as always.
+    pub fn list_books_sorted(
+        &self,
+        sort: LibrarySort,
+        asc: bool,
+        query: &str,
+    ) -> Result<Vec<Book>> {
+        let conn = self.conn();
+        let order = sort.order(asc);
+        let order = order.as_str();
 
         let filters = search::parse_search_query(query);
         let (sql, sql_params) = search::build_search_sql(&filters, order);
@@ -3233,6 +3246,66 @@ pub enum SortKey {
     Title,
     Author,
     Added,
+}
+
+/// The All books page's sort order (decision 167): six keys, either
+/// direction, each a plain column order so the search SQL can take it
+/// as its ORDER BY verbatim.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LibrarySort {
+    RecentlyRead,
+    RecentlyAdded,
+    Title,
+    Author,
+    Progress,
+    Rating,
+}
+
+impl LibrarySort {
+    pub const ALL: [LibrarySort; 6] = [
+        LibrarySort::RecentlyRead,
+        LibrarySort::RecentlyAdded,
+        LibrarySort::Title,
+        LibrarySort::Author,
+        LibrarySort::Progress,
+        LibrarySort::Rating,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            LibrarySort::RecentlyRead => "Recently read",
+            LibrarySort::RecentlyAdded => "Recently added",
+            LibrarySort::Title => "Title A–Z",
+            LibrarySort::Author => "Author A–Z",
+            LibrarySort::Progress => "Progress",
+            LibrarySort::Rating => "Rating",
+        }
+    }
+
+    /// The ORDER BY body for this key in this direction. Unread books
+    /// have no last-opened stamp and sort last either way.
+    pub fn order(self, asc: bool) -> String {
+        let dir = if asc { "ASC" } else { "DESC" };
+        let body = match self {
+            LibrarySort::RecentlyRead => {
+                if asc {
+                    "books.last_opened_at ASC NULLS LAST".to_string()
+                } else {
+                    "books.last_opened_at DESC".to_string()
+                }
+            }
+            LibrarySort::RecentlyAdded => format!("books.added_at {dir}"),
+            LibrarySort::Title => {
+                format!("books.sort_title COLLATE NOCASE {dir}")
+            }
+            LibrarySort::Author => format!(
+                "books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}"
+            ),
+            LibrarySort::Progress => format!("books.progress {dir}"),
+            LibrarySort::Rating => format!("books.rating {dir}"),
+        };
+        body
+    }
 }
 
 impl SortKey {

@@ -15,6 +15,23 @@ pub enum SearchFilter {
     Status(StatusFilter),
     Rating(RatingOp, u8),
     Text(String),
+    /// `format:epub|pdf|comic` — comic covers both archive formats.
+    Format(FormatFilter),
+    /// `shelf:name`, or `shelf:none` for books in no shelf at all.
+    Shelf(ShelfFilter),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormatFilter {
+    Epub,
+    Pdf,
+    Comic,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ShelfFilter {
+    Named(String),
+    NoneShelf,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,6 +103,37 @@ pub fn parse_search_query(query: &str) -> Vec<SearchFilter> {
                     let val = val.trim();
                     if !val.is_empty() {
                         filters.push(SearchFilter::Author(val.to_string()));
+                        continue;
+                    }
+                }
+                "format" => {
+                    let val = val.trim().to_lowercase();
+                    match val.as_str() {
+                        "epub" => {
+                            filters.push(SearchFilter::Format(FormatFilter::Epub));
+                            continue;
+                        }
+                        "pdf" => {
+                            filters.push(SearchFilter::Format(FormatFilter::Pdf));
+                            continue;
+                        }
+                        "comic" | "cbz" | "cbr" => {
+                            filters.push(SearchFilter::Format(FormatFilter::Comic));
+                            continue;
+                        }
+                        _ => {}
+                    }
+                }
+                "shelf" => {
+                    let val = val.trim();
+                    if val.eq_ignore_ascii_case("none") {
+                        filters.push(SearchFilter::Shelf(ShelfFilter::NoneShelf));
+                        continue;
+                    }
+                    if !val.is_empty() {
+                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(
+                            val.to_string(),
+                        )));
                         continue;
                     }
                 }
@@ -199,6 +247,39 @@ pub fn build_search_sql(
                 where_clauses.push(format!("books.rating {op_str} ?{param_idx}"));
                 sql_params.push((*val as i64).into());
                 param_idx += 1;
+            }
+            SearchFilter::Format(kind) => match kind {
+                FormatFilter::Epub => {
+                    where_clauses.push(format!("books.format = ?{param_idx}"));
+                    sql_params.push("epub".into());
+                    param_idx += 1;
+                }
+                FormatFilter::Pdf => {
+                    where_clauses.push(format!("books.format = ?{param_idx}"));
+                    sql_params.push("pdf".into());
+                    param_idx += 1;
+                }
+                FormatFilter::Comic => {
+                    where_clauses.push(format!(
+                        "books.format IN (?{param_idx}, ?{})",
+                        param_idx + 1
+                    ));
+                    sql_params.push("cbz".into());
+                    sql_params.push("cbr".into());
+                    param_idx += 2;
+                }
+            },
+            SearchFilter::Shelf(ShelfFilter::Named(name)) => {
+                where_clauses.push(format!(
+                    "books.id IN (SELECT shelf_books.book_id FROM shelf_books JOIN shelves ON shelves.id = shelf_books.shelf_id WHERE shelves.name LIKE ?{param_idx} ESCAPE '\\')"
+                ));
+                sql_params.push(format!("%{}%", escape_like(name)).into());
+                param_idx += 1;
+            }
+            SearchFilter::Shelf(ShelfFilter::NoneShelf) => {
+                where_clauses.push(
+                    "books.id NOT IN (SELECT book_id FROM shelf_books)".to_string(),
+                );
             }
             SearchFilter::Text(text) => {
                 where_clauses.push(format!(

@@ -53,7 +53,8 @@
 use crate::db::{
     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
     DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
-    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
+    LibrarySort, ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey,
+    StashEntry,
 };
 use crate::models::{
     Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
@@ -1474,10 +1475,19 @@ impl LibraryService {
     /// All books page: the whole library, filtered by `query` and sorted.
     /// When comic series exist, individual chapters are collapsed into their parent
     /// series so that every comic is displayed as one item.
-    pub fn all_books(&self, sort: SortKey, query: &str) -> AllBooksSnapshot {
+    pub fn all_books(
+        &self,
+        sort: LibrarySort,
+        asc: bool,
+        query: &str,
+    ) -> AllBooksSnapshot {
         let _t = crate::timing::measure("service_all_books");
         let mut errors = Errors::new();
-        let mut books = take(self.catalog.list_books(sort, query), "books", &mut errors);
+        let mut books = take(
+            self.catalog.list_books_sorted(sort, asc, query),
+            "books",
+            &mut errors,
+        );
         self.catalog.collapse_comic_chapters(&mut books);
         AllBooksSnapshot { books, errors }
     }
@@ -3875,15 +3885,15 @@ mod tests {
         seed(&cat, "Emma", &[]);
         let svc = LibraryService::new(Arc::new(cat));
 
-        let all = svc.all_books(SortKey::Title, "");
+        let all = svc.all_books(LibrarySort::Title, true, "");
         assert_eq!(all.books.len(), 2);
         assert!(all.errors.is_empty());
 
-        let hit = svc.all_books(SortKey::Title, "Dune");
+        let hit = svc.all_books(LibrarySort::Title, true, "Dune");
         assert_eq!(hit.books.len(), 1);
         assert_eq!(hit.books[0].title, "Dune");
 
-        let miss = svc.all_books(SortKey::Title, "zzzz");
+        let miss = svc.all_books(LibrarySort::Title, true, "zzzz");
         assert!(miss.books.is_empty());
         assert!(miss.errors.is_empty(), "no match is not a failure");
     }
@@ -3927,7 +3937,7 @@ mod tests {
         let svc = LibraryService::new(Arc::new(cat));
 
         // Filter by tag
-        let res = svc.all_books(SortKey::Title, "tag:fantasy");
+        let res = svc.all_books(LibrarySort::Title, true, "tag:fantasy");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Mistborn");
 

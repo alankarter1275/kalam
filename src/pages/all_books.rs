@@ -1,4 +1,4 @@
-use crate::db::{BulkMetadataEdit, Catalog, ReadingKinds, SortKey};
+use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
 use crate::widgets::book_row::{
@@ -50,7 +50,7 @@ pub enum AllBooksMsg {
     /// Put keyboard focus in the library search (the shell's Ctrl+F).
     FocusSearch,
     SearchModeChanged(SearchMode),
-    SortChanged(SortKey),
+    SortChanged(LibrarySort),
     PickFiles,
     FilesChosen(Vec<PathBuf>),
     /// One file finished importing: 1-based index, total, and its title.
@@ -406,7 +406,9 @@ pub struct AllBooksModel {
     service: LibraryService,
     books: Vec<Book>,
     query: String,
-    sort: SortKey,
+    sort: LibrarySort,
+    /// Sort direction; the board's default is the descending one.
+    asc: bool,
     status: String,
     /// True while a background import is running; disables the button.
     importing: bool,
@@ -599,7 +601,8 @@ impl Component for AllBooksModel {
         _root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let sort = SortKey::Added;
+        let sort = LibrarySort::RecentlyRead;
+        let asc = false;
         let service = LibraryService::new(catalog);
         // Deliberately still synchronous, and the one blocking read left on
         // this page. At this point the page is not on screen, so there is no
@@ -608,7 +611,7 @@ impl Component for AllBooksModel {
         // a worse first impression than waiting a few milliseconds. Revisit
         // when a large library makes this measurable. Everything *after* the
         // page exists goes through `reload`, which is a worker.
-        let snap = service.all_books(sort, "");
+        let snap = service.all_books(sort, asc, "");
         let status = match snap.errors.first() {
             Some(err) => format!("Database error: {err}"),
             None => status_line(snap.books.len(), ""),
@@ -619,6 +622,7 @@ impl Component for AllBooksModel {
             books: snap.books,
             query: String::new(),
             sort,
+            asc,
             status,
             importing: false,
             selection_mode: false,
@@ -640,13 +644,18 @@ impl Component for AllBooksModel {
             .set_group(Some(&widgets.mode_meta_btn));
         model.check_index_status(&sender);
 
-        for key in SortKey::ALL {
+        for key in [
+            LibrarySort::RecentlyRead,
+            LibrarySort::RecentlyAdded,
+            LibrarySort::Title,
+            LibrarySort::Author,
+        ] {
             let btn = gtk::ToggleButton::with_label(key.label());
             btn.add_css_class("kalam-secondary-btn");
-            if *key == SortKey::Added {
+            if key == LibrarySort::RecentlyRead {
                 btn.set_active(true);
             }
-            let k = *key;
+            let k = key;
             let s = sender.clone();
             btn.connect_toggled(move |b| {
                 if b.is_active() {
@@ -1378,6 +1387,7 @@ impl AllBooksModel {
         let gen = self.reload_gen;
         let catalog = self.service.catalog().clone();
         let sort = self.sort;
+        let asc = self.asc;
         let query = self.query.clone();
         let done = sender.input_sender().clone();
         crate::tasks::spawn(
@@ -1387,7 +1397,7 @@ impl AllBooksModel {
                 // only clones an `Arc`, the page's handle stays untouched, and
                 // `AllBooksSnapshot` is `Send` — asserted by
                 // `snapshots_are_send` — so the reply crosses back safely.
-                LibraryService::new(catalog).all_books(sort, &query)
+                LibraryService::new(catalog).all_books(sort, asc, &query)
             },
             // Nothing to report: this is one query, not a sequence of steps.
             |_update| {},

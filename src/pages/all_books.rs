@@ -785,7 +785,7 @@ impl Component for AllBooksModel {
 
     fn init(
         catalog: Self::Init,
-        _root: Self::Root,
+        root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let sort = LibrarySort::RecentlyRead;
@@ -905,7 +905,7 @@ impl Component for AllBooksModel {
         // B65: the four popovers the boards draw (163, 164, 168, 169).
         widgets
             .title_btn
-            .set_popover(Some(&shelves_menu(&sender, &model, &widgets.root).popover()));
+            .set_popover(Some(&shelves_menu(&sender, &model, &root).popover()));
         widgets
             .add_books
             .set_popover(Some(&add_books_menu(&sender).popover()));
@@ -1831,6 +1831,7 @@ impl AllBooksModel {
         let sort = self.sort;
         let asc = self.asc;
         let query = self.effective_query();
+        let unfiltered = query.trim().is_empty();
         let done = sender.input_sender().clone();
         crate::tasks::spawn(
             "Loading books",
@@ -1847,7 +1848,7 @@ impl AllBooksModel {
                 let _ = done.send(AllBooksMsg::BooksLoaded {
                     gen,
                     snap,
-                    unfiltered: query.trim().is_empty(),
+                    unfiltered,
                 });
             },
         );

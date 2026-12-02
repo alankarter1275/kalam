@@ -283,4 +283,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46836793290 ---
+--- run 46837618292 ---

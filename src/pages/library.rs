@@ -889,14 +889,21 @@ fn highlight_card(
     // the card allocates, never the cap. Hence a cap deliberately
     // far below any visible line. (CSS max-width is not a lever:
     // GTK's parser has no such property — guardrails, pitfalls §58.)
-    text.set_max_width_chars(12);
+    text.set_max_width_chars(22);
+    // width-chars, not max-width-chars: with wrap set it names the
+    // width the label asks for outright, instead of clipping a
+    // wrapped line the label already measured itself at. Twenty-two
+    // characters of this face land under the card's content box, so
+    // the card's own 340 request is what the row measures.
+    text.set_width_chars(22);
     card.append(&text);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    title.set_max_width_chars(12);
+    title.set_max_width_chars(22);
+    title.set_width_chars(22);
     card.append(&title);
 
     let day = pretty_day(

@@ -233,6 +233,11 @@ pub enum HomeOut {
 /// the fit controller re-measures the built page after every repaint
 /// and walks again if a prediction missed, so the ladder converges on
 /// the truth instead of on my arithmetic.
+/// The fit controller's self-reference (B62): the re-measure beat a
+/// repaint queues is the controller itself, so the closure lives in
+/// a holder it can clone without capturing itself.
+type EvalHolder = std::rc::Rc<std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>>>;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fit {
     /// Rows visible in Updates' own scroll window (§62 draws four).
@@ -709,9 +714,8 @@ impl Component for HomePageModel {
             // callback is an Fn closure, so the eval closure may not
             // move the captured flag out of it (E0507).
             let eval_idle_alive = alive.clone();
-            let eval_holder: std::rc::Rc<
-                std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>>,
-            > = std::rc::Rc::new(std::cell::RefCell::new(None));
+            let eval_holder: EvalHolder =
+                std::rc::Rc::new(std::cell::RefCell::new(None));
             let eval = {
                 let eval_holder = eval_holder.clone();
                 move || {

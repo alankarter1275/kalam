@@ -1579,6 +1579,37 @@ lands GTK's default focus on the page's first focusable widget —
 the same ring My Library's frames have worn on their analytics link
 since B43.
 
+## B66. One node carries a face and its states, or neither
+
+The owner's own screen caught what settled CI frames could not: at
+rest the new toolbar looked right, but hover and focus drew an
+outline of one shape around a fill of another — on every item — and
+the Add books pill stood near twice the 44px the board names. One
+cause, three symptoms. A `MenuButton` is two nodes: the `menubutton`
+wrapper and the real toggle `button` inside it, and the inner one is
+what holds `:hover`, `:checked` and the focus ring. B64's faces
+painted the wrapper, so the ring hugged the inner box while the fill
+wore the outer one, and the inner node's own theme padding — never
+reset — is what fattened the pill from within. The house already
+knew the rule: §17's trigger and §43's dropdown both keep the wrapper
+bare and let the inner button carry the field, and the dropdown's
+CSS block says so in so many words. All four §47 faces moved onto
+that rule, Sort and Group stopped being ghost text and became the
+§43 field they were always named after — 36 high, 1px border, radius
+10, value and 12px chevron — while keeping their decision-167 menus
+with the accent ticks and the two directions. Auditing the rest of
+the page's hover paths found one more halo of the same family: the
+§17 trigger base rule tints the *wrapper* on hover, a 40-high round
+pill standing around every 36-high dropdown field in the app,
+Settings and the reader included; the field's own hover is now the
+whole hover everywhere. Two smaller truths came out of the CI
+report: GTK refuses to append a child that still has a parent, so
+the named value labels and the count badge — named into the toolbar
+so the widgets struct owns them — must `unparent()` before their
+field takes them, and GTK's CSS has no `margin-start`, only
+`margin-left`, which the parser drops with the single warning
+docs/pitfalls.md §58 was written about.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

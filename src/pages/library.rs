@@ -829,7 +829,11 @@ fn highlight_card(
     text.add_css_class("kalam-mylibrary-highlight-text");
     text.set_wrap(true);
     text.set_lines(3);
-    text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    // No ellipsize here: on a wrapping label it overrides the
+    // character cap and the label then asks the row for its whole
+    // quote in one line, which is how the card grew past 340. The
+    // cap plus three lines is the pair GTK honours; a quote longer
+    // than three lines simply stops at the third.
     text.set_halign(gtk::Align::Start);
     // A wrapping label's natural width is the longest line it wraps
     // to, capped in characters. Thirty keeps that line, plus the

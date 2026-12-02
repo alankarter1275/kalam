@@ -10164,12 +10164,15 @@ button.kalam-addbooks-pill:hover {
    bottom centre, 32 up, over whatever the page scrolls. Card fill,
    one border, round ends; its elevation is the grouped rule above.
    A button that needs a selection dims to 40%, the app's disabled
-   face (§17's badge aside). */
+   face (§17's badge aside). The 48 is the pill you see, so in GTK's
+   box model the content asks 34: plus 6+6 of padding and 1+1 of
+   border, the same arithmetic §43's 36 field does at 34. Measured
+   in the CI frame before this comment: a 48 here made a 62 pill. */
 .kalam-bulk-bar {
     background: @kalam_card;
     border: 1px solid @kalam_border;
     border-radius: 999px;
-    min-height: 48px;
+    min-height: 34px;
     padding: 6px 8px 6px 20px;
 }
 

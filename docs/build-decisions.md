@@ -1648,6 +1648,52 @@ rule that named it. The Add books pill also became a plain Button
 with its popover popped by hand, one node for face, hover and ring
 alike, since a MenuButton was adding nothing it needed.
 
+## B67. The recording: a shelf is a place, the ring is the keyboard's, hover speaks one language
+
+The owner recorded forty-two seconds of the app under their own
+cursor, and the recording convicted what sixty still photographs
+could not: the app between states. Three rulings came of it, and
+this unit is those three.
+
+The focus ring belongs to the keyboard alone. With plain :focus
+the ring sat on whichever control had been clicked last — title,
+Filter, the ? circle — and stayed until the next click, reading as
+an error box around healthy controls; opening a popover rang its
+first row before the cursor arrived. Every ring selector now says
+:focus-visible, the reader family's own choice since B44, so a
+mouse click leaves no trace and Tab draws the ring, exactly as the
+apps behave. Text entries keep caret and underline for the mouse,
+as fields do everywhere. The guardrail test asserts the
+keyboard-only selector, so the ruling cannot regress quietly. Head-
+less CI has no focused window for any focus pseudo-state to match,
+so the one photograph of the ring still rides the KALAM_HOME_FOCUS
+walker's class, standing in for a Tab walk.
+
+A shelf is a place, not a filter. Picking a shelf off the title
+used to dress itself as a filter — chip, badge, Clear filters —
+and clearing then unhinged the label from the contents: the title
+said All books while the grid kept the shelf's books, because the
+clear never reloaded and the shelf lived in a second field the
+title no longer read. The recording shows three different answers
+to "where am I" on one screen at 0:12. Now shelf_view is the single
+source of where the page stands: the title face, the menu tick, the
+meta line and the query's shelf token all derive from it, and every
+toggle, pick and clear reloads, so none of them can drift. Filters
+are status, format and tag only; they chip beside the Filter pill
+in the toolbar row itself — a chip row of its own above the toolbar
+jumped the whole page down by its height at 0:04. The Shelf submenu
+board 168 drew is gone on this ruling: shelves are chosen off the
+title, as places. The Filter pill keeps one ghost identity in both
+states, accent-tinted with its badge while any filter stands,
+instead of the bare text the idle state used to be.
+
+Hover speaks one language. The recording caught five dialects in
+ten seconds: border-grey on the ghosts and the ? circle, the app's
+hover token on the dropdowns and segments, a veil on the filled
+segment, and nothing at all on a cover. Everything unfilled on the
+page now rises to the one @kalam_hover token; filled surfaces keep
+the §12 white veil. Covers answer the pointer when §48 lands.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

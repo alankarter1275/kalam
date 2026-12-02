@@ -536,6 +536,50 @@ fn arrow_button(glyph: &str) -> gtk::Button {
 /// ends (§53: the left one stands at 40% at the start).
 fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::Button, step: i32) {
     let hadj = scroller.hadjustment();
+    // B58 PROBE (one cycle, removed once read): the highlight cards
+    // measure their quote instead of the board's 340 and no label
+    // cap moved them. Print what the row and every card actually
+    // allocate and request, straight into the app log CI publishes.
+    {
+        let hadj = hadj.clone();
+        scroller.connect_map(move |sc| {
+            let Some(row) = sc.child() else { return };
+            eprintln!(
+                "[probe-mylib] step={step} scroller w={} hadj upper={} page={}",
+                sc.width(),
+                hadj.upper(),
+                hadj.page()
+            );
+            let (rmin, rnat) = row.measure(gtk::Orientation::Horizontal, -1);
+            eprintln!("[probe-mylib] step={step} row w={} min={rmin} nat={rnat}", row.width());
+            let mut idx = 0;
+            let mut child = row.first_child();
+            while let Some(c) = child {
+                let (mn, nt) = c.measure(gtk::Orientation::Horizontal, -1);
+                eprintln!(
+                    "[probe-mylib] step={step} child[{idx}] w={} min={mn} nat={nt}",
+                    c.width()
+                );
+                let mut jdx = 0;
+                let mut grand = c.first_child();
+                while let Some(g) = grand {
+                    let (gmn, gnt) = g.measure(gtk::Orientation::Horizontal, -1);
+                    let txt = g
+                        .downcast_ref::<gtk::Label>()
+                        .map(|l| l.text().chars().take(18).collect::<String>())
+                        .unwrap_or_default();
+                    eprintln!(
+                        "[probe-mylib] step={step} child[{idx}].sub[{jdx}] w={} min={gmn} nat={gnt} text={txt}",
+                        g.width()
+                    );
+                    grand = g.next_sibling();
+                    jdx += 1;
+                }
+                child = c.next_sibling();
+                idx += 1;
+            }
+        });
+    }
     // One judge closure per hook: the sensitivity refresh needs the
     // adjustment and both arrows, and neither gtk hook can share a
     // single non-Clone closure.

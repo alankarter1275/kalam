@@ -1,3 +1,46 @@
+diff --git a/src/db.rs b/src/db.rs
+index e767067..896150a 100644
+--- a/src/db.rs
++++ b/src/db.rs
+@@ -3298,9 +3298,9 @@ impl LibrarySort {
+             LibrarySort::Title => {
+                 format!("books.sort_title COLLATE NOCASE {dir}")
+             }
+-            LibrarySort::Author => format!(
+-                "books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}"
+-            ),
++            LibrarySort::Author => {
++                format!("books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}")
++            }
+             LibrarySort::Progress => format!("books.progress {dir}"),
+             LibrarySort::Rating => format!("books.rating {dir}"),
+         };
+diff --git a/src/db/search.rs b/src/db/search.rs
+index 942579a..b889693 100644
+--- a/src/db/search.rs
++++ b/src/db/search.rs
+@@ -131,9 +131,7 @@ pub fn parse_search_query(query: &str) -> Vec<SearchFilter> {
+                         continue;
+                     }
+                     if !val.is_empty() {
+-                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(
+-                            val.to_string(),
+-                        )));
++                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(val.to_string())));
+                         continue;
+                     }
+                 }
+@@ -277,9 +275,7 @@ pub fn build_search_sql(
+                 param_idx += 1;
+             }
+             SearchFilter::Shelf(ShelfFilter::NoneShelf) => {
+-                where_clauses.push(
+-                    "books.id NOT IN (SELECT book_id FROM shelf_books)".to_string(),
+-                );
++                where_clauses.push("books.id NOT IN (SELECT book_id FROM shelf_books)".to_string());
+             }
+             SearchFilter::Text(text) => {
+                 where_clauses.push(format!(
 diff --git a/src/pages/home.rs b/src/pages/home.rs
 index 1b1b1e5..10f1fc6 100644
 --- a/src/pages/home.rs
@@ -157,20 +200,35 @@ index 97a7874..bd1b631 100644
      }
  
 diff --git a/src/service.rs b/src/service.rs
-index 8f41340..c74f9e6 100644
+index f151ec0..be0b6fe 100644
 --- a/src/service.rs
 +++ b/src/service.rs
-@@ -52,8 +52,8 @@
+@@ -52,9 +52,8 @@
  
  use crate::db::{
      Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
 -    DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
--    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
-+    DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark, ReadingEvent,
-+    ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
+-    LibrarySort, ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey,
+-    StashEntry,
++    DictLookup, Dictionary, EventKind, LibrarySort, LibraryStats, QuoteRef, ReadingBookmark,
++    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
  };
  use crate::models::{
      Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
+@@ -1475,12 +1474,7 @@ impl LibraryService {
+     /// All books page: the whole library, filtered by `query` and sorted.
+     /// When comic series exist, individual chapters are collapsed into their parent
+     /// series so that every comic is displayed as one item.
+-    pub fn all_books(
+-        &self,
+-        sort: LibrarySort,
+-        asc: bool,
+-        query: &str,
+-    ) -> AllBooksSnapshot {
++    pub fn all_books(&self, sort: LibrarySort, asc: bool, query: &str) -> AllBooksSnapshot {
+         let _t = crate::timing::measure("service_all_books");
+         let mut errors = Errors::new();
+         let mut books = take(
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -340,63 +398,5 @@ index c432900..e5c50fe 100644
 +                Key::Escape => {
 +                    k_pop.popdown();
 +                    gtk::glib::Propagation::Stop
-+                }
-+                _ => gtk::glib::Propagation::Proceed,
-             }
--            _ => gtk::glib::Propagation::Proceed,
--        }
-         });
-         root.add_controller(keys);
-     });
- 
--
-     // CI's photograph of the keyboard path (B38): the lever does
-     // what three Downs and an Enter would -- select a bar and open
-     // its card -- because the harness sends no arrows of its own.
-@@ -975,7 +996,8 @@ pub fn shelf_ruler(
-     // book, the way a resting pointer would -- but only once the
-     // widget is inside a mapped window, or the popover has no
-     // surface to open onto.
--    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
-+    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
-+        .map_err(|_| ())
-         .and_then(|v| v.parse::<usize>().map_err(|_| ()))
-     {
-         let h_state = state.clone();
-@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
-     } else {
-         area.connect_map(move |_| {
-             let beat = beat.clone();
--            gtk::glib::timeout_add_local_once(
--                std::time::Duration::from_millis(300),
--                move || beat(),
--            );
-+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-+                beat()
-+            });
-         });
-     }
- }
-@@ -1106,9 +1127,21 @@ fn round_rect(cr: &gtk::cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64)
-     cr.line_to(x + w, y + h - r);
-     cr.arc(x + w - r, y + h - r, r, 0.0, std::f64::consts::FRAC_PI_2);
-     cr.line_to(x + r, y + h);
--    cr.arc(x + r, y + h - r, r, std::f64::consts::FRAC_PI_2, std::f64::consts::PI);
-+    cr.arc(
-+        x + r,
-+        y + h - r,
-+        r,
-+        std::f64::consts::FRAC_PI_2,
-+        std::f64::consts::PI,
-+    );
-     cr.line_to(x, y + r);
--    cr.arc(x + r, y + r, r, std::f64::consts::PI, 3.0 * std::f64::consts::FRAC_PI_2);
-+    cr.arc(
-+        x + r,
-+        y + r,
-+        r,
-+        std::f64::consts::PI,
-+        3.0 * std::f64::consts::FRAC_PI_2,
-+    );
-(truncated: 58 further diff lines not committed)
---- run 46820060521 ---
+(truncated: 116 further diff lines not committed)
+--- run 46832641138 ---

@@ -9953,6 +9953,11 @@ button.kalam-ed-palette-row:hover {
     border: 1px solid @kalam_border;
     border-radius: 14px;
     padding: 16px;
+    /* The quote's own one-line width outranks every code-side cap;
+       the stylesheet's measure is the one GTK obeys when the row
+       asks a card how wide it wants to be. */
+    min-width: 340px;
+    max-width: 340px;
 }
 
 .kalam-mylibrary-highlight-text {

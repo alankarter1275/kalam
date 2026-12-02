@@ -2973,6 +2973,17 @@ pub(crate) const BOOK_COLUMNS: &str =
      books.added_at, books.progress, books.rating, books.publisher, books.published, \
      books.series_index, books.last_opened_at";
 
+/// How wide `BOOK_COLUMNS` is, and therefore the index the first extra
+/// column of a `SELECT {BOOK_COLUMNS}, extra …` query lands on.
+///
+/// Hand-counted numbers are how the reading list broke: `list_reading_list`
+/// read its own three columns from 16, 17 and 18, and §50's `last_opened_at`
+/// moved them all one to the right without touching that file. The constant
+/// lives beside the projection and the test below counts the projection, so
+/// the next column added fails in one place with a sentence rather than in
+/// six tests with an index.
+pub(crate) const BOOK_COLUMN_COUNT: usize = 17;
+
 /// Sessions longer than this are almost certainly an idle window.
 const MAX_SESSION_SECONDS: i64 = 6 * 60 * 60;
 
@@ -4800,6 +4811,21 @@ mod tests {
     }
 
     #[test]
+    fn book_column_count_matches_the_projection() {
+        // The width the reading list and anything else appended to
+        // BOOK_COLUMNS measures its own columns from.
+        let projected = BOOK_COLUMNS
+            .replace('\\', " ")
+            .split(',')
+            .filter(|c| !c.trim().is_empty())
+            .count();
+        assert_eq!(
+            projected, BOOK_COLUMN_COUNT,
+            "BOOK_COLUMNS gained or lost a column; move BOOK_COLUMN_COUNT with it \
+             and check every query that appends columns after the projection"
+        );
+    }
+
     fn books_by_ids_on_no_ids_is_not_an_error() {
         let cat = Catalog::open_in_memory().unwrap();
         assert!(cat.books_by_ids(&[]).unwrap().is_empty());

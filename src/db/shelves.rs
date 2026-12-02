@@ -707,10 +707,11 @@ impl Catalog {
             let book = row_to_book(row)?;
             Ok(ReadingListEntry {
                 book,
-                // BOOK_COLUMNS is 16 wide; the reading_list columns follow it.
-                position: row.get(16)?,
-                note: row.get(17)?,
-                added_at: row.get(18)?,
+                // The reading_list columns follow the projection, wherever
+                // it ends: BOOK_COLUMN_COUNT is the first of them.
+                position: row.get(BOOK_COLUMN_COUNT)?,
+                note: row.get(BOOK_COLUMN_COUNT + 1)?,
+                added_at: row.get(BOOK_COLUMN_COUNT + 2)?,
             })
         })?;
         let mut entries = rows.collect::<std::result::Result<Vec<_>, _>>()?;

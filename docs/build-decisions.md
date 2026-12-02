@@ -1610,6 +1610,44 @@ field takes them, and GTK's CSS has no `margin-start`, only
 `margin-left`, which the parser drops with the single warning
 docs/pitfalls.md §58 was written about.
 
+## B65. The four popovers, and the row that stretched the pill
+
+The empty stubs B64 left are now the menus the boards draw. The
+title's shelves menu (163) leads with All books and its count under
+a tick, lists every shelf with its count and its Manual or Smart
+kind, and closes on Manage shelves… — which pushes the shelves grid
+page, the one that owns shelf housekeeping — and an accent New
+shelf… into the shelf editor. Picking a shelf is this same page
+filtered by it, wearing 163's shelf face: the kicker reads Shelf,
+the title is the shelf's name, an Edit shelf ghost stands beside
+Add books and opens the editor for it, and the toolbar's meta line
+reads Manual shelf · N books. Removing the shelf's chip — or Clear
+filters — drops the face again, so the face and the filter cannot
+disagree. Add books (164) offers Import files… and Import a folder…
+with their §13 key chips, the folder row walking the chosen tree
+the way the shell shortcut already did, and Find online… dimmed at
+40% under its Not available yet chip until Part 2. Filter (168) is
+the two tick-circle groups, the Shelf and Tag submenus with counts
+— the tag one under a find field, scrolling beneath decision 90's
+48px fade — and Clear filters carrying its count; every pick
+applies at once and stands as a chip under the search field too,
+and the popover rebuilds itself after a pick made elsewhere, but
+never while it stands open. The ? opens 169's syntax card: 360
+wide, 20 of padding, operators in accent over Meta descriptions,
+closing with the line about bare words.
+
+The owner's second look also ended the pill saga. Neither the
+inner toggle node's padding nor the CSS minimum was ever the
+culprit: a horizontal box fills its children to the tallest
+sibling's height, and the title block stands 71 high, so the pill
+in the title row stretched to 71 while every widget in a row of its
+own kept its size — which is why the search pill beside it was
+always right. Centered, the pill is 44 exactly, the ghosts 32, the
+switch its own; the frame measures it now rather than trusting the
+rule that named it. The Add books pill also became a plain Button
+with its popover popped by hand, one node for face, hover and ring
+alike, since a MenuButton was adding nothing it needed.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

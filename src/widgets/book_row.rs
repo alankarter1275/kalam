@@ -322,7 +322,7 @@ pub fn build_book_card(
     cover.set_halign(gtk::Align::Center);
     overlay.set_child(Some(&cover));
 
-    let chip = gtk::Label::new(Some(book.format.label()));
+    let chip = gtk::Label::new(Some(book.format.as_str()));
     chip.add_css_class("kalam-cover-format-chip");
     chip.set_halign(gtk::Align::Start);
     chip.set_valign(gtk::Align::End);

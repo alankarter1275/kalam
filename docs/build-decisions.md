@@ -1886,3 +1886,68 @@ Still open after the pilot, in the owner's order: §49's bulk bar;
 §50's list view, with drag-reorder and column resize as their own
 unit with their own photographs; §54/§55's search states; and the
 narrow ~640 face, which gets its own 640 CI frame when its unit runs.
+
+## B70. §49's bulk bar floats, and the pill learned GTK's box model
+
+The old selection bar sat in the page's flow between the toolbar and
+the grid, so opening selection mode pushed the whole page down by a
+row and the bar scrolled away with the very books it acted on. §49
+draws a floating pill, bottom centre, 32 up — and floating is a
+placement, not a style. The bar now rides the shell overlay one
+ancestor up, the same layer the fold cue and the Back chip ride, so
+it stands over whatever the page scrolls. A parent walk with a
+downcast finds that overlay (four hops of `parent()`; `ancestor()`
+wants a StaticType trait the gtk re-export does not carry at its
+root). The page's own map and unmap mount and retire the pill:
+leaving the page unparents its root, and a bar still parented to the
+shell would outlive the page that owns it and greet the next one.
+
+The pill wears §49's faces on §0's system: card fill, one border,
+round ends, padding 6 8 6 20, 8 gap; the count in bold over
+"selected" at 13; an accent "Select all" at 12.5 that is words, not a
+filled pill; the ghost "Deselect all" and "Bulk edit…" at 32; the
+accent "Remove" at 32 — its confirmation dialog stays, because
+removing is the one selection action that cannot be undone, and §49
+dresses it in the accent rather than the old danger outline; and the
+32 circle with a drawn close that ends selection mode, beside the
+toolbar's Select/Done which keeps its own job. Bulk edit and Remove
+dim to 40% without a selection. The bar's flat surfaces take the one
+hover, and this unit gave the freeze's pressed step its first single
+source: theme.rs now emits `@kalam_pressed`, the hover veil six
+percent deeper per mode, instead of a literal per rule. The bar's
+elevation is the float's own shadow, moved onto a grouped rule so
+`.kalam-float` and `.kalam-bulk-bar` cast one shadow and cannot
+drift.
+
+The numbers came from measurement, in three frames. The first
+selection frame showed a 62-high pill: `min-height: 48` is a
+content-box measure in GTK, and the 6+6 padding and 1+1 border ride
+on top — the same arithmetic §43's 36 field does at 34, which the css
+comment now states so the next reader does not re-measure it. The
+second frame showed 56: the close circle was the tallest child,
+because GTK's default button padding (5+5) sat on top of its 32
+min-height, a rule that never zeroed padding. Zeroed, the third
+frame measures the pill at 48 edge to edge (border rows 820 to 867 in
+a 900-high window), its bottom edge exactly 32 up (868 to 900), and
+its span 441..907 centred at 674 — the content column's own middle,
+the sidebar aside. The 32-up offset was right from the first frame;
+the height took two cycles to become what §49 draws, and both cycles
+are cheaper than shipping a pill fourteen pixels fat.
+
+CI gained the frame the unit needed: `KALAM_ALLBOOKS_ACTION=select`
+opens the page in selection mode with the first three books picked,
+so the pill stands with a count and two enabled actions to prove;
+the pages group photographs it at 1280 in dark and publishes it as
+`allbooks-select-terracotta-dark.png` beside its report, which
+carries no Gtk-CRITICAL and no theme-parser warning. Nothing inside
+the app sets that variable; it is a camera switch, not a feature
+flag. The plain light and dark frames from the same run show the
+quiet wall unchanged, no bar in sight, which is the other half of
+the proof.
+
+Still open after B70, in the owner's order: §50's list view, with
+drag-reorder and column resize as their own unit with their own
+photographs; §54/§55's search states; and the narrow ~640 face with
+its own 640 frame. The pressed step now has a token but only the
+bar's two flat surfaces wear it; the sweep across every control is
+its own small unit when the next page lands.

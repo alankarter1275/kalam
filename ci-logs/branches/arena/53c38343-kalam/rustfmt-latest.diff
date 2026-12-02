@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index c5fb5a1..721de72 100644
+index 7faf3cb..f84d212 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -66,7 +66,7 @@ index c5fb5a1..721de72 100644
          (Some(y), Some(m), Some(d)) if y.len() == 4 => {
 @@ -2232,7 +2239,14 @@ fn list_header(
      let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-     thumb.set_size_request(36, -1);
+     thumb.set_size_request(LIST_THUMB_W, -1);
      head.append(&thumb);
 -    head.append(&head_cap("Title", Some(LibrarySort::Title), sort, asc, -1, sender));
 +    head.append(&head_cap(
@@ -80,7 +80,7 @@ index c5fb5a1..721de72 100644
      for col in ListCol::ALL {
          if !cols.get(col) {
              continue;
-@@ -2727,14 +2741,13 @@ fn shelves_menu(
+@@ -2736,14 +2750,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -102,7 +102,7 @@ index c5fb5a1..721de72 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2841,9 +2854,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2850,9 +2863,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -120,7 +120,7 @@ index c5fb5a1..721de72 100644
              }
          }
      };
-@@ -2933,10 +2951,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2942,10 +2960,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
      {
          let h_state = state.clone();
 (truncated: 93 further diff lines not committed)
---- run 46993457462 ---
+--- run 46994521412 ---

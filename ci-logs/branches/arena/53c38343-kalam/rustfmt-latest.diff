@@ -1,3 +1,96 @@
+diff --git a/src/app.rs b/src/app.rs
+index df3cdb8..3fce736 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -2524,9 +2524,7 @@ fn start_shortcut_import(
+     );
+ }
+ 
+-pub(crate) fn collect_shortcut_import_files(
+-    root: std::path::PathBuf,
+-) -> Vec<std::path::PathBuf> {
++pub(crate) fn collect_shortcut_import_files(root: std::path::PathBuf) -> Vec<std::path::PathBuf> {
+     let mut pending = vec![root];
+     let mut files = Vec::new();
+ 
+diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
+index b970ca4..0f4a18c 100644
+--- a/src/pages/all_books.rs
++++ b/src/pages/all_books.rs
+@@ -1,7 +1,7 @@
+ use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
+ use crate::db::{FormatFilter, ShelfFilter, ShelfKind, StatusFilter};
+-use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
+ use crate::models::Book;
++use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
+ use crate::service::{AllBooksSnapshot, LibraryService};
+ use crate::widgets::book_row::{
+     build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
+@@ -903,9 +903,9 @@ impl Component for AllBooksModel {
+             button.set_child(Some(&field));
+         }
+         // B65: the four popovers the boards draw (163, 164, 168, 169).
+-        widgets
+-            .title_btn
+-            .set_popover(Some(&shelves_menu(&sender, &model, &widgets.root).popover()));
++        widgets.title_btn.set_popover(Some(
++            &shelves_menu(&sender, &model, &widgets.root).popover(),
++        ));
+         widgets
+             .add_books
+             .set_popover(Some(&add_books_menu(&sender).popover()));
+@@ -1982,14 +1982,13 @@ fn shelves_menu(
+         let label = format!("{} · {}", shelf.name, shelf.kind.label());
+         let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
+         let s = sender.clone();
+-        menu.add_check_item_with_count(
+-            &label,
+-            shelf.book_count,
+-            checked,
+-            move |on| {
+-                s.input(AllBooksMsg::SetShelfView(if on { view.clone() } else { None }));
+-            },
+-        );
++        menu.add_check_item_with_count(&label, shelf.book_count, checked, move |on| {
++            s.input(AllBooksMsg::SetShelfView(if on {
++                view.clone()
++            } else {
++                None
++            }));
++        });
+     }
+     menu.add_separator();
+     let s = sender.output_sender().clone();
+@@ -2118,9 +2117,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+                 let checked = picked.contains(tag);
+                 let s = sender.clone();
+                 let t = tag.clone();
+-                rows.append(&check_row_with_count(tag, *count as usize, checked, move |_| {
+-                    s.input(AllBooksMsg::ToggleTag(t.clone()));
+-                }));
++                rows.append(&check_row_with_count(
++                    tag,
++                    *count as usize,
++                    checked,
++                    move |_| {
++                        s.input(AllBooksMsg::ToggleTag(t.clone()));
++                    },
++                ));
+             }
+         }
+     };
+@@ -2217,10 +2221,7 @@ fn help_popover() -> gtk::Popover {
+     for (op, desc) in [
+         ("tag:fantasy", "books carrying the tag"),
+         ("author:herbert", "by author, any part of the name"),
+-        (
+-            "status:unread",
+-            "unread, reading or finished",
+-        ),
++        ("status:unread", "unread, reading or finished"),
+         ("rating:>=4", "your rating, in stars out of five"),
+         ("\"the night\"", "that exact phrase"),
+     ] {
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -283,4 +376,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46860766347 ---
+--- run 46906601469 ---

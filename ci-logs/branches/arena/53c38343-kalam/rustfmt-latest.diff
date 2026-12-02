@@ -1,5 +1,5 @@
 diff --git a/src/pages/library.rs b/src/pages/library.rs
-index 0dee2fd..ac2e14d 100644
+index 5e964f3..8956a6e 100644
 --- a/src/pages/library.rs
 +++ b/src/pages/library.rs
 @@ -234,11 +234,7 @@ fn apply_snapshot(
@@ -315,4 +315,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46791586503 ---
+--- run 46794281112 ---

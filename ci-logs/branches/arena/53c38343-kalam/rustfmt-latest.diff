@@ -14,10 +14,10 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 77965b7..cf24f91 100644
+index c5fb5a1..721de72 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
-@@ -1,10 +1,10 @@
+@@ -1,7 +1,7 @@
  use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
  use crate::db::{FormatFilter, ShelfKind, StatusFilter};
 -use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
@@ -25,12 +25,8 @@ index 77965b7..cf24f91 100644
 +use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
--    build_book_grid, build_book_grid_selectable, invalidate_cover_cache, build_skeleton_grid,
-+    build_book_grid, build_book_grid_selectable, build_skeleton_grid, invalidate_cover_cache,
-     GridGeo,
- };
- use crate::widgets::chip::{filter_chip, ChipSize};
-@@ -1207,7 +1207,12 @@ impl Component for AllBooksModel {
+     build_book_grid, build_book_grid_selectable, build_skeleton_grid, cover_widget_deferred,
+@@ -1358,7 +1358,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -44,7 +40,7 @@ index 77965b7..cf24f91 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -1904,9 +1909,7 @@ impl AllBooksModel {
+@@ -2096,9 +2101,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -55,7 +51,36 @@ index 77965b7..cf24f91 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2175,14 +2178,13 @@ fn shelves_menu(
+@@ -2176,7 +2179,11 @@ fn fmt_day(stamp: &str) -> String {
+     const MONTHS: [&str; 12] = [
+         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+     ];
+-    let date = stamp.trim().split(' ').next().unwrap_or_else(|| stamp.trim());
++    let date = stamp
++        .trim()
++        .split(' ')
++        .next()
++        .unwrap_or_else(|| stamp.trim());
+     let mut parts = date.split('-');
+     match (parts.next(), parts.next(), parts.next()) {
+         (Some(y), Some(m), Some(d)) if y.len() == 4 => {
+@@ -2232,7 +2239,14 @@ fn list_header(
+     let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+     thumb.set_size_request(36, -1);
+     head.append(&thumb);
+-    head.append(&head_cap("Title", Some(LibrarySort::Title), sort, asc, -1, sender));
++    head.append(&head_cap(
++        "Title",
++        Some(LibrarySort::Title),
++        sort,
++        asc,
++        -1,
++        sender,
++    ));
+     for col in ListCol::ALL {
+         if !cols.get(col) {
+             continue;
+@@ -2727,14 +2741,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -77,7 +102,7 @@ index 77965b7..cf24f91 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2289,9 +2291,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2841,9 +2854,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -95,7 +120,7 @@ index 77965b7..cf24f91 100644
              }
          }
      };
-@@ -2381,10 +2388,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2933,10 +2951,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -108,7 +133,7 @@ index 77965b7..cf24f91 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
-index 64ae5cc..a4e33cf 100644
+index 6bd538c..659d9b4 100644
 --- a/src/widgets/book_row.rs
 +++ b/src/widgets/book_row.rs
 @@ -218,7 +218,13 @@ pub struct GridGeo {
@@ -126,7 +151,7 @@ index 64ae5cc..a4e33cf 100644
          let cover_w = ((w - (cols - 1) * COL_SPACING as i32) / cols).clamp(96, 220);
          let cover_h = (cover_w as f64 * COVER_ASPECT) as i32;
          GridGeo {
-@@ -641,7 +647,8 @@ fn build_windowed_grid_selectable(
+@@ -648,7 +654,8 @@ fn build_windowed_grid_selectable(
                  let f1 = on_full.clone();
                  let f2 = on_float.clone();
                  let sel = is_selected(id);
@@ -136,7 +161,7 @@ index 64ae5cc..a4e33cf 100644
  
                  let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
                  cell.set_size_request(geo.card_w, geo.card_h);
-@@ -1561,7 +1568,12 @@ mod tests {
+@@ -1568,7 +1575,12 @@ mod tests {
          assert_eq!(visible_rows(-500.0, 1000.0, total, geo.row_pitch()).0, 0);
  
          // At the bottom, never past the last row.
@@ -150,7 +175,7 @@ index 64ae5cc..a4e33cf 100644
          assert!(last < total, "built row {last}, past the end at {total}");
  
          // Scrolled far past the end: no rows, and crucially no panic and no
-@@ -1742,7 +1754,11 @@ mod tests {
+@@ -1749,7 +1761,11 @@ mod tests {
          assert_eq!(geo.card_position(geo.cols as usize), (0, geo.row_pitch()));
          // Last column, then wrap.
          let last_col = (geo.cols - 1) as usize;
@@ -163,6 +188,24 @@ index 64ae5cc..a4e33cf 100644
          assert_eq!(
              geo.card_position(last_col + 1).0,
              0,
+diff --git a/src/widgets/menu.rs b/src/widgets/menu.rs
+index 971a999..dd0255d 100644
+--- a/src/widgets/menu.rs
++++ b/src/widgets/menu.rs
+@@ -112,7 +112,12 @@ impl MenuPopover {
+         hint_label.add_css_class("kalam-ui-menu-hint");
+         hint_label.set_halign(gtk::Align::End);
+         hint_label.set_valign(gtk::Align::Center);
+-        self.add_action_item(label, Some(hint_label.upcast::<gtk::Widget>()), true, on_select);
++        self.add_action_item(
++            label,
++            Some(hint_label.upcast::<gtk::Widget>()),
++            true,
++            on_select,
++        );
+     }
+ 
+     /// Add an action row with a §13 key chip at the right edge
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -355,48 +398,5 @@ index c432900..e5c50fe 100644
          .and_then(|v| v.parse::<usize>().map_err(|_| ()))
      {
          let h_state = state.clone();
-@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
-     } else {
-         area.connect_map(move |_| {
-             let beat = beat.clone();
--            gtk::glib::timeout_add_local_once(
--                std::time::Duration::from_millis(300),
--                move || beat(),
--            );
-+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-+                beat()
-+            });
-         });
-     }
- }
-@@ -1106,9 +1127,21 @@ fn round_rect(cr: &gtk::cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64)
-     cr.line_to(x + w, y + h - r);
-     cr.arc(x + w - r, y + h - r, r, 0.0, std::f64::consts::FRAC_PI_2);
-     cr.line_to(x + r, y + h);
--    cr.arc(x + r, y + h - r, r, std::f64::consts::FRAC_PI_2, std::f64::consts::PI);
-+    cr.arc(
-+        x + r,
-+        y + h - r,
-+        r,
-+        std::f64::consts::FRAC_PI_2,
-+        std::f64::consts::PI,
-+    );
-     cr.line_to(x, y + r);
--    cr.arc(x + r, y + r, r, std::f64::consts::PI, 3.0 * std::f64::consts::FRAC_PI_2);
-+    cr.arc(
-+        x + r,
-+        y + r,
-+        r,
-+        std::f64::consts::PI,
-+        3.0 * std::f64::consts::FRAC_PI_2,
-+    );
-     cr.close_path();
- }
- 
-@@ -1132,8 +1165,7 @@ fn anchors_for(zoom: Zoom, dates: &[i64], today: i64, area_h: f64) -> Vec<(i64,
- /// off charts.rs already uses (B38).
- fn hex(s: &str) -> (f64, f64, f64) {
-     let bytes = s.trim_start_matches('#');
--    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
-(truncated: 50 further diff lines not committed)
---- run 46984086891 ---
+(truncated: 93 further diff lines not committed)
+--- run 46993457462 ---

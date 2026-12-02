@@ -42,7 +42,7 @@ index 4157cea..0543eb3 100644
              SearchFilter::Text(text) => {
                  where_clauses.push(format!(
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index e18dba6..23f80b6 100644
+index 33da977..8ca99fb 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,18 +1,18 @@
@@ -67,7 +67,7 @@ index e18dba6..23f80b6 100644
  use gtk::prelude::*;
  use relm4::prelude::*;
  use std::collections::HashSet;
-@@ -1465,13 +1465,11 @@ impl Component for AllBooksModel {
+@@ -1470,13 +1470,11 @@ impl Component for AllBooksModel {
          }
  
          widgets.selection_bar.set_visible(self.selection_mode);
@@ -86,7 +86,7 @@ index e18dba6..23f80b6 100644
          // The badge lives in the Filter button's custom child, so it
          // is refreshed here rather than by a watch in the view macro.
          let count = self.filter_count();
-@@ -1493,7 +1491,11 @@ impl Component for AllBooksModel {
+@@ -1498,7 +1496,11 @@ impl Component for AllBooksModel {
              let head = gtk::Label::new(Some(&format!(
                  "In book text · {} match{}",
                  self.content_total_matches,
@@ -99,7 +99,7 @@ index e18dba6..23f80b6 100644
              )));
              head.add_css_class("kalam-group-head");
              head.set_halign(gtk::Align::Start);
-@@ -1668,16 +1670,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
+@@ -1673,16 +1675,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
              crate::models::BookFormat::Other => "Other",
          }
          .to_string(),
@@ -123,7 +123,7 @@ index e18dba6..23f80b6 100644
      }
  }
  
-@@ -1729,11 +1729,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
+@@ -1734,11 +1734,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
  
  /// The active filters as chips with an × under the search bar, plus
  /// the accent Clear filters link (decision 168).
@@ -136,7 +136,7 @@ index e18dba6..23f80b6 100644
      while let Some(child) = row.first_child() {
          row.remove(&child);
      }
-@@ -1962,11 +1958,6 @@ fn append_content_results(
+@@ -1967,11 +1963,6 @@ fn append_content_results(
      model: &AllBooksModel,
      sender: &ComponentSender<AllBooksModel>,
  ) {
@@ -307,7 +307,7 @@ index 97a7874..bd1b631 100644
      }
  
 diff --git a/src/service.rs b/src/service.rs
-index e7cad5f..23dfecf 100644
+index 61979cc..2f65102 100644
 --- a/src/service.rs
 +++ b/src/service.rs
 @@ -52,9 +52,8 @@
@@ -341,36 +341,36 @@ index e7cad5f..23dfecf 100644
  
          // Filter by author
 -        let res = svc.all_books(
--            SortKey::Title,
+-            LibrarySort::Title,
 -            true,
 -            "author:Herbert");
-+        let res = svc.all_books(SortKey::Title, true, "author:Herbert");
++        let res = svc.all_books(LibrarySort::Title, true, "author:Herbert");
          assert_eq!(res.books.len(), 1);
          assert_eq!(res.books[0].title, "Dune");
  
          // Filter by status
 -        let res = svc.all_books(
--            SortKey::Title,
+-            LibrarySort::Title,
 -            true,
 -            "status:finished");
-+        let res = svc.all_books(SortKey::Title, true, "status:finished");
++        let res = svc.all_books(LibrarySort::Title, true, "status:finished");
          assert_eq!(res.books.len(), 1);
          assert_eq!(res.books[0].title, "Dune");
  
 -        let res = svc.all_books(
--            SortKey::Title,
+-            LibrarySort::Title,
 -            true,
 -            "status:unread");
-+        let res = svc.all_books(SortKey::Title, true, "status:unread");
++        let res = svc.all_books(LibrarySort::Title, true, "status:unread");
          assert_eq!(res.books.len(), 1);
          assert_eq!(res.books[0].title, "Mistborn");
  
          // Filter by rating
 -        let res = svc.all_books(
--            SortKey::Title,
+-            LibrarySort::Title,
 -            true,
 -            "rating:>4");
-+        let res = svc.all_books(SortKey::Title, true, "rating:>4");
++        let res = svc.all_books(LibrarySort::Title, true, "rating:>4");
          assert_eq!(res.books.len(), 1);
          assert_eq!(res.books[0].title, "Mistborn");
  
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
  ];
  
 (truncated: 261 further diff lines not committed)
---- run 46835086896 ---
+--- run 46835451492 ---

@@ -342,9 +342,9 @@ pub fn build_book_card(
         overlay.add_overlay(&tick);
     }
 
-    // §48's 32 circle quick action, shown on hover and focus. CSS
-    // cannot reach a widget's visibility, so the card's own state
-    // flags drive it.
+    // §48's 32 circle quick action, shown on hover. CSS cannot
+    // reach a widget's visibility, so the card's own state flags
+    // drive it; the keyboard's own cue on a card is the §48 ring.
     let quick = gtk::Button::new();
     quick.set_icon_name("view-more-symbolic");
     quick.add_css_class("kalam-cover-quick");
@@ -362,11 +362,7 @@ pub fn build_book_card(
     {
         let quick = quick.clone();
         card.connect_state_flags_changed(move |w, _| {
-            let flags = w.state_flags();
-            quick.set_visible(
-                flags.contains(gtk::StateFlags::HOVER)
-                    || flags.contains(gtk::StateFlags::FOCUS_VISIBLE),
-            );
+            quick.set_visible(w.state_flags().contains(gtk::StateFlags::HOVER));
         });
     }
     card.append(&overlay);

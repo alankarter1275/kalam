@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 159ce5a..e91a723 100644
+index 4ed8905..7fefea6 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,10 +1,10 @@
@@ -30,7 +30,7 @@ index 159ce5a..e91a723 100644
      GridGeo,
  };
  use crate::widgets::chip::{filter_chip, ChipSize};
-@@ -1204,7 +1204,12 @@ impl Component for AllBooksModel {
+@@ -1232,7 +1232,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -44,7 +44,7 @@ index 159ce5a..e91a723 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -1870,9 +1875,7 @@ impl AllBooksModel {
+@@ -1942,9 +1947,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -55,7 +55,7 @@ index 159ce5a..e91a723 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2060,14 +2063,13 @@ fn shelves_menu(
+@@ -2135,14 +2138,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -77,7 +77,7 @@ index 159ce5a..e91a723 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2174,9 +2176,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2249,9 +2251,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -95,7 +95,7 @@ index 159ce5a..e91a723 100644
              }
          }
      };
-@@ -2273,10 +2280,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2348,10 +2355,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -107,6 +107,23 @@ index 159ce5a..e91a723 100644
          ("rating:>=4", "your rating, in stars out of five"),
          ("\"the night\"", "that exact phrase"),
      ] {
+diff --git a/src/service.rs b/src/service.rs
+index 7a5fc0f..f96f3ac 100644
+--- a/src/service.rs
++++ b/src/service.rs
+@@ -1498,7 +1498,11 @@ impl LibraryService {
+                 rows.into_iter().next().map(|(book, _)| book)
+             })
+             .unwrap_or(None);
+-        AllBooksSnapshot { books, errors, resume }
++        AllBooksSnapshot {
++            books,
++            errors,
++            resume,
++        }
+     }
+ 
+     /// Deep content search across full book text in the library.
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
 index 5a1d6f6..2e4a9e8 100644
 --- a/src/widgets/book_row.rs
@@ -381,22 +398,5 @@ index c432900..e5c50fe 100644
 +        std::f64::consts::FRAC_PI_2,
 +        std::f64::consts::PI,
 +    );
-     cr.line_to(x, y + r);
--    cr.arc(x + r, y + r, r, std::f64::consts::PI, 3.0 * std::f64::consts::FRAC_PI_2);
-+    cr.arc(
-+        x + r,
-+        y + r,
-+        r,
-+        std::f64::consts::PI,
-+        3.0 * std::f64::consts::FRAC_PI_2,
-+    );
-     cr.close_path();
- }
- 
-@@ -1132,8 +1165,7 @@ fn anchors_for(zoom: Zoom, dates: &[i64], today: i64, area_h: f64) -> Vec<(i64,
- /// off charts.rs already uses (B38).
- fn hex(s: &str) -> (f64, f64, f64) {
-     let bytes = s.trim_start_matches('#');
--    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
-(truncated: 50 further diff lines not committed)
---- run 46957233603 ---
+(truncated: 67 further diff lines not committed)
+--- run 46963822452 ---

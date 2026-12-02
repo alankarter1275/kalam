@@ -10000,7 +10000,20 @@ menubutton.kalam-title-btn > button {
     border-radius: 10px;
 }
 
+/* The hover face is the title's own row, not the whole button: a
+   fill around kicker and title together read as a slab the size of
+   the masthead, which is not what the owner's cursor is pointing at. */
 menubutton.kalam-title-btn > button:hover {
+    background: none;
+}
+
+.kalam-title-row {
+    padding: 2px 8px;
+    margin-left: -8px;
+    border-radius: 10px;
+}
+
+.kalam-title-row:hover {
     background: @kalam_border;
 }
 
@@ -10024,8 +10037,7 @@ menubutton.kalam-addbooks-pill > button {
     border: none;
     box-shadow: none;
     border-radius: 999px;
-    min-height: 44px;
-    padding: 0 24px;
+    padding: 0;
     color: white;
     font-size: 14px;
     font-weight: 500;
@@ -10155,6 +10167,41 @@ menubutton.kalam-ghost-btn.kalam-done > button {
 
 .kalam-accent-link:hover {
     text-decoration-line: underline;
+}
+
+/* Decision 90's bottom fade under a scrolling menu list: 48 high,
+   to the menu's own card colour, and blind to the pointer. */
+.kalam-menu-fade {
+    background: linear-gradient(to top, @kalam_card, alpha(@kalam_card, 0));
+    min-height: 48px;
+}
+
+/* The Tag submenu's find field (decision 168). */
+.kalam-ui-menu-tagfind {
+    margin: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid @kalam_border;
+    border-radius: 8px;
+    background: @kalam_surface_2;
+    color: @kalam_text;
+    font-size: 13px;
+}
+
+/* Decision 169's syntax card: 20 of padding inside the menu card's
+   own 6, operators in accent over Meta descriptions. */
+.kalam-help-card {
+    margin: 14px;
+}
+
+.kalam-help-row {
+    margin-top: 10px;
+}
+
+.kalam-help-op {
+    color: @kalam_accent;
+    font-weight: 600;
+    font-size: 13px;
 }
 
 /* Group headings over a grouped grid (§48's line, used by Group now). */

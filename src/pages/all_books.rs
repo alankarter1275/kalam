@@ -1,5 +1,6 @@
 use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
-use crate::db::{FormatFilter, ShelfFilter, StatusFilter};
+use crate::db::{FormatFilter, ShelfFilter, ShelfKind, StatusFilter};
+use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
 use crate::widgets::book_row::{
@@ -25,6 +26,9 @@ pub enum AllBooksOut {
     OpenBook {
         book_id: i64,
     },
+    /// "Manage shelves…" in the title's shelves menu (decision 163):
+    /// the shelves grid page owns shelf housekeeping.
+    ManageShelves,
     OpenBookDialog {
         book_id: i64,
     },
@@ -82,6 +86,10 @@ pub enum AllBooksMsg {
     /// Ascending / Descending rows of the sort menu (decision 167).
     SetAsc(bool),
     SetGroup(GroupBy),
+    ImportFolder,
+    SetShelfView(Option<(i64, String, ShelfKind)>),
+    EditShelfView,
+    ShelvesChanged,
     /// Filter-menu picks (decision 168); each is an operator token
     /// appended to the typed query and a chip under the search bar.
     ToggleStatus(StatusFilter),
@@ -107,6 +115,7 @@ pub enum AllBooksMsg {
     BooksLoaded {
         gen: u64,
         snap: AllBooksSnapshot,
+        unfiltered: bool,
     },
     ContentSearchLoaded {
         gen: u64,
@@ -457,6 +466,12 @@ pub struct AllBooksModel {
     /// superseded and is dropped.
     reload_gen: u64,
     group: GroupBy,
+    /// The shelf chosen from the title's shelves menu, if any: the
+    /// page then wears decision 163's shelf face.
+    shelf_view: Option<(i64, String, ShelfKind)>,
+    /// The library's size, for the shelves menu's All books count:
+    /// the last unfiltered load's row count.
+    total_books: usize,
     filter_status: Vec<StatusFilter>,
     filter_format: Vec<FormatFilter>,
     filter_shelves: Vec<ShelfFilter>,
@@ -504,10 +519,46 @@ impl Component for AllBooksModel {
                     set_hexpand: true,
                 },
 
+                // Decision 163's shelf face: while a shelf is chosen
+                // the page says so and offers its editor.
+                #[name = "edit_shelf"]
+                gtk::Button {
+                    add_css_class: "kalam-ghost-btn",
+                    set_label: "Edit shelf",
+                    #[watch]
+                    set_visible: model.shelf_view.is_some(),
+                    connect_clicked => AllBooksMsg::EditShelfView,
+                },
+
                 #[name = "add_books"]
                 gtk::MenuButton {
                     add_css_class: "kalam-addbooks-pill",
                     set_always_show_arrow: false,
+                },
+
+                // The title's own two labels, named so their watches
+                // can reach them; init puts them in the title button's
+                // child, where §47 draws them.
+                #[name = "title_kicker"]
+                gtk::Label {
+                    add_css_class: "kalam-lib-kicker",
+                    set_halign: gtk::Align::Start,
+                    #[watch]
+                    set_label: if model.shelf_view.is_some() {
+                        "Shelf"
+                    } else {
+                        "Library"
+                    },
+                },
+
+                #[name = "title_label"]
+                gtk::Label {
+                    add_css_class: "kalam-display-title",
+                    #[watch]
+                    set_label: match &model.shelf_view {
+                        Some((_, name, _)) => name.as_str(),
+                        None => "All books",
+                    },
                 },
             },
 
@@ -585,7 +636,14 @@ impl Component for AllBooksModel {
                 gtk::Label {
                     add_css_class: "kalam-meta-count",
                     #[watch]
-                    set_label: &format!("{} books", model.books.len()),
+                    set_label: &match &model.shelf_view {
+                        Some((_, _, kind)) => format!(
+                            "{} shelf · {} books",
+                            kind.label(),
+                            model.books.len()
+                        ),
+                        None => format!("{} books", model.books.len()),
+                    },
                 },
 
                 // §43's dropdown field: the wrapper stays bare and
@@ -758,6 +816,8 @@ impl Component for AllBooksModel {
             selected_books: HashSet::new(),
             reload_gen: 0,
             group: GroupBy::None,
+            shelf_view: None,
+            total_books: snap.books.len(),
             filter_status: Vec::new(),
             filter_format: Vec::new(),
             filter_shelves: Vec::new(),
@@ -777,14 +837,14 @@ impl Component for AllBooksModel {
         // GTK's MenuButton takes exactly one child, so the §47 custom
         // faces are built here and set, not nested in the view macro.
         let title_child = gtk::Box::new(gtk::Orientation::Vertical, 2);
-        let kicker = gtk::Label::new(Some("Library"));
-        kicker.add_css_class("kalam-lib-kicker");
-        kicker.set_halign(gtk::Align::Start);
-        title_child.append(&kicker);
+        widgets.title_kicker.unparent();
+        title_child.append(&widgets.title_kicker);
+        // The hover face is the title's own row, not the whole
+        // button: the kicker stands clear of it.
         let title_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        let title_label = gtk::Label::new(Some("All books"));
-        title_label.add_css_class("kalam-display-title");
-        title_row.append(&title_label);
+        title_row.add_css_class("kalam-title-row");
+        widgets.title_label.unparent();
+        title_row.append(&widgets.title_label);
         let chevron = gtk::Label::new(Some("⌄"));
         chevron.add_css_class("kalam-chevron");
         chevron.set_valign(gtk::Align::Center);
@@ -792,7 +852,13 @@ impl Component for AllBooksModel {
         title_child.append(&title_row);
         widgets.title_btn.set_child(Some(&title_child));
 
+        // The pill's 44 and its 24 side padding live on the child
+        // box, where a size request means exactly what it says; the
+        // inner toggle node keeps no padding of its own to inflate.
         let add_child = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        add_child.set_margin_start(24);
+        add_child.set_margin_end(24);
+        add_child.set_size_request(-1, 44);
         let plus = gtk::Label::new(Some("+"));
         plus.add_css_class("kalam-addbooks-plus");
         add_child.append(&plus);
@@ -836,26 +902,17 @@ impl Component for AllBooksModel {
             field.append(&chevron);
             button.set_child(Some(&field));
         }
-        // The four popovers B65 fills; empty stands until then.
+        // B65: the four popovers the boards draw (163, 164, 168, 169).
         widgets
             .title_btn
-            .set_popover(Some(&menu_popover(MenuWidth::Shelves).popover()));
+            .set_popover(Some(&shelves_menu(&sender, &model, &widgets.root).popover()));
         widgets
-            .help_btn
-            .set_popover(Some(&menu_popover(MenuWidth::Help).popover()));
+            .add_books
+            .set_popover(Some(&add_books_menu(&sender).popover()));
+        widgets.help_btn.set_popover(Some(&help_popover()));
         widgets
             .filter_btn
-            .set_popover(Some(&menu_popover(MenuWidth::Tools).popover()));
-        // The Add books menu (decision 164) is B65's, so the pill has
-        // no popover yet; a MenuButton signals activate, not clicked,
-        // and until then the pill does the one thing that has always
-        // worked here: it opens the file chooser.
-        {
-            let s = sender.clone();
-            widgets
-                .add_books
-                .connect_activate(move |_| s.input(AllBooksMsg::PickFiles));
-        }
+            .set_popover(Some(&filter_menu(&sender, &model).popover()));
 
         // §22's small segmented switch. The list view is the next
         // unit (§50), so its side stands dimmed until then.
@@ -925,7 +982,11 @@ impl Component for AllBooksModel {
             AllBooksMsg::Settled => {
                 self.reload(&sender);
             }
-            AllBooksMsg::BooksLoaded { gen, snap } => {
+            AllBooksMsg::BooksLoaded {
+                gen,
+                snap,
+                unfiltered,
+            } => {
                 // Drop a reply an older query produced. Typing quickly starts
                 // several, and without this a slow early result can land after
                 // a fast later one and put the wrong list on screen.
@@ -940,6 +1001,9 @@ impl Component for AllBooksModel {
                     None => {
                         let n = snap.books.len();
                         self.books = snap.books;
+                        if unfiltered {
+                            self.total_books = n;
+                        }
                         if !self.status.starts_with("Import done") {
                             self.status = status_line(n, &self.query);
                         }
@@ -988,21 +1052,103 @@ impl Component for AllBooksModel {
             }
             AllBooksMsg::ToggleStatus(status) => {
                 toggle_in(&mut self.filter_status, status);
+                refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ToggleFormat(format) => {
                 toggle_in(&mut self.filter_format, format);
+                refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ToggleShelf(shelf) => {
                 toggle_in(&mut self.filter_shelves, shelf);
+                self.sync_shelf_view();
+                refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ToggleTag(tag) => {
                 toggle_in(&mut self.filter_tags, tag);
+                refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ClearFilters => {
                 self.filter_status.clear();
                 self.filter_format.clear();
                 self.filter_shelves.clear();
                 self.filter_tags.clear();
+                self.sync_shelf_view();
+                refresh_filter_menu(widgets, &sender, self);
+            }
+            AllBooksMsg::ImportFolder => {
+                let dialog = gtk::FileDialog::builder()
+                    .title("Import books from a folder")
+                    .modal(true)
+                    .build();
+                let s = sender.input_sender().clone();
+                let window = root
+                    .root()
+                    .and_then(|r| r.downcast::<gtk::Window>().ok())
+                    .or_else(|| {
+                        relm4::main_application()
+                            .active_window()
+                            .and_then(|w| w.downcast::<gtk::Window>().ok())
+                    });
+                dialog.select_folder(
+                    window.as_ref(),
+                    gtk::gio::Cancellable::NONE,
+                    move |result| {
+                        if let Ok(folder) = result {
+                            if let Some(path) = folder.path() {
+                                let done = s.clone();
+                                crate::tasks::spawn(
+                                    "Scanning folder for books",
+                                    move |_| crate::app::collect_shortcut_import_files(path),
+                                    |_update| {},
+                                    move |paths| {
+                                        if paths.is_empty() {
+                                            crate::notify::info(
+                                                "No books found in that folder",
+                                                "Choose a folder with EPUB, PDF, CBZ or CBR files.",
+                                            );
+                                        } else {
+                                            let _ = done.send(AllBooksMsg::FilesChosen(paths));
+                                        }
+                                    },
+                                );
+                            }
+                        }
+                    },
+                );
+            }
+            AllBooksMsg::SetShelfView(view) => {
+                // Decision 163: picking a shelf is this page filtered
+                // by that shelf, so the pick is the shelf filter and
+                // the page wears the shelf face over it.
+                self.shelf_view = view.clone();
+                self.filter_shelves = match view {
+                    Some((_, name, _)) => vec![ShelfFilter::Named(name)],
+                    None => Vec::new(),
+                };
+                self.reload(&sender);
+                widgets
+                    .title_btn
+                    .set_popover(Some(&shelves_menu(&sender, self, root).popover()));
+            }
+            AllBooksMsg::EditShelfView => {
+                if let Some((shelf_id, _, _)) = self.shelf_view {
+                    let catalog = self.service.catalog().clone();
+                    let done = sender.input_sender().clone();
+                    open_shelf_editor(
+                        root,
+                        catalog,
+                        ShelfEditorMode::Edit { shelf_id },
+                        move || {
+                            let _ = done.send(AllBooksMsg::ShelvesChanged);
+                        },
+                    );
+                }
+            }
+            AllBooksMsg::ShelvesChanged => {
+                self.reload(&sender);
+                widgets
+                    .title_btn
+                    .set_popover(Some(&shelves_menu(&sender, self, root).popover()));
             }
             AllBooksMsg::ContentSearchLoaded { gen, snap } => {
                 if gen != self.reload_gen {
@@ -1639,6 +1785,16 @@ impl AllBooksModel {
         tokens
     }
 
+    /// Drop the shelf face when the shelf it names is no longer the
+    /// shelf filter — a chip removed, or Clear filters.
+    fn sync_shelf_view(&mut self) {
+        if let Some((_, name, _)) = self.shelf_view.clone() {
+            if !self.filter_shelves.contains(&ShelfFilter::Named(name)) {
+                self.shelf_view = None;
+            }
+        }
+    }
+
     fn filter_count(&self) -> usize {
         self.filter_status.len()
             + self.filter_format.len()
@@ -1688,7 +1844,11 @@ impl AllBooksModel {
             // Nothing to report: this is one query, not a sequence of steps.
             |_update| {},
             move |snap| {
-                let _ = done.send(AllBooksMsg::BooksLoaded { gen, snap });
+                let _ = done.send(AllBooksMsg::BooksLoaded {
+                    gen,
+                    snap,
+                    unfiltered: query.trim().is_empty(),
+                });
             },
         );
     }
@@ -1792,6 +1952,323 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
         });
     }
     menu
+}
+
+/// Decision 163's shelves menu off the title: All books with its
+/// count and a tick, the shelf rows with theirs and their kind, then
+/// the two housekeeping rows. Picking a row filters this same page.
+fn shelves_menu(
+    sender: &ComponentSender<AllBooksModel>,
+    model: &AllBooksModel,
+    anchor: &gtk::Box,
+) -> MenuPopover {
+    let menu = menu_popover(MenuWidth::Shelves);
+    let s = sender.clone();
+    menu.add_check_item_with_count(
+        "All books",
+        model.total_books,
+        model.shelf_view.is_none() && model.filter_shelves.is_empty(),
+        move |on| {
+            if on {
+                s.input(AllBooksMsg::SetShelfView(None));
+            }
+        },
+    );
+    menu.add_caption("Shelves");
+    for shelf in model.service.shelves().shelves {
+        let checked = model
+            .filter_shelves
+            .contains(&ShelfFilter::Named(shelf.name.clone()));
+        let label = format!("{} · {}", shelf.name, shelf.kind.label());
+        let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
+        let s = sender.clone();
+        menu.add_check_item_with_count(
+            &label,
+            shelf.book_count,
+            checked,
+            move |on| {
+                s.input(AllBooksMsg::SetShelfView(if on { view.clone() } else { None }));
+            },
+        );
+    }
+    menu.add_separator();
+    let s = sender.output_sender().clone();
+    menu.add_item("Manage shelves…", move || {
+        let _ = s.send(AllBooksOut::ManageShelves);
+    });
+    let catalog = model.service.catalog().clone();
+    let done = sender.input_sender().clone();
+    let anchor = anchor.to_owned();
+    menu.add_destructive_item("New shelf…", move || {
+        let done = done.clone();
+        open_shelf_editor(
+            &anchor,
+            catalog.clone(),
+            ShelfEditorMode::Create(ShelfKind::Manual),
+            move || {
+                let _ = done.send(AllBooksMsg::ShelvesChanged);
+            },
+        );
+    });
+    menu
+}
+
+/// Decision 164's Add books menu: the two choosers with their §13
+/// key chips, and the one row Part 2 owns, dimmed with its chip.
+fn add_books_menu(sender: &ComponentSender<AllBooksModel>) -> MenuPopover {
+    let menu = menu_popover(MenuWidth::Books);
+    let s = sender.clone();
+    menu.add_item_with_key("Import files…", "Ctrl+I", move || {
+        s.input(AllBooksMsg::PickFiles);
+    });
+    let s = sender.clone();
+    menu.add_item_with_key("Import a folder…", "Ctrl+Shift+I", move || {
+        s.input(AllBooksMsg::ImportFolder);
+    });
+    menu.add_separator();
+    menu.add_unavailable_item_with_chip("Find online…", "Not available yet");
+    menu
+}
+
+/// Decision 168's filter popover: two tick-circle groups, the Shelf
+/// and Tag submenus, and Clear filters with its count. Everything is
+/// multi-select and applies at once; the chips under the search bar
+/// are the same picks seen from the other side.
+fn filter_menu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -> MenuPopover {
+    let menu = menu_popover(MenuWidth::Tools);
+    menu.add_caption("Status");
+    for (label, status) in [
+        ("Unread", StatusFilter::Unread),
+        ("In progress", StatusFilter::Reading),
+        ("Finished", StatusFilter::Finished),
+    ] {
+        let checked = model.filter_status.contains(&status);
+        let s = sender.clone();
+        menu.add_check_item(label, checked, move |on| {
+            if on {
+                s.input(AllBooksMsg::ToggleStatus(status));
+            } else {
+                s.input(AllBooksMsg::ToggleStatus(status));
+            }
+        });
+    }
+    menu.add_caption("Format");
+    for (label, format) in [
+        ("EPUB", FormatFilter::Epub),
+        ("PDF", FormatFilter::Pdf),
+        ("Comic", FormatFilter::Comic),
+    ] {
+        let checked = model.filter_format.contains(&format);
+        let s = sender.clone();
+        menu.add_check_item(label, checked, move |_| {
+            s.input(AllBooksMsg::ToggleFormat(format));
+        });
+    }
+    menu.add_separator();
+    menu.add_submenu("Shelf", shelf_submenu(sender, model));
+    menu.add_submenu("Tag", tag_submenu(sender, model));
+    menu.add_separator();
+    let s = sender.clone();
+    menu.add_destructive_item_with_count("Clear filters", model.filter_count(), move || {
+        s.input(AllBooksMsg::ClearFilters);
+    });
+    menu
+}
+
+/// The Shelf submenu: No shelf first, then every shelf with its
+/// count, each a tick circle.
+fn shelf_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -> MenuPopover {
+    let sub = menu_popover(MenuWidth::Tools);
+    let checked = model.filter_shelves.contains(&ShelfFilter::NoneShelf);
+    let s = sender.clone();
+    sub.add_check_item("No shelf", checked, move |_| {
+        s.input(AllBooksMsg::ToggleShelf(ShelfFilter::NoneShelf));
+    });
+    for shelf in model.service.shelves().shelves {
+        let filter = ShelfFilter::Named(shelf.name.clone());
+        let checked = model.filter_shelves.contains(&filter);
+        let s = sender.clone();
+        sub.add_check_item_with_count(&shelf.name, shelf.book_count, checked, move |_| {
+            s.input(AllBooksMsg::ToggleShelf(filter.clone()));
+        });
+    }
+    sub
+}
+
+/// The Tag submenu: a find field over the tick-circle tag rows,
+/// scrolling under decision 90's 48px fade.
+fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -> MenuPopover {
+    let sub = menu_popover(MenuWidth::Tools);
+    let tags = model.service.tags().tags;
+    let rows = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let build_rows = {
+        let rows = rows.clone();
+        let tags = tags.clone();
+        let picked = model.filter_tags.clone();
+        let sender = sender.clone();
+        move |want: &str| {
+            while let Some(child) = rows.first_child() {
+                rows.remove(&child);
+            }
+            let want = want.trim().to_lowercase();
+            for (tag, count) in tags.iter() {
+                if !want.is_empty() && !tag.to_lowercase().contains(&want) {
+                    continue;
+                }
+                let checked = picked.contains(tag);
+                let s = sender.clone();
+                let t = tag.clone();
+                rows.append(&check_row_with_count(tag, *count as usize, checked, move |_| {
+                    s.input(AllBooksMsg::ToggleTag(t.clone()));
+                }));
+            }
+        }
+    };
+    build_rows("");
+
+    let entry = gtk::Entry::new();
+    entry.add_css_class("kalam-ui-menu-tagfind");
+    entry.set_placeholder_text(Some("Find a tag"));
+    {
+        let build = build_rows;
+        entry.connect_changed(move |entry| {
+            build(&entry.text().to_string());
+        });
+    }
+    sub.list().append(&entry);
+
+    let scrolled = gtk::ScrolledWindow::new();
+    scrolled.set_max_content_height(280);
+    scrolled.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    scrolled.set_child(Some(&rows));
+    let overlay = gtk::Overlay::new();
+    overlay.set_child(Some(&scrolled));
+    let fade = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    fade.add_css_class("kalam-menu-fade");
+    fade.set_valign(gtk::Align::End);
+    fade.set_can_target(false);
+    overlay.add_overlay(&fade);
+    sub.list().append(&overlay);
+    sub
+}
+
+/// One tick-circle row for the tag submenu, where the rows rebuild
+/// under the find field and cannot be plain menu items.
+fn check_row_with_count(
+    label: &str,
+    count: usize,
+    checked: bool,
+    on_toggle: impl Fn(bool) + 'static,
+) -> gtk::Button {
+    use crate::widgets::chip::count_badge;
+    let tick = gtk::Label::new(Some("✓"));
+    tick.add_css_class("kalam-ui-menu-check");
+    if checked {
+        tick.add_css_class("checked");
+    }
+    tick.set_size_request(22, 22);
+    tick.set_halign(gtk::Align::Center);
+    tick.set_valign(gtk::Align::Center);
+    let state = std::rc::Rc::new(std::cell::Cell::new(checked));
+    let button = gtk::Button::new();
+    button.add_css_class("kalam-ui-menu-item");
+    button.set_hexpand(true);
+    button.set_halign(gtk::Align::Fill);
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    content.append(&tick);
+    let text = gtk::Label::new(Some(label));
+    text.add_css_class("kalam-ui-menu-item-label");
+    text.set_halign(gtk::Align::Start);
+    text.set_hexpand(true);
+    text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    content.append(&text);
+    content.append(&count_badge(count));
+    button.set_child(Some(&content));
+    button.connect_clicked(move |_| {
+        let next = !state.get();
+        state.set(next);
+        if next {
+            tick.add_css_class("checked");
+        } else {
+            tick.remove_css_class("checked");
+        }
+        on_toggle(next);
+    });
+    button
+}
+
+/// Decision 169's syntax card: a `card` popover, 360 wide with 20 of
+/// padding, anchored under the ? at the field's right end.
+fn help_popover() -> gtk::Popover {
+    let popover = gtk::Popover::new();
+    popover.add_css_class("kalam-ui-menu");
+    popover.set_has_arrow(false);
+    popover.set_position(gtk::PositionType::Bottom);
+    popover.set_halign(gtk::Align::End);
+    popover.set_autohide(true);
+
+    let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    card.add_css_class("kalam-help-card");
+    card.set_size_request(348, -1);
+    let title = gtk::Label::new(Some("Search syntax"));
+    title.add_css_class("kalam-ui-state-heading");
+    title.set_halign(gtk::Align::Start);
+    card.append(&title);
+    for (op, desc) in [
+        ("tag:fantasy", "books carrying the tag"),
+        ("author:herbert", "by author, any part of the name"),
+        (
+            "status:unread",
+            "unread, reading or finished",
+        ),
+        ("rating:>=4", "your rating, in stars out of five"),
+        ("\"the night\"", "that exact phrase"),
+    ] {
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        row.add_css_class("kalam-help-row");
+        let op_label = gtk::Label::new(Some(op));
+        op_label.add_css_class("kalam-help-op");
+        op_label.set_halign(gtk::Align::Start);
+        op_label.set_size_request(110, -1);
+        row.append(&op_label);
+        let desc_label = gtk::Label::new(Some(desc));
+        desc_label.add_css_class("kalam-meta-count");
+        desc_label.set_halign(gtk::Align::Start);
+        desc_label.set_wrap(true);
+        desc_label.set_hexpand(true);
+        row.append(&desc_label);
+        card.append(&row);
+    }
+    let closing = gtk::Label::new(Some(
+        "Words without a prefix search titles, authors and book text.",
+    ));
+    closing.add_css_class("kalam-meta-count");
+    closing.add_css_class("kalam-help-row");
+    closing.set_halign(gtk::Align::Start);
+    closing.set_wrap(true);
+    card.append(&closing);
+
+    popover.set_child(Some(&card));
+    popover
+}
+
+/// Rebuild the filter popover after a pick changed elsewhere — a
+/// chip's ×, Clear filters — but never while it stands open: the
+/// rows keep their own ticks, and swapping the popover would close
+/// it mid-pick.
+fn refresh_filter_menu(
+    widgets: &AllBooksModelWidgets,
+    sender: &ComponentSender<AllBooksModel>,
+    model: &AllBooksModel,
+) {
+    if let Some(open) = widgets.filter_btn.popover() {
+        if open.is_visible() {
+            return;
+        }
+    }
+    widgets
+        .filter_btn
+        .set_popover(Some(&filter_menu(sender, model).popover()));
 }
 
 /// The active filters as chips with an × under the search bar, plus

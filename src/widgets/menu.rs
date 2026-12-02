@@ -103,21 +103,53 @@ impl MenuPopover {
         self.add_action_item(label, None, true, on_select);
     }
 
+    /// Add an action row with a §13 key chip at the right edge
+    /// (decision 164's import rows).
+    pub fn add_item_with_key(&self, label: &str, key: &str, on_select: impl Fn() + 'static) {
+        self.add_action_item(
+            label,
+            Some(crate::widgets::chip::key_chip(key, false).upcast::<gtk::Widget>()),
+            false,
+            on_select,
+        );
+    }
+
+    /// Add a destructive row with a §17 count badge (decision 168's
+    /// Clear filters).
+    pub fn add_destructive_item_with_count(
+        &self,
+        label: &str,
+        count: usize,
+        on_select: impl Fn() + 'static,
+    ) {
+        self.add_action_item(
+            label,
+            Some(count_badge(count).upcast::<gtk::Widget>()),
+            true,
+            on_select,
+        );
+    }
+
+    /// Add a row for something the app cannot do yet, with a chip at
+    /// the right edge saying so (decision 164's Find online).
+    pub fn add_unavailable_item_with_chip(&self, label: &str, chip: &str) {
+        let button = gtk::Button::new();
+        style_item_button(&button, false);
+        button.set_child(Some(&item_content(
+            label,
+            None,
+            Some(crate::widgets::chip::chip_label(chip, false).upcast::<gtk::Widget>()),
+        )));
+        button.set_sensitive(false);
+        button.set_can_focus(false);
+        self.list.append(&button);
+    }
+
     /// Add a checklist row. Unlike an action item it stays open, because a
     /// checklist is normally adjusted more than once per opening.
     pub fn add_check_item(&self, label: &str, checked: bool, on_toggle: impl Fn(bool) + 'static) {
         let checked_state = Rc::new(Cell::new(checked));
-
-        let tick = gtk::Label::new(Some("✓"));
-        tick.add_css_class("kalam-ui-menu-check");
-        if checked {
-            tick.add_css_class("checked");
-        }
-        tick.set_size_request(22, 22);
-        tick.set_halign(gtk::Align::Center);
-        tick.set_valign(gtk::Align::Center);
-        tick.set_xalign(0.5);
-        tick.set_yalign(0.5);
+        let tick = check_tick(checked);
 
         let button = gtk::Button::new();
         style_item_button(&button, false);
@@ -127,6 +159,38 @@ impl MenuPopover {
             None,
         )));
 
+        let checked_for_click = checked_state.clone();
+        button.connect_clicked(move |_| {
+            let next = !checked_for_click.get();
+            checked_for_click.set(next);
+            if next {
+                tick.add_css_class("checked");
+            } else {
+                tick.remove_css_class("checked");
+            }
+            on_toggle(next);
+        });
+        self.list.append(&button);
+    }
+
+    /// Add a checklist row with a §17 count at the right edge
+    /// (decision 168's shelf submenu: name, count, tick circle).
+    pub fn add_check_item_with_count(
+        &self,
+        label: &str,
+        count: usize,
+        checked: bool,
+        on_toggle: impl Fn(bool) + 'static,
+    ) {
+        let checked_state = Rc::new(Cell::new(checked));
+        let tick = check_tick(checked);
+        let button = gtk::Button::new();
+        style_item_button(&button, false);
+        button.set_child(Some(&item_content(
+            label,
+            Some(tick.clone().upcast::<gtk::Widget>()),
+            Some(count_badge(count).upcast::<gtk::Widget>()),
+        )));
         let checked_for_click = checked_state.clone();
         button.connect_clicked(move |_| {
             let next = !checked_for_click.get();
@@ -259,6 +323,21 @@ pub fn menu_button(icon_name: &str, label: &str, menu: MenuPopover) -> gtk::Menu
     button.set_size_request(crate::style::size::CONTROL, crate::style::size::CONTROL);
     button.set_popover(Some(&menu.popover));
     button
+}
+
+/// The §17 tick circle a checklist row leads with.
+fn check_tick(checked: bool) -> gtk::Label {
+    let tick = gtk::Label::new(Some("✓"));
+    tick.add_css_class("kalam-ui-menu-check");
+    if checked {
+        tick.add_css_class("checked");
+    }
+    tick.set_size_request(22, 22);
+    tick.set_halign(gtk::Align::Center);
+    tick.set_valign(gtk::Align::Center);
+    tick.set_xalign(0.5);
+    tick.set_yalign(0.5);
+    tick
 }
 
 fn style_item_button(button: &gtk::Button, destructive: bool) {

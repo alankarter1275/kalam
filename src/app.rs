@@ -484,6 +484,7 @@ impl AppModel {
                         AllBooksOut::OpenBook { book_id } => {
                             AppMsg::Push(Route::BookPage { book_id })
                         }
+                        AllBooksOut::ManageShelves => AppMsg::Push(Route::ShelvesGrid),
                         AllBooksOut::OpenBookDialog { book_id } => {
                             AppMsg::OpenBookDialog { book_id }
                         }
@@ -2523,7 +2524,9 @@ fn start_shortcut_import(
     );
 }
 
-fn collect_shortcut_import_files(root: std::path::PathBuf) -> Vec<std::path::PathBuf> {
+pub(crate) fn collect_shortcut_import_files(
+    root: std::path::PathBuf,
+) -> Vec<std::path::PathBuf> {
     let mut pending = vec![root];
     let mut files = Vec::new();
 

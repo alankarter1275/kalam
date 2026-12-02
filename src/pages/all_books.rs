@@ -1,9 +1,13 @@
 use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
+use crate::db::{FormatFilter, ShelfFilter, StatusFilter};
 use crate::widgets::book_row::{
     build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
 };
+use crate::widgets::chip::{filter_chip, ChipSize};
+use crate::widgets::menu::{menu_popover, MenuPopover, MenuWidth};
+use crate::widgets::segmented::{segmented_control, SegmentedSize};
 use crate::widgets::in_app_dialog;
 use crate::widgets::pill_button::PillButtonKind;
 use crate::widgets::reading_choice::{
@@ -33,11 +37,36 @@ pub enum AllBooksOut {
     },
 }
 
+/// Grouping of the grid (decision 167), applied client-side over the
+/// sorted books so a group change never re-reads the library.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum SearchMode {
+pub enum GroupBy {
     #[default]
-    Metadata,
-    Content,
+    None,
+    Author,
+    Series,
+    Format,
+    Status,
+}
+
+impl GroupBy {
+    pub const ALL: [GroupBy; 5] = [
+        GroupBy::None,
+        GroupBy::Author,
+        GroupBy::Series,
+        GroupBy::Format,
+        GroupBy::Status,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            GroupBy::None => "None",
+            GroupBy::Author => "Author",
+            GroupBy::Series => "Series",
+            GroupBy::Format => "Format",
+            GroupBy::Status => "Status",
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -49,8 +78,17 @@ pub enum AllBooksMsg {
     SetQuery(String),
     /// Put keyboard focus in the library search (the shell's Ctrl+F).
     FocusSearch,
-    SearchModeChanged(SearchMode),
     SortChanged(LibrarySort),
+    /// Ascending / Descending rows of the sort menu (decision 167).
+    SetAsc(bool),
+    SetGroup(GroupBy),
+    /// Filter-menu picks (decision 168); each is an operator token
+    /// appended to the typed query and a chip under the search bar.
+    ToggleStatus(StatusFilter),
+    ToggleFormat(FormatFilter),
+    ToggleShelf(ShelfFilter),
+    ToggleTag(String),
+    ClearFilters,
     PickFiles,
     FilesChosen(Vec<PathBuf>),
     /// One file finished importing: 1-based index, total, and its title.
@@ -418,7 +456,11 @@ pub struct AllBooksModel {
     /// it was started with, and a reply that no longer matches has been
     /// superseded and is dropped.
     reload_gen: u64,
-    search_mode: SearchMode,
+    group: GroupBy,
+    filter_status: Vec<StatusFilter>,
+    filter_format: Vec<FormatFilter>,
+    filter_shelves: Vec<ShelfFilter>,
+    filter_tags: Vec<String>,
     content_results: Vec<crate::content_index::BookContentSearchResult>,
     content_total_matches: usize,
     content_total_books: usize,
@@ -443,18 +485,79 @@ impl Component for AllBooksModel {
             set_spacing: 12,
             set_hexpand: true,
 
-            gtk::Label {
-                set_label: "All books",
-                add_css_class: "kalam-page-title",
-                set_halign: gtk::Align::Start,
-            },
-
+            // §47's title row: the kicker Label over the Display
+            // title, the title itself a button with a chevron (the
+            // shelves menu, decision 163), and the filled Add books
+            // pill at the right (decision 164).
             gtk::Box {
                 set_orientation: gtk::Orientation::Horizontal,
-                set_spacing: 8,
+                set_spacing: 12,
+
+                #[name = "title_btn"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-title-btn",
+                    set_tooltip_text: Some("Shelves"),
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Vertical,
+                        set_spacing: 2,
+                        gtk::Label {
+                            set_label: "Library",
+                            add_css_class: "kalam-lib-kicker",
+                            set_halign: gtk::Align::Start,
+                        },
+                        gtk::Box {
+                            set_orientation: gtk::Orientation::Horizontal,
+                            set_spacing: 0,
+                            gtk::Label {
+                                set_label: "All books",
+                                add_css_class: "kalam-display-title",
+                            },
+                            gtk::Label {
+                                set_label: "⌄",
+                                add_css_class: "kalam-chevron",
+                                set_valign: gtk::Align::Center,
+                            },
+                        },
+                    },
+                },
+
+                gtk::Box {
+                    set_hexpand: true,
+                },
+
+                #[name = "add_books"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-addbooks-pill",
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Horizontal,
+                        set_spacing: 8,
+                        gtk::Label {
+                            set_label: "+",
+                            add_css_class: "kalam-addbooks-plus",
+                        },
+                        gtk::Label {
+                            set_label: "Add books",
+                        },
+                    },
+                },
+            },
+
+            // §47's search pill: 44 high, card fill, round ends, the
+            // ? circle inside at the right (syntax help, 169). One
+            // field searches titles, authors and book text (169).
+            gtk::Box {
+                set_orientation: gtk::Orientation::Horizontal,
+                set_spacing: 10,
+                add_css_class: "kalam-search-pill",
+
+                gtk::Image {
+                    set_icon_name: Some("system-search-symbolic"),
+                    set_pixel_size: 16,
+                    set_valign: gtk::Align::Center,
+                },
 
                 #[name = "search"]
-                gtk::SearchEntry {
+                gtk::Entry {
                     set_hexpand: true,
                     set_placeholder_text: Some("Search title, author, tag:fantasy, status:unread, rating:>3…"),
                     connect_search_changed[sender] => move |entry| {
@@ -462,64 +565,96 @@ impl Component for AllBooksModel {
                     },
                 },
 
-                #[name = "mode_box"]
-                gtk::Box {
-                    set_orientation: gtk::Orientation::Horizontal,
-                    add_css_class: "linked",
-
-                    #[name = "mode_meta_btn"]
-                    gtk::ToggleButton {
-                        set_label: "Titles & Authors",
-                        set_active: true,
-                        set_tooltip_text: Some("Filter library by title, author, tag, reading status, or rating"),
-                        connect_toggled[sender] => move |btn| {
-                            if btn.is_active() {
-                                sender.input(AllBooksMsg::SearchModeChanged(SearchMode::Metadata));
-                            }
-                        },
+                #[name = "help_btn"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-help-btn",
+                    set_tooltip_text: Some("Search syntax"),
+                    gtk::Label {
+                        set_label: "?",
                     },
+                },
+            },
 
-                    #[name = "mode_content_btn"]
-                    gtk::ToggleButton {
-                        set_label: "Book Content",
-                        set_tooltip_text: Some("Deep search inside the full text of all books in your library"),
-                        connect_toggled[sender] => move |btn| {
-                            if btn.is_active() {
-                                sender.input(AllBooksMsg::SearchModeChanged(SearchMode::Content));
-                            }
+            // Active filters as chips with an ×, under the search bar
+            // (decision 168); the row stands out when nothing is set.
+            #[name = "chips_row"]
+            gtk::Box {
+                set_orientation: gtk::Orientation::Horizontal,
+                set_spacing: 8,
+                add_css_class: "kalam-chips-row",
+                #[watch]
+                set_visible: model.filter_count() > 0,
+            },
+
+            // §47's toolbar row, 14 below: the ghost Filter button
+            // with its count badge, then at the right the Meta count,
+            // the Sort and Group dropdown fields (167, §43), the
+            // ghost Select and the small view switch (§22).
+            gtk::Box {
+                set_orientation: gtk::Orientation::Horizontal,
+                set_spacing: 8,
+                add_css_class: "kalam-toolbar",
+
+                #[name = "filter_btn"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-ghost-btn",
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Horizontal,
+                        set_spacing: 6,
+                        gtk::Label {
+                            set_label: "Filter",
+                        },
+                        #[name = "filter_badge"]
+                        gtk::Label {
+                            add_css_class: "kalam-ui-count-badge",
+                            #[watch]
+                            set_label: &model.filter_count().to_string(),
+                            #[watch]
+                            set_visible: model.filter_count() > 0,
                         },
                     },
                 },
 
-                #[name = "sort_box"]
                 gtk::Box {
-                    set_orientation: gtk::Orientation::Horizontal,
-                    set_spacing: 4,
+                    set_hexpand: true,
+                },
+
+                #[name = "count_label"]
+                gtk::Label {
+                    add_css_class: "kalam-meta-count",
+                    #[watch]
+                    set_label: &format!("{} books", model.books.len()),
+                },
+
+                #[name = "sort_btn"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-ghost-btn",
+                    #[watch]
+                    set_label: &format!("Sort · {}", model.sort.label()),
+                },
+
+                #[name = "group_btn"]
+                gtk::MenuButton {
+                    add_css_class: "kalam-ghost-btn",
+                    #[watch]
+                    set_label: &format!("Group · {}", model.group.label()),
                 },
 
                 #[name = "select_btn"]
                 gtk::Button {
+                    add_css_class: "kalam-ghost-btn",
                     #[watch]
                     set_label: if model.selection_mode {
-                        "Exit Select"
+                        "Done"
                     } else {
-                        "Select Mode"
+                        "Select"
                     },
-                    add_css_class: "kalam-secondary-btn",
                     connect_clicked => AllBooksMsg::ToggleSelectionMode,
                 },
 
-                gtk::Button {
-                    #[watch]
-                    set_label: if model.importing {
-                        "Importing…"
-                    } else {
-                        "+ Import EPUB"
-                    },
-                    add_css_class: "kalam-primary-btn",
-                    #[watch]
-                    set_sensitive: !model.importing,
-                    connect_clicked => AllBooksMsg::PickFiles,
+                #[name = "view_holder"]
+                gtk::Box {
+                    set_orientation: gtk::Orientation::Horizontal,
                 },
             },
 
@@ -628,7 +763,11 @@ impl Component for AllBooksModel {
             selection_mode: false,
             selected_books: HashSet::new(),
             reload_gen: 0,
-            search_mode: SearchMode::Metadata,
+            group: GroupBy::None,
+            filter_status: Vec::new(),
+            filter_format: Vec::new(),
+            filter_shelves: Vec::new(),
+            filter_tags: Vec::new(),
             content_results: Vec::new(),
             content_total_matches: 0,
             content_total_books: 0,
@@ -639,39 +778,48 @@ impl Component for AllBooksModel {
             expanded_books: HashSet::new(),
         };
         let widgets = view_output!();
-        widgets
-            .mode_content_btn
-            .set_group(Some(&widgets.mode_meta_btn));
         model.check_index_status(&sender);
 
-        for key in [
-            LibrarySort::RecentlyRead,
-            LibrarySort::RecentlyAdded,
-            LibrarySort::Title,
-            LibrarySort::Author,
-        ] {
-            let btn = gtk::ToggleButton::with_label(key.label());
-            btn.add_css_class("kalam-secondary-btn");
-            if key == LibrarySort::RecentlyRead {
-                btn.set_active(true);
-            }
-            let k = key;
-            let s = sender.clone();
-            btn.connect_toggled(move |b| {
-                if b.is_active() {
-                    s.input(AllBooksMsg::SortChanged(k));
-                }
-            });
-            widgets.sort_box.append(&btn);
-        }
-        group_toggles(&widgets.sort_box);
+        // The §43 dropdown fields: single-check lists, rebuilt onto
+        // their buttons whenever the choice moves so the tick stands
+        // on the current one.
+        widgets
+            .sort_btn
+            .set_popover(Some(&sort_menu(&sender, model.sort, model.asc).popover()));
+        widgets
+            .group_btn
+            .set_popover(Some(&group_menu(&sender, model.group).popover()));
+        // The four popovers B65 fills; empty stands until then.
+        widgets
+            .title_btn
+            .set_popover(Some(&menu_popover(MenuWidth::Shelves).popover()));
+        widgets
+            .add_books
+            .set_popover(Some(&menu_popover(MenuWidth::Books).popover()));
+        widgets
+            .help_btn
+            .set_popover(Some(&menu_popover(MenuWidth::Help).popover()));
+        widgets
+            .filter_btn
+            .set_popover(Some(&menu_popover(MenuWidth::Tools).popover()));
 
+        // §22's small segmented switch. The list view is the next
+        // unit (§50), so its side stands dimmed until then.
+        let view_switch = segmented_control(&["Grid", "List"], 0, SegmentedSize::Small, |_| {});
+        if let Some(list_side) = view_switch.buttons().get(1) {
+            list_side.set_sensitive(false);
+            list_side.set_tooltip_text(Some("The list view arrives with the next unit"));
+        }
+        widgets.view_holder.append(&view_switch.widget());
+
+        rebuild_chips(&widgets.chips_row, &model, &sender);
         rebuild_list(
             &widgets.list,
             &model.books,
             &model.query,
             model.selection_mode,
             &model.selected_books,
+            model.group,
             &sender,
         );
 
@@ -758,33 +906,48 @@ impl Component for AllBooksModel {
             AllBooksMsg::SearchChanged(q) => {
                 self.query = q;
                 self.status.clear();
-                if self.search_mode == SearchMode::Content {
-                    if self.query.trim().len() >= 2 {
-                        self.search_content(&sender);
-                    } else {
-                        self.content_results.clear();
-                        self.content_searching = false;
-                    }
+                self.reload(&sender);
+                // One field searches everything (decision 169): the
+                // grid answers metadata, and book text answers
+                // alongside once the query is worth indexing into.
+                if self.query.trim().len() >= 2 {
+                    self.check_index_status(&sender);
+                    self.search_content(&sender);
                 } else {
-                    self.reload(&sender);
+                    self.content_results.clear();
+                    self.content_searching = false;
                 }
             }
-            AllBooksMsg::SearchModeChanged(mode) => {
-                if self.search_mode != mode {
-                    self.search_mode = mode;
-                    self.status.clear();
-                    if mode == SearchMode::Content {
-                        self.check_index_status(&sender);
-                        if self.query.trim().len() >= 2 {
-                            self.search_content(&sender);
-                        } else {
-                            self.content_results.clear();
-                            self.content_searching = false;
-                        }
-                    } else {
-                        self.reload(&sender);
-                    }
-                }
+            AllBooksMsg::SetAsc(asc) => {
+                self.asc = asc;
+                widgets
+                    .sort_btn
+                    .set_popover(Some(&sort_menu(&sender, self.sort, asc).popover()));
+                self.reload(&sender);
+            }
+            AllBooksMsg::SetGroup(group) => {
+                self.group = group;
+                widgets
+                    .group_btn
+                    .set_popover(Some(&group_menu(&sender, group).popover()));
+            }
+            AllBooksMsg::ToggleStatus(status) => {
+                toggle_in(&mut self.filter_status, status);
+            }
+            AllBooksMsg::ToggleFormat(format) => {
+                toggle_in(&mut self.filter_format, format);
+            }
+            AllBooksMsg::ToggleShelf(shelf) => {
+                toggle_in(&mut self.filter_shelves, shelf);
+            }
+            AllBooksMsg::ToggleTag(tag) => {
+                toggle_in(&mut self.filter_tags, tag);
+            }
+            AllBooksMsg::ClearFilters => {
+                self.filter_status.clear();
+                self.filter_format.clear();
+                self.filter_shelves.clear();
+                self.filter_tags.clear();
             }
             AllBooksMsg::ContentSearchLoaded { gen, snap } => {
                 if gen != self.reload_gen {
@@ -880,6 +1043,9 @@ impl Component for AllBooksModel {
             }
             AllBooksMsg::SortChanged(sort) => {
                 self.sort = sort;
+                widgets
+                    .sort_btn
+                    .set_popover(Some(&sort_menu(&sender, sort, self.asc).popover()));
                 self.status.clear();
                 self.reload(&sender);
             }
@@ -1308,33 +1474,36 @@ impl Component for AllBooksModel {
             }
         }
 
-        if self.search_mode == SearchMode::Content {
-            widgets.sort_box.set_visible(false);
-            widgets.select_btn.set_visible(false);
-            widgets.selection_bar.set_visible(false);
-            widgets.search.set_placeholder_text(Some(
-                "Search inside book contents (phrases, quotes, names)…",
-            ));
-            widgets.mode_meta_btn.set_active(false);
-            widgets.mode_content_btn.set_active(true);
-            rebuild_content_search_list(&widgets.list, self, &sender);
-        } else {
-            widgets.sort_box.set_visible(true);
-            widgets.select_btn.set_visible(true);
-            widgets.selection_bar.set_visible(self.selection_mode);
-            widgets.search.set_placeholder_text(Some(
-                "Search title, author, tag:fantasy, status:unread, rating:>3…",
-            ));
-            widgets.mode_meta_btn.set_active(true);
-            widgets.mode_content_btn.set_active(false);
-            rebuild_list(
-                &widgets.list,
-                &self.books,
-                &self.query,
-                self.selection_mode,
-                &self.selected_books,
-                &sender,
-            );
+        widgets.selection_bar.set_visible(self.selection_mode);
+        widgets
+            .select_btn
+            .set_css_classes(if self.selection_mode {
+                &["kalam-ghost-btn", "kalam-done"]
+            } else {
+                &["kalam-ghost-btn"]
+            });
+        rebuild_chips(&widgets.chips_row, self, &sender);
+        rebuild_list(
+            &widgets.list,
+            &self.books,
+            &self.query,
+            self.selection_mode,
+            &self.selected_books,
+            self.group,
+            &sender,
+        );
+        // Decision 169: book-text matches stand under the grid as
+        // their own section while the query lasts.
+        if !self.content_results.is_empty() {
+            let head = gtk::Label::new(Some(&format!(
+                "In book text · {} match{}",
+                self.content_total_matches,
+                if self.content_total_matches == 1 { "" } else { "es" }
+            )));
+            head.add_css_class("kalam-group-head");
+            head.set_halign(gtk::Align::Start);
+            widgets.list.append(&head);
+            append_content_results(&widgets.list, self, &sender);
         }
         self.update_view(widgets, sender);
     }
@@ -1360,6 +1529,59 @@ impl AllBooksModel {
     }
 
     /// Check content search index status on a worker thread.
+    /// The typed query plus one operator token per active filter
+    /// pick (decision 168): chips and grid read one query, so a chip
+    /// removed or added is exactly a token removed or added.
+    fn effective_query(&self) -> String {
+        let mut q = self.query.trim().to_string();
+        for token in self.filter_tokens() {
+            if q.is_empty() {
+                q = token;
+            } else {
+                q.push(' ');
+                q.push_str(&token);
+            }
+        }
+        q
+    }
+
+    fn filter_tokens(&self) -> Vec<String> {
+        let mut tokens = Vec::new();
+        for status in &self.filter_status {
+            let v = match status {
+                StatusFilter::Unread => "unread",
+                StatusFilter::Reading => "reading",
+                StatusFilter::Finished => "finished",
+            };
+            tokens.push(format!("status:{v}"));
+        }
+        for format in &self.filter_format {
+            let v = match format {
+                FormatFilter::Epub => "epub",
+                FormatFilter::Pdf => "pdf",
+                FormatFilter::Comic => "comic",
+            };
+            tokens.push(format!("format:{v}"));
+        }
+        for shelf in &self.filter_shelves {
+            match shelf {
+                ShelfFilter::Named(name) => tokens.push(format!("shelf:{name}")),
+                ShelfFilter::NoneShelf => tokens.push("shelf:none".to_string()),
+            }
+        }
+        for tag in &self.filter_tags {
+            tokens.push(format!("tag:{tag}"));
+        }
+        tokens
+    }
+
+    fn filter_count(&self) -> usize {
+        self.filter_status.len()
+            + self.filter_format.len()
+            + self.filter_shelves.len()
+            + self.filter_tags.len()
+    }
+
     fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
         let catalog = self.service.catalog().clone();
         let done = sender.input_sender().clone();
@@ -1388,7 +1610,7 @@ impl AllBooksModel {
         let catalog = self.service.catalog().clone();
         let sort = self.sort;
         let asc = self.asc;
-        let query = self.query.clone();
+        let query = self.effective_query();
         let done = sender.input_sender().clone();
         crate::tasks::spawn(
             "Loading books",
@@ -1423,20 +1645,178 @@ fn status_line(n: usize, query: &str) -> String {
     }
 }
 
-fn group_toggles(box_: &gtk::Box) {
-    let mut group_leader: Option<gtk::ToggleButton> = None;
-    let mut child = box_.first_child();
-    while let Some(w) = child {
-        let next = w.next_sibling();
-        if let Ok(btn) = w.downcast::<gtk::ToggleButton>() {
-            if let Some(ref leader) = group_leader {
-                btn.set_group(Some(leader));
+/// Add or remove a pick in one of the filter vectors.
+fn toggle_in<T: PartialEq>(list: &mut Vec<T>, value: T) {
+    match list.iter().position(|v| *v == value) {
+        Some(pos) => {
+            list.remove(pos);
+        }
+        None => list.push(value),
+    }
+}
+
+fn group_key(book: &Book, group: GroupBy) -> String {
+    match group {
+        GroupBy::None => String::new(),
+        GroupBy::Author => {
+            if book.authors.is_empty() {
+                "Unknown author".to_string()
             } else {
-                group_leader = Some(btn);
+                book.authors.clone()
             }
         }
-        child = next;
+        GroupBy::Series => book.series.clone().unwrap_or_else(|| "No series".into()),
+        GroupBy::Format => match book.format {
+            crate::models::BookFormat::Epub => "EPUB",
+            crate::models::BookFormat::Pdf => "PDF",
+            crate::models::BookFormat::Cbz | crate::models::BookFormat::Cbr => "Comic",
+            crate::models::BookFormat::Other => "Other",
+        }
+        .to_string(),
+        GroupBy::Status => {
+            if book.progress >= 100 {
+                "Finished"
+            } else if book.progress == 0 {
+                "Unread"
+            } else {
+                "In progress"
+            }
+            .to_string()
+        }
     }
+}
+
+/// The Sort dropdown of decision 167: six keys with a tick on the
+/// current one, a divider, then the two directions.
+fn sort_menu(
+    sender: &ComponentSender<AllBooksModel>,
+    current: LibrarySort,
+    asc: bool,
+) -> MenuPopover {
+    let menu = menu_popover(MenuWidth::Sort);
+    for key in LibrarySort::ALL {
+        let s = sender.clone();
+        menu.add_check_item(key.label(), key == current, move |on| {
+            if on {
+                s.input(AllBooksMsg::SortChanged(key));
+            }
+        });
+    }
+    menu.add_separator();
+    let s = sender.clone();
+    menu.add_check_item("Ascending", asc, move |on| {
+        if on {
+            s.input(AllBooksMsg::SetAsc(true));
+        }
+    });
+    let s = sender.clone();
+    menu.add_check_item("Descending", !asc, move |on| {
+        if on {
+            s.input(AllBooksMsg::SetAsc(false));
+        }
+    });
+    menu
+}
+
+/// The Group dropdown beside it: five choices, tick on the current.
+fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> MenuPopover {
+    let menu = menu_popover(MenuWidth::Group);
+    for key in GroupBy::ALL {
+        let s = sender.clone();
+        menu.add_check_item(key.label(), key == current, move |on| {
+            if on {
+                s.input(AllBooksMsg::SetGroup(key));
+            }
+        });
+    }
+    menu
+}
+
+/// The active filters as chips with an × under the search bar, plus
+/// the accent Clear filters link (decision 168).
+fn rebuild_chips(
+    row: &gtk::Box,
+    model: &AllBooksModel,
+    sender: &ComponentSender<AllBooksModel>,
+) {
+    while let Some(child) = row.first_child() {
+        row.remove(&child);
+    }
+    if model.filter_count() == 0 {
+        return;
+    }
+    for status in model.filter_status.clone() {
+        let label = match status {
+            StatusFilter::Unread => "Unread",
+            StatusFilter::Reading => "In progress",
+            StatusFilter::Finished => "Finished",
+        };
+        let s = sender.clone();
+        row.append(&filter_chip(
+            &format!("{label} ×"),
+            true,
+            ChipSize::Standard,
+            move |on| {
+                if !on {
+                    s.input(AllBooksMsg::ToggleStatus(status));
+                }
+            },
+        ));
+    }
+    for format in model.filter_format.clone() {
+        let label = match format {
+            FormatFilter::Epub => "EPUB",
+            FormatFilter::Pdf => "PDF",
+            FormatFilter::Comic => "Comic",
+        };
+        let s = sender.clone();
+        row.append(&filter_chip(
+            &format!("{label} ×"),
+            true,
+            ChipSize::Standard,
+            move |on| {
+                if !on {
+                    s.input(AllBooksMsg::ToggleFormat(format));
+                }
+            },
+        ));
+    }
+    for shelf in model.filter_shelves.clone() {
+        let label = match &shelf {
+            ShelfFilter::Named(name) => name.clone(),
+            ShelfFilter::NoneShelf => "No shelf".to_string(),
+        };
+        let s = sender.clone();
+        row.append(&filter_chip(
+            &format!("{label} ×"),
+            true,
+            ChipSize::Standard,
+            move |on| {
+                if !on {
+                    s.input(AllBooksMsg::ToggleShelf(shelf.clone()));
+                }
+            },
+        ));
+    }
+    for tag in model.filter_tags.clone() {
+        let s = sender.clone();
+        let t = tag.clone();
+        row.append(&filter_chip(
+            &format!("{tag} ×"),
+            true,
+            ChipSize::Standard,
+            move |on| {
+                if !on {
+                    s.input(AllBooksMsg::ToggleTag(t.clone()));
+                }
+            },
+        ));
+    }
+    let s = sender.clone();
+    let clear = gtk::Button::with_label("Clear filters");
+    clear.add_css_class("kalam-accent-link");
+    clear.connect_clicked(move |_| s.input(AllBooksMsg::ClearFilters));
+    row.append(&clear);
 }
 
 fn rebuild_list(
@@ -1445,6 +1825,7 @@ fn rebuild_list(
     query: &str,
     selection_mode: bool,
     selected_books: &HashSet<i64>,
+    group: GroupBy,
     sender: &ComponentSender<AllBooksModel>,
 ) {
     while let Some(child) = list.first_child() {
@@ -1465,6 +1846,37 @@ fn rebuild_list(
         return;
     }
 
+    // Decision 167: groups are headings over their own grids, cards
+    // inside a group following the sort.
+    if group != GroupBy::None {
+        let mut groups: Vec<(String, Vec<Book>)> = Vec::new();
+        for book in books {
+            let key = group_key(book, group);
+            match groups.iter_mut().find(|(k, _)| *k == key) {
+                Some((_, items)) => items.push(book.clone()),
+                None => groups.push((key, vec![book.clone()])),
+            }
+        }
+        for (key, items) in groups {
+            let head = gtk::Label::new(Some(&format!("{} · {}", key, items.len())));
+            head.add_css_class("kalam-group-head");
+            head.set_halign(gtk::Align::Start);
+            list.append(&head);
+            build_into(list, &items, selection_mode, selected_books, sender);
+        }
+        return;
+    }
+    build_into(list, books, selection_mode, selected_books, sender);
+}
+
+/// One grid of books into the list box, selectable or not.
+fn build_into(
+    list: &gtk::Box,
+    books: &[Book],
+    selection_mode: bool,
+    selected_books: &HashSet<i64>,
+    sender: &ComponentSender<AllBooksModel>,
+) {
     let s = sender.clone();
     let s2 = sender.clone();
 
@@ -1550,138 +1962,15 @@ fn choice_rows(catalog: &Catalog, ids: &[i64]) -> Vec<ChoiceRow> {
         .collect()
 }
 
-fn rebuild_content_search_list(
+fn append_content_results(
     list: &gtk::Box,
     model: &AllBooksModel,
     sender: &ComponentSender<AllBooksModel>,
 ) {
-    while let Some(child) = list.first_child() {
-        list.remove(&child);
-    }
 
-    let query_trimmed = model.query.trim();
-    if query_trimmed.len() < 2 {
-        let card = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        card.add_css_class("kalam-card");
-        card.set_margin_top(16);
-        card.set_margin_bottom(16);
-        card.set_margin_start(16);
-        card.set_margin_end(16);
 
-        let header_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        let icon = gtk::Image::from_icon_name("system-search-symbolic");
-        icon.set_pixel_size(32);
-        icon.add_css_class("kalam-muted");
-        header_box.append(&icon);
 
-        let text_box = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        text_box.set_hexpand(true);
-        let title_lbl = gtk::Label::new(Some("Deep Content Search"));
-        title_lbl.add_css_class("kalam-card-title");
-        title_lbl.set_halign(gtk::Align::Start);
-        let desc_lbl = gtk::Label::new(Some(
-            "Search across the entire text of your library. Find character names, quotes, phrases, and specific passages.",
-        ));
-        desc_lbl.add_css_class("kalam-card-meta");
-        desc_lbl.set_halign(gtk::Align::Start);
-        desc_lbl.set_wrap(true);
-        text_box.append(&title_lbl);
-        text_box.append(&desc_lbl);
-        header_box.append(&text_box);
-        card.append(&header_box);
 
-        // Status & indexing bar
-        let status_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        status_box.set_margin_top(8);
-        status_box.set_valign(gtk::Align::Center);
-
-        let st = &model.index_status;
-        let status_text = if model.indexing {
-            "Indexing text books in the background…".to_string()
-        } else if st.indexed_books < st.total_books {
-            let unindexed = st.total_books.saturating_sub(st.indexed_books);
-            format!(
-                "{} of {} text books indexed ({} not yet indexed)",
-                st.indexed_books, st.total_books, unindexed
-            )
-        } else {
-            format!(
-                "Full-Text Index Ready: {} books indexed ({} words searchable)",
-                st.indexed_books, st.total_words
-            )
-        };
-        let st_lbl = gtk::Label::new(Some(&status_text));
-        st_lbl.add_css_class("kalam-muted");
-        st_lbl.set_halign(gtk::Align::Start);
-        st_lbl.set_hexpand(true);
-        status_box.append(&st_lbl);
-
-        if model.indexing {
-            let spinner = gtk::Spinner::new();
-            spinner.start();
-            status_box.append(&spinner);
-        } else if st.indexed_books < st.total_books {
-            let idx_btn = gtk::Button::with_label("Index Library Now");
-            idx_btn.add_css_class("kalam-primary-btn");
-            let s = sender.clone();
-            idx_btn.connect_clicked(move |_| {
-                s.input(AllBooksMsg::TriggerIndexLibrary);
-            });
-            status_box.append(&idx_btn);
-        } else {
-            let reindex_btn = gtk::Button::with_label("Reindex");
-            reindex_btn.add_css_class("kalam-secondary-btn");
-            let s = sender.clone();
-            reindex_btn.connect_clicked(move |_| {
-                s.input(AllBooksMsg::TriggerReindexLibrary);
-            });
-            status_box.append(&reindex_btn);
-        }
-        card.append(&status_box);
-        list.append(&card);
-        return;
-    }
-
-    if model.content_searching {
-        let loading_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        loading_box.set_margin_top(32);
-        loading_box.set_halign(gtk::Align::Center);
-        let spinner = gtk::Spinner::new();
-        spinner.start();
-        spinner.set_size_request(32, 32);
-        let lbl = gtk::Label::new(Some(&format!(
-            "Searching library books for “{}”…",
-            query_trimmed
-        )));
-        lbl.add_css_class("kalam-muted");
-        loading_box.append(&spinner);
-        loading_box.append(&lbl);
-        list.append(&loading_box);
-        return;
-    }
-
-    if model.content_results.is_empty() {
-        let empty_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        empty_box.set_margin_top(32);
-        empty_box.set_halign(gtk::Align::Center);
-        let icon = gtk::Image::from_icon_name("system-search-symbolic");
-        icon.set_pixel_size(48);
-        icon.add_css_class("kalam-muted");
-        let lbl = gtk::Label::new(Some(&format!(
-            "No passages found matching “{}”.",
-            query_trimmed
-        )));
-        lbl.add_css_class("kalam-placeholder");
-        let hint = gtk::Label::new(Some(
-            "Try searching for single words, checking spelling, or indexing unindexed books.",
-        ));
-        hint.add_css_class("kalam-muted");
-        empty_box.append(&icon);
-        empty_box.append(&lbl);
-        empty_box.append(&hint);
-        list.append(&empty_box);
-        return;
-    }
 
     let summary_lbl = gtk::Label::new(Some(&format!(
         "Found {} match{} across {} book{} ({} ms)",

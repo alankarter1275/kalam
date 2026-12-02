@@ -9948,6 +9948,169 @@ button.kalam-ed-palette-row:hover {
     color: @kalam_text;
 }
 
+/* ---- B64: the §47 header and toolbar of the All books page ---- */
+
+/* Label over the Display title, in accent (decision 159). */
+.kalam-lib-kicker {
+    color: @kalam_accent;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.kalam-display-title {
+    font-family: "Playfair Display", serif;
+    font-size: 34px;
+    font-weight: 600;
+    color: @kalam_text;
+}
+
+/* The title is a button: no chrome of its own, chevron in text-2. */
+.kalam-title-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    border-radius: 10px;
+}
+
+.kalam-title-btn:hover {
+    background: @kalam_border;
+}
+
+.kalam-chevron {
+    color: @kalam_text_dim;
+    font-size: 20px;
+    margin-start: 6px;
+}
+
+/* The filled Add books pill (§47, states §55). */
+.kalam-addbooks-pill {
+    background: @kalam_accent;
+    border: none;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 24px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.kalam-addbooks-pill:hover {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+}
+
+.kalam-addbooks-pill label {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.kalam-addbooks-plus {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* The 44 search pill: card fill, one border, round ends. */
+.kalam-search-pill {
+    background: @kalam_card;
+    border: 1px solid @kalam_border;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 6px 0 18px;
+}
+
+.kalam-search-pill entry {
+    background: none;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    min-height: 42px;
+    font-size: 14px;
+    color: @kalam_text;
+}
+
+.kalam-search-pill image {
+    color: @kalam_text_dim;
+}
+
+/* The 32 circle ? at the pill's right end. */
+.kalam-help-btn {
+    background: none;
+    border: none;
+    border-radius: 999px;
+    min-width: 32px;
+    min-height: 32px;
+    color: @kalam_text_dim;
+}
+
+.kalam-help-btn:hover {
+    background: @kalam_border;
+    color: @kalam_text;
+}
+
+/* Ghost buttons: Filter, Select, Edit shelf (§47, states §55). */
+.kalam-ghost-btn {
+    background: none;
+    border: none;
+    border-radius: 999px;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: @kalam_text;
+}
+
+.kalam-ghost-btn:hover {
+    background: @kalam_border;
+}
+
+/* Select standing in selection mode: accent text on a border fill. */
+.kalam-ghost-btn.kalam-done {
+    background: @kalam_border;
+    color: @kalam_accent;
+    font-weight: 600;
+}
+
+.kalam-toolbar {
+    margin-top: 14px;
+}
+
+.kalam-chips-row {
+    margin-top: 10px;
+}
+
+.kalam-meta-count {
+    color: @kalam_text_dim;
+    font-size: 12px;
+}
+
+/* The accent Clear filters link (decision 168). */
+.kalam-accent-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: @kalam_accent;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.kalam-accent-link:hover {
+    text-decoration: underline;
+}
+
+/* Group headings over a grouped grid (§48's line, used by Group now). */
+.kalam-group-head {
+    color: @kalam_text_dim;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+.kalam-group-head:first-child {
+    margin-top: 0;
+}
+
 .kalam-mylibrary-highlight-card {
     background: @kalam_card;
     border: 1px solid @kalam_border;

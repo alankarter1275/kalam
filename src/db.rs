@@ -44,7 +44,10 @@ pub use lookup_history::DictLookup;
 #[allow(unused_imports)]
 pub use pronunciation::pronunciation_for;
 #[allow(unused_imports)]
-pub use search::{build_search_sql, parse_search_query, RatingOp, SearchFilter, StatusFilter};
+pub use search::{
+    build_search_sql, parse_search_query, FormatFilter, RatingOp, SearchFilter, ShelfFilter,
+    StatusFilter,
+};
 pub use series::{
     remove_comic_series_cover, series_key, write_comic_series_cover, ComicSeriesEdit,
     ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome, SeriesWork,

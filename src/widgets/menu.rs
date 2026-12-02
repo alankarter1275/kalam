@@ -18,6 +18,16 @@ pub enum MenuWidth {
     Short,
     Wide,
     Tools,
+    /// Sort list on the All books page (decision 167).
+    Sort,
+    /// Group list beside it (decision 167).
+    Group,
+    /// Shelves menu off the title (decision 163).
+    Shelves,
+    /// Add books menu off the pill (decision 164).
+    Books,
+    /// Search syntax help off the ? button (decision 169).
+    Help,
 }
 
 impl MenuWidth {
@@ -26,6 +36,11 @@ impl MenuWidth {
             Self::Short => 210,
             Self::Wide => 240,
             Self::Tools => 260,
+            Self::Sort => 220,
+            Self::Group => 200,
+            Self::Shelves => 280,
+            Self::Books => 300,
+            Self::Help => 360,
         }
     }
 }

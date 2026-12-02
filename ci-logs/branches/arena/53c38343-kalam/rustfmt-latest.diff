@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 73e87e1..9243c51 100644
+index 79b57d4..9578608 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index 73e87e1..9243c51 100644
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
      build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
-@@ -1984,14 +1984,13 @@ fn shelves_menu(
+@@ -1991,14 +1991,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -48,7 +48,7 @@ index 73e87e1..9243c51 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2116,9 +2115,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2123,9 +2122,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -66,7 +66,7 @@ index 73e87e1..9243c51 100644
              }
          }
      };
-@@ -2215,10 +2219,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2222,10 +2226,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -363,4 +363,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46908109164 ---
+--- run 46912836738 ---

@@ -1694,6 +1694,43 @@ segment, and nothing at all on a cover. Everything unfilled on the
 page now rises to the one @kalam_hover token; filled surfaces keep
 the §12 white veil. Covers answer the pointer when §48 lands.
 
+## B68. The cover grid and card of §48, and the death of the dead zone
+
+The grid fills the page now. Eight columns at 1280, twelve at 1920,
+four at 640, and a cover width that divides the width the list box
+actually measured — through its own width notify — so the columns
+end at the margin instead of leaving the dead zone the recording
+showed at the right of every frame. The list box fills rather than
+hugs, which was half the dead zone; the fixed six columns were the
+other half. Covers stand at §48's 1.6:1 in 16 of gap, and each
+carries its furniture on an overlay so none of it moves the cover
+or the text: the format chip bottom-left (18 high, card fill, 11
+bold), the 32 circle quick action appearing on hover, the finished
+double tick bottom-right in accent with no background. Under the
+cover the §10 3px bar stands in a slot reserved on every card, read
+or not, so a row's height never depends on which books sit in it —
+the windowed grid's fixed row pitch demands exactly that. Titles
+speak Playfair 600 at 14 in two lines; the hover the recording
+found missing is the one 2px text-2 ring B67 established. Selection
+mode wears §48's 18 circle — white ring, then accent fill with a
+white tick and a 2px accent outline standing clear of the cover —
+instead of the badge that sat over the title. While the first query
+runs the grid stands as skeleton cards in its own geometry.
+
+The windowed grid's arithmetic moved onto a GridGeo value: columns,
+cover, card and pitch travel together, the four page call sites
+that do not measure themselves take the standard geometry, and the
+arithmetic tests moved with it (250 rows of eight for 2,000 books,
+where they said 334 of six).
+
+Two documented deviations. The jump strip — §48's column of 26
+letters at the right edge — waits for its own slice: it needs the
+scroll position mapped to letters, which is a small machine of its
+own. And §48's 72px bottom fade is served by the app-wide fold cue
+B40 already draws at the viewport's bottom edge whenever more lies
+below the fold, at §24's 48 height; one fade, one height, rather
+than two competing gradients.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

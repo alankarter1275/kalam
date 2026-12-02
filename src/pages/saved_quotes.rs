@@ -553,6 +553,7 @@ mod tests {
     /// and its authors.
     fn book_dune() -> Book {
         Book {
+            last_opened_at: None,
             id: 2,
             uuid: "uuid-dune".to_string(),
             title: "Dune".to_string(),

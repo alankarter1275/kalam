@@ -74,7 +74,6 @@ impl GroupBy {
     }
 }
 
-#[derive(Debug)]
 /// §50: the two faces of the library wall.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViewMode {
@@ -166,6 +165,7 @@ impl ListCols {
     }
 }
 
+#[derive(Debug)]
 pub enum AllBooksMsg {
     SearchChanged(String),
     /// Set the search from outside (the author page's "Show books in
@@ -2230,7 +2230,7 @@ fn list_header(
         head.append(&slot);
     }
     let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    thumb.set_size_request(36, -1);
+    thumb.set_size_request(LIST_THUMB_W, -1);
     head.append(&thumb);
     head.append(&head_cap("Title", Some(LibrarySort::Title), sort, asc, -1, sender));
     for col in ListCol::ALL {
@@ -2308,6 +2308,11 @@ fn head_cap(
     }
 }
 
+/// §50's list thumbnail: 36 x 50, radius 4 — the cover's own ratio
+/// at the size the row gives it.
+const LIST_THUMB_W: i32 = 36;
+const LIST_THUMB_H: i32 = 50;
+
 /// §50's rows into the list box: one 64px row per book, hairline
 /// above, the selection circle leading when selection mode stands.
 fn build_list_rows(
@@ -2318,6 +2323,11 @@ fn build_list_rows(
     selected_books: &HashSet<i64>,
     sender: &ComponentSender<AllBooksModel>,
 ) {
+    // The deferred cover fills only from a texture decoded at its own
+    // (path, w, h) key, and the list's key is the thumbnail's, not the
+    // grid's: without this the rows would stand with blank covers
+    // (pitfalls §53, guardrail `deferred_covers_are_warmed…`).
+    crate::preload::warm_books(books, 0, LIST_THUMB_W, LIST_THUMB_H);
     for book in books {
         list.append(&list_row(
             book,
@@ -2349,7 +2359,7 @@ fn list_row(
         row.append(&circle);
     }
 
-    let cover = cover_widget_deferred(book.cover_path.as_deref(), 36, 50);
+    let cover = cover_widget_deferred(book.cover_path.as_deref(), LIST_THUMB_W, LIST_THUMB_H);
     cover.add_css_class("kalam-list-thumb");
     cover.set_valign(gtk::Align::Center);
     row.append(&cover);
@@ -2498,8 +2508,7 @@ fn rebuild_columns_menu(
     }
     for col in ListCol::ALL {
         let s = sender.clone();
-        menu.add_check_item(col.label(), cols.get(col), move |on| {
-            let _ = on;
+        menu.add_check_item(col.label(), cols.get(col), move |_| {
             s.input(AllBooksMsg::ToggleColumn(col));
         });
     }

@@ -635,6 +635,7 @@ impl Component for ReaderModel {
         } else {
             (
                 Book {
+                    last_opened_at: None,
                     id: book_id,
                     uuid: String::new(),
                     title: "Missing book".into(),

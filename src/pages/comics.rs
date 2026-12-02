@@ -1498,6 +1498,7 @@ mod tests {
         progress: u8,
     ) -> Book {
         Book {
+            last_opened_at: None,
             id,
             uuid: format!("uuid-{}", id),
             title: title.to_string(),

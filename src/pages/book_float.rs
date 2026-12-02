@@ -1290,6 +1290,7 @@ mod tests {
     /// here and each case varies only what it is actually about.
     fn float_book(progress: u8, rating: u8, description: &str) -> Book {
         Book {
+            last_opened_at: None,
             id: 1,
             uuid: "uuid-Test".to_string(),
             title: "Test".to_string(),

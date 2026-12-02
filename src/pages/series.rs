@@ -1556,6 +1556,7 @@ mod tests {
 
     fn book(id: i64, progress: u8) -> Book {
         Book {
+            last_opened_at: None,
             id,
             uuid: String::new(),
             title: format!("Book {id}"),

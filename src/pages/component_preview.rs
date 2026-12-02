@@ -505,6 +505,7 @@ fn build_timeline_and_covers(host: &gtk::Box, status: &gtk::Label) {
     body.append(&timeline(&entries));
 
     let book = Book {
+        last_opened_at: None,
         id: 0,
         uuid: String::new(),
         title: "Dune".to_owned(),

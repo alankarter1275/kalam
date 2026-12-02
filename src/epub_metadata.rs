@@ -518,6 +518,7 @@ mod tests {
 
     fn book() -> Book {
         Book {
+            last_opened_at: None,
             id: 1,
             uuid: "u".into(),
             title: "New Title".into(),

@@ -799,22 +799,20 @@ impl Component for AllBooksModel {
             .title_btn
             .set_popover(Some(&menu_popover(MenuWidth::Shelves).popover()));
         widgets
-            .add_books
-            .set_popover(Some(&menu_popover(MenuWidth::Books).popover()));
-        widgets
             .help_btn
             .set_popover(Some(&menu_popover(MenuWidth::Help).popover()));
         widgets
             .filter_btn
             .set_popover(Some(&menu_popover(MenuWidth::Tools).popover()));
-        // The Add books menu (decision 164) is B65's; until then the
-        // pill does the one thing that has always worked here — it
-        // opens the file chooser.
+        // The Add books menu (decision 164) is B65's, so the pill has
+        // no popover yet; a MenuButton signals activate, not clicked,
+        // and until then the pill does the one thing that has always
+        // worked here: it opens the file chooser.
         {
             let s = sender.clone();
             widgets
                 .add_books
-                .connect_clicked(move |_| s.input(AllBooksMsg::PickFiles));
+                .connect_activate(move |_| s.input(AllBooksMsg::PickFiles));
         }
 
         // §22's small segmented switch. The list view is the next

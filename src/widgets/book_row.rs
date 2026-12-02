@@ -1317,7 +1317,9 @@ mod tests {
     use super::*;
 
     fn key(name: &str) -> CoverKey {
-        (name.to_string(), COVER_W, COVER_H)
+        // Any size will do: the cache tests care about hits and
+        // evictions, not about the grid's current geometry.
+        (name.to_string(), 128, 204)
     }
 
     #[test]

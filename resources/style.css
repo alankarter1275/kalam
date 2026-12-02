@@ -1447,7 +1447,6 @@ button.kalam-author-photo-refresh:hover {
     background: @kalam_surface;
     border: 1px solid @kalam_border;
     border-radius: 20px;
-    box-shadow: 0 30px 80px alpha(#000, 0.46), 0 8px 24px alpha(#000, 0.26);
     padding: 0px;
     min-width: 700px;
     min-height: 368px;
@@ -1485,6 +1484,14 @@ button.kalam-author-photo-refresh:hover {
 .kalam-float-cover .kalam-cover-img,
 .kalam-float-cover .kalam-cover-placeholder {
     border-radius: 8px;
+}
+
+/* The app's one elevation step (§0): the book float and §49's
+   floating bulk bar cast the same shadow, defined once here so the
+   two can never drift apart. */
+.kalam-float,
+.kalam-bulk-bar {
+    box-shadow: 0 30px 80px alpha(#000, 0.46), 0 8px 24px alpha(#000, 0.26);
 }
 
 .kalam-float-cover.kalam-cover-frame {
@@ -10152,6 +10159,73 @@ button.kalam-addbooks-pill:hover {
     color: white;
 }
 
+
+/* §49's bulk action bar: a 48-high pill riding the shell overlay,
+   bottom centre, 32 up, over whatever the page scrolls. Card fill,
+   one border, round ends; its elevation is the grouped rule above.
+   A button that needs a selection dims to 40%, the app's disabled
+   face (§17's badge aside). */
+.kalam-bulk-bar {
+    background: @kalam_card;
+    border: 1px solid @kalam_border;
+    border-radius: 999px;
+    min-height: 48px;
+    padding: 6px 8px 6px 20px;
+}
+
+.kalam-bulk-bar button:disabled {
+    opacity: 0.4;
+}
+
+.kalam-bulk-count {
+    font-size: 13px;
+    color: @kalam_text;
+}
+
+/* "Select all" is accent words, not a filled pill (§49's 12.5). */
+.kalam-bulk-link {
+    background: none;
+    border: none;
+    border-radius: 999px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: @kalam_accent;
+}
+
+.kalam-bulk-link:hover {
+    background: @kalam_hover;
+}
+
+.kalam-bulk-link:active {
+    background: @kalam_pressed;
+}
+
+/* The accent Remove, at the bar's 32 control height. */
+.kalam-bulk-remove {
+    min-height: 32px;
+    padding: 0 14px;
+    font-weight: 600;
+}
+
+/* The 32 circle that ends selection mode. */
+.kalam-bulk-close {
+    background: none;
+    border: none;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 999px;
+    color: @kalam_text_dim;
+}
+
+.kalam-bulk-close:hover {
+    background: @kalam_hover;
+}
+
+.kalam-bulk-close:active {
+    background: @kalam_pressed;
+}
 
 /* The 44 search pill: card fill, one border, round ends. */
 .kalam-search-pill {

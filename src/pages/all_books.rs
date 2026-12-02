@@ -132,6 +132,11 @@ pub enum AllBooksMsg {
     ToggleSelectBook(i64),
     SelectAll,
     DeselectAll,
+    /// Re-place §49's floating bar: the bold count, the 40% dimming
+    /// on the two actions that need a selection, and the pill itself
+    /// on or off the shell overlay. Sent by the page's map hook, and
+    /// run at the tail of every message besides.
+    SyncBulkBar,
     OpenBulkEditDialog(gtk::Widget),
     ApplyBulkEdit(BulkMetadataEdit),
     /// Ask before deleting the selected books; carries the button as anchor.
@@ -463,6 +468,14 @@ pub struct AllBooksModel {
     importing: bool,
     selection_mode: bool,
     selected_books: HashSet<i64>,
+    /// §49's floating bar and the faces of it that change with the
+    /// selection. Built once in init; while selection mode stands it
+    /// rides the shell overlay, so it floats over the scrolling grid
+    /// instead of scrolling away with it.
+    bulk_bar: gtk::Box,
+    bulk_count: gtk::Label,
+    bulk_edit: gtk::Button,
+    bulk_remove: gtk::Button,
     /// Monotonic counter for book-list queries. Each request stamps the value
     /// it was started with, and a reply that no longer matches has been
     /// superseded and is dropped.
@@ -725,60 +738,6 @@ impl Component for AllBooksModel {
                 },
             },
 
-            #[name = "selection_bar"]
-            gtk::Box {
-                set_orientation: gtk::Orientation::Horizontal,
-                set_spacing: 8,
-                #[watch]
-                set_visible: model.selection_mode,
-
-                gtk::Label {
-                    #[watch]
-                    set_label: &format!(
-                        "{} book{} selected",
-                        model.selected_books.len(),
-                        if model.selected_books.len() == 1 { "" } else { "s" }
-                    ),
-                    add_css_class: "kalam-page-sub",
-                },
-
-                gtk::Button {
-                    set_label: "Select All",
-                    add_css_class: "kalam-secondary-btn",
-                    connect_clicked => AllBooksMsg::SelectAll,
-                },
-
-                gtk::Button {
-                    set_label: "Deselect All",
-                    add_css_class: "kalam-secondary-btn",
-                    connect_clicked => AllBooksMsg::DeselectAll,
-                },
-
-                gtk::Button {
-                    set_label: "Bulk Edit…",
-                    add_css_class: "kalam-primary-btn",
-                    #[watch]
-                    set_sensitive: !model.selected_books.is_empty(),
-                    connect_clicked[sender] => move |btn| {
-                        sender.input(AllBooksMsg::OpenBulkEditDialog(btn.clone().upcast()));
-                    },
-                },
-
-                // Deleting is the one selection action that cannot be undone,
-                // so it gets the danger style and a confirmation the others do
-                // not. It was simply missing: selection mode shipped with edit
-                // but no way to remove several books at once.
-                gtk::Button {
-                    set_label: "Delete",
-                    add_css_class: "kalam-btn-danger",
-                    #[watch]
-                    set_sensitive: !model.selected_books.is_empty(),
-                    connect_clicked[sender] => move |btn| {
-                        sender.input(AllBooksMsg::OpenDeleteConfirm(btn.clone().upcast()));
-                    },
-                },
-            },
-
             #[name = "status_label"]
             gtk::Label {
                 #[watch]
@@ -835,6 +794,7 @@ impl Component for AllBooksModel {
         };
 
         let total_books = snap.books.len();
+        let (bulk_bar, bulk_count, bulk_edit, bulk_remove) = build_bulk_bar(&sender);
         let mut model = AllBooksModel {
             service,
             books: snap.books,
@@ -845,6 +805,10 @@ impl Component for AllBooksModel {
             importing: false,
             selection_mode: false,
             selected_books: HashSet::new(),
+            bulk_bar,
+            bulk_count,
+            bulk_edit,
+            bulk_remove,
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
@@ -863,8 +827,38 @@ impl Component for AllBooksModel {
             indexing: false,
             expanded_books: HashSet::new(),
         };
+        // CI's frame for §49: with KALAM_ALLBOOKS_ACTION=select the
+        // page opens in selection mode with the first three books
+        // picked, so the floating bar stands with a count and two
+        // enabled actions to prove. Nothing inside the app sets it;
+        // the bar's own map hook mounts it once the page is up.
+        if std::env::var("KALAM_ALLBOOKS_ACTION").as_deref() == Ok("select") {
+            model.selection_mode = true;
+            for b in model.books.iter().take(3) {
+                model.selected_books.insert(b.id);
+            }
+        }
+
         let widgets = view_output!();
         model.check_index_status(&sender);
+
+        // §49's bar rides the shell overlay, one ancestor up, so it
+        // floats over whatever the page scrolls. The page's own map
+        // and unmap mount and retire it: leaving the page unparents
+        // the root, and a bar still parented to the shell would out-
+        // live the page that owns it.
+        {
+            let sin = sender.input_sender().clone();
+            root.connect_map(move |_| {
+                let _ = sin.send(AllBooksMsg::SyncBulkBar);
+            });
+            let bar = model.bulk_bar.clone();
+            root.connect_unmap(move |_| {
+                if let Some(parent) = bar.parent() {
+                    parent.remove(&bar);
+                }
+            });
+        }
 
         // GTK's MenuButton takes exactly one child, so the §47 custom
         // faces are built here and set, not nested in the view macro.
@@ -1346,6 +1340,9 @@ impl Component for AllBooksModel {
             AllBooksMsg::DeselectAll => {
                 self.selected_books.clear();
             }
+            AllBooksMsg::SyncBulkBar => {
+                self.sync_bulk_bar(root);
+            }
             AllBooksMsg::OpenBulkEditDialog(anchor) => {
                 let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
 
@@ -1750,7 +1747,7 @@ impl Component for AllBooksModel {
             }
         }
 
-        widgets.selection_bar.set_visible(self.selection_mode);
+        self.sync_bulk_bar(root);
         widgets.select_btn.set_css_classes(if self.selection_mode {
             &["kalam-ghost-btn", "kalam-done"]
         } else {
@@ -1878,6 +1875,31 @@ impl AllBooksModel {
         }
     }
 
+    /// Place §49's bar for the selection as it stands: the count in
+    /// bold, the two actions that need a selection dimmed to 40%
+    /// without one, and the pill itself mounted on the shell overlay
+    /// or retired from it.
+    fn sync_bulk_bar(&self, root: &gtk::Box) {
+        let n = self.selected_books.len();
+        self.bulk_count.set_markup(&format!("<b>{n}</b> selected"));
+        let any = n > 0;
+        self.bulk_edit.set_sensitive(any);
+        self.bulk_remove.set_sensitive(any);
+        let mounted = self.bulk_bar.parent().is_some();
+        if self.selection_mode && !mounted {
+            if let Some(overlay) = root
+                .ancestor(<gtk::Overlay as gtk::glib::StaticType>::static_type())
+                .and_then(|w| w.downcast::<gtk::Overlay>().ok())
+            {
+                overlay.add_overlay(&self.bulk_bar);
+            }
+        } else if !self.selection_mode && mounted {
+            if let Some(parent) = self.bulk_bar.parent() {
+                parent.remove(&self.bulk_bar);
+            }
+        }
+    }
+
     fn filter_count(&self) -> usize {
         self.filter_status.len()
             + self.filter_format.len()
@@ -1936,6 +1958,84 @@ impl AllBooksModel {
             },
         );
     }
+}
+
+/// §49's bulk action bar, built once in init: the count in bold over
+/// "selected", an accent "Select all" at 12.5, the ghost Deselect all
+/// and Bulk edit…, the accent Remove, and the 32 circle that ends
+/// selection mode. The pill mounts on the shell overlay while
+/// selection mode stands (see `sync_bulk_bar`), which is what makes
+/// it float: in the page's own flow it would scroll away with the
+/// grid it acts on.
+fn build_bulk_bar(
+    sender: &relm4::ComponentSender<AllBooksModel>,
+) -> (gtk::Box, gtk::Label, gtk::Button, gtk::Button) {
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    bar.add_css_class("kalam-bulk-bar");
+    bar.set_halign(gtk::Align::Center);
+    bar.set_valign(gtk::Align::End);
+    bar.set_margin_bottom(32);
+
+    let count = gtk::Label::new(None);
+    count.add_css_class("kalam-bulk-count");
+    count.set_use_markup(true);
+    count.set_valign(gtk::Align::Center);
+    bar.append(&count);
+
+    let s = sender.clone();
+    let select_all = gtk::Button::with_label("Select all");
+    select_all.add_css_class("kalam-bulk-link");
+    select_all.set_valign(gtk::Align::Center);
+    select_all.connect_clicked(move |_| {
+        s.input(AllBooksMsg::SelectAll);
+    });
+    bar.append(&select_all);
+
+    let s = sender.clone();
+    let deselect = gtk::Button::with_label("Deselect all");
+    deselect.add_css_class("kalam-ghost-btn");
+    deselect.set_valign(gtk::Align::Center);
+    deselect.connect_clicked(move |_| {
+        s.input(AllBooksMsg::DeselectAll);
+    });
+    bar.append(&deselect);
+
+    let s = sender.clone();
+    let edit = gtk::Button::with_label("Bulk edit…");
+    edit.add_css_class("kalam-ghost-btn");
+    edit.set_valign(gtk::Align::Center);
+    edit.set_sensitive(false);
+    edit.connect_clicked(move |btn| {
+        s.input(AllBooksMsg::OpenBulkEditDialog(btn.clone().upcast()));
+    });
+    bar.append(&edit);
+
+    // Removing is the one selection action that cannot be undone, so
+    // it keeps its confirmation; §49 dresses it in the accent rather
+    // than the old danger outline.
+    let s = sender.clone();
+    let remove = gtk::Button::with_label("Remove");
+    remove.add_css_class("kalam-primary-btn");
+    remove.add_css_class("kalam-bulk-remove");
+    remove.set_valign(gtk::Align::Center);
+    remove.set_sensitive(false);
+    remove.connect_clicked(move |btn| {
+        s.input(AllBooksMsg::OpenDeleteConfirm(btn.clone().upcast()));
+    });
+    bar.append(&remove);
+
+    let s = sender.clone();
+    let close = gtk::Button::new();
+    close.add_css_class("kalam-bulk-close");
+    close.set_icon_name("window-close-symbolic");
+    close.set_tooltip_text(Some("Done selecting"));
+    close.set_valign(gtk::Align::Center);
+    close.connect_clicked(move |_| {
+        s.input(AllBooksMsg::ToggleSelectionMode);
+    });
+    bar.append(&close);
+
+    (bar, count, edit, remove)
 }
 
 /// The line under the toolbar. §47 puts the count in the toolbar's

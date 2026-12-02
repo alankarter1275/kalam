@@ -505,6 +505,8 @@ pub fn css_variables(t: &Theme) -> String {
     let selection_alpha = if t.dark { 0.16 } else { 0.14 };
     let match_alpha = if t.dark { 0.10 } else { 0.08 };
     let hover_alpha = if t.dark { 0.08 } else { 0.06 };
+    // §0's one pressed step: the hover veil, six percent deeper.
+    let pressed_alpha = hover_alpha + 0.06;
     format!(
         "@define-color kalam_bg {bg};\n\
          @define-color kalam_sidebar {sidebar};\n\
@@ -513,6 +515,7 @@ pub fn css_variables(t: &Theme) -> String {
          @define-color kalam_card {surface};\n\
          @define-color kalam_border {border};\n\
          @define-color kalam_hover alpha({text}, {hover_alpha});\n\
+         @define-color kalam_pressed alpha({text}, {pressed_alpha});\n\
          @define-color kalam_overlay alpha({bg}, 0.85);\n\
          @define-color kalam_text {text};\n\
          @define-color kalam_text_dim {text_dim};\n\

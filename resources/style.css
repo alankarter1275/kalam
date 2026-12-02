@@ -9991,7 +9991,7 @@ button.kalam-ed-palette-row:hover {
     border-radius: 999px;
     min-height: 44px;
     padding: 0 24px;
-    color: #ffffff;
+    color: white;
     font-size: 14px;
     font-weight: 500;
 }
@@ -10001,12 +10001,12 @@ button.kalam-ed-palette-row:hover {
 }
 
 .kalam-addbooks-pill label {
-    color: #ffffff;
+    color: white;
     font-weight: 500;
 }
 
 .kalam-addbooks-plus {
-    color: #ffffff;
+    color: white;
     font-size: 18px;
     font-weight: 600;
 }
@@ -10095,7 +10095,7 @@ button.kalam-ed-palette-row:hover {
 }
 
 .kalam-accent-link:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
 }
 
 /* Group headings over a grouped grid (§48's line, used by Group now). */

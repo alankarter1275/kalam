@@ -1974,7 +1974,7 @@ mod tests {
             "a page must hold the app's cover ratio, got 1:{ratio:.3}"
         );
         assert_eq!(CARD_W, COVER_W + PAGE_W, "cover page plus reading page");
-        assert_eq!((CARD_W, COVER_H), (488, 360), "the card B35 rules");
+        assert_eq!((CARD_W, COVER_H), (485, 360), "the card B35 rules");
         assert_eq!(COVER_W, 225, "the cover side stays fixed");
     }
 

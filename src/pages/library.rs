@@ -190,6 +190,9 @@ fn apply_snapshot(
         );
         empty.set_hexpand(true);
         empty.set_size_request(-1, 300);
+        // The masthead's analytics chip hangs below its numerals;
+        // without air the dashed card's edge lands on the chip.
+        empty.set_margin_top(48);
         body.append(&empty);
         return;
     }
@@ -644,6 +647,11 @@ fn shelf_card(row: &MyLibraryShelf, sender: &ComponentSender<LibraryPageModel>) 
     let card = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     card.add_css_class("kalam-mylibrary-shelf-card");
     card.set_size_request(SHELF_CARD_W, SHELF_CARD_H);
+    // The text column expands inside the card to push the fan right;
+    // without this explicit false that inner expand would compute
+    // through the card and let the sliding row hand it spare width,
+    // stretching every card past 380.
+    card.set_hexpand(false);
 
     let text = gtk::Box::new(gtk::Orientation::Vertical, 6);
     text.set_hexpand(true);
@@ -813,6 +821,9 @@ fn highlight_card(
     card.add_css_class("kalam-mylibrary-highlight-card");
     card.set_size_request(HIGHLIGHT_W, -1);
     card.set_valign(gtk::Align::Start);
+    // Same law as the shelf card: nothing inside may compute the card
+    // expandable, or the row stretches it past 340.
+    card.set_hexpand(false);
 
     let text = gtk::Label::new(Some(&annotation.text_excerpt));
     text.add_css_class("kalam-mylibrary-highlight-text");
@@ -820,12 +831,16 @@ fn highlight_card(
     text.set_lines(3);
     text.set_ellipsize(gtk::pango::EllipsizeMode::End);
     text.set_halign(gtk::Align::Start);
+    // A wrapping label's natural width is still its whole one line;
+    // the cap keeps the card's own natural width at the board's 340.
+    text.set_max_width_chars(38);
     card.append(&text);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    title.set_max_width_chars(38);
     card.append(&title);
 
     let day = pretty_day(

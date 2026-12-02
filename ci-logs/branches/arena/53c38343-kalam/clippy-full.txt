@@ -37,17 +37,11 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/pages/all_books.rs:771:17: [1m[91merror[E0609][0m: no field `filter_badge` on type `pages::all_books::AllBooksModelWidgets`: unknown field
-src/pages/all_books.rs:1478:17: [1m[91merror[E0609][0m: no field `filter_badge` on type `&mut pages::all_books::AllBooksModelWidgets`: unknown field
-src/pages/all_books.rs:1479:17: [1m[91merror[E0609][0m: no field `filter_badge` on type `&mut pages::all_books::AllBooksModelWidgets`: unknown field
-src/service.rs:3946:13: [1m[91merror[E0308][0m: mismatched types: expected `LibrarySort`, found `SortKey`
-src/service.rs:3954:13: [1m[91merror[E0308][0m: mismatched types: expected `LibrarySort`, found `SortKey`
-src/service.rs:3961:13: [1m[91merror[E0308][0m: mismatched types: expected `LibrarySort`, found `SortKey`
-src/service.rs:3969:13: [1m[91merror[E0308][0m: mismatched types: expected `LibrarySort`, found `SortKey`
-src/service.rs:3977:13: [1m[91merror[E0308][0m: mismatched types: expected `LibrarySort`, found `SortKey`
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 3 previous errors
+src/pages/all_books.rs:742:13: [1m[91merror[0m: variable does not need to be mutable
+src/pages/all_books.rs:92:5: [1m[91merror[0m: variants `PickFiles`, `TriggerIndexLibrary`, and `TriggerReindexLibrary` are never constructed
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 2 previous errors
 [1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 8 previous errors
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 2 previous errors
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m

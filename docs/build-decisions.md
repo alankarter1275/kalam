@@ -1530,7 +1530,16 @@ half-built catalog while reporting nothing.
    publishes, so it deserves an answer before the next visual
    judgement; B40 found it pre-existing and left it untouched.
 
-6. **The reading timeline (§51) and the saved-words sphere (§52).**
+6. **The Highlights card's width.** §53 draws the sliding highlight
+   cards at a uniform 340; the built card measures its quote instead
+   (384 and 362 in the CI fixture), a fixed point of the row's
+   allocation re-wrapping the label that ten headless cycles and a
+   widget-tree probe could not move — every request-side cap asks
+   for 340 and the allocation answers with the wrapped line. The
+   B42–B53 entry carries the full record and the probe's method; a
+   unit with a live inspector should settle it.
+
+7. **The reading timeline (§51) and the saved-words sphere (§52).**
    The owner saved both hand-drawn widgets for a later unit when this
    one rebuilt My Library; their slots stand recorded in the page's
    header — the timeline between the masthead and Recently added, the

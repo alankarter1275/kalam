@@ -24,7 +24,9 @@ pub enum MenuWidth {
     Group,
     /// Shelves menu off the title (decision 163).
     Shelves,
-    /// Add books menu off the pill (decision 164).
+    /// Add books menu off the pill (decision 164). The pill opens the
+    /// file chooser until that menu is built, so the width waits.
+    #[allow(dead_code)]
     Books,
     /// Search syntax help off the ? button (decision 169).
     Help,

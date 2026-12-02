@@ -4826,6 +4826,7 @@ mod tests {
         );
     }
 
+    #[test]
     fn books_by_ids_on_no_ids_is_not_an_error() {
         let cat = Catalog::open_in_memory().unwrap();
         assert!(cat.books_by_ids(&[]).unwrap().is_empty());

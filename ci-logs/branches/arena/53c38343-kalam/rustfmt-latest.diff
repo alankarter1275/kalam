@@ -1,8 +1,8 @@
 diff --git a/src/db.rs b/src/db.rs
-index e767067..896150a 100644
+index a6afe16..b8c8192 100644
 --- a/src/db.rs
 +++ b/src/db.rs
-@@ -3298,9 +3298,9 @@ impl LibrarySort {
+@@ -3301,9 +3301,9 @@ impl LibrarySort {
              LibrarySort::Title => {
                  format!("books.sort_title COLLATE NOCASE {dir}")
              }
@@ -41,6 +41,113 @@ index 942579a..b889693 100644
              }
              SearchFilter::Text(text) => {
                  where_clauses.push(format!(
+diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
+index 73bb820..56e2a29 100644
+--- a/src/pages/all_books.rs
++++ b/src/pages/all_books.rs
+@@ -1,18 +1,18 @@
+ use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
++use crate::db::{FormatFilter, ShelfFilter, StatusFilter};
+ use crate::models::Book;
+ use crate::service::{AllBooksSnapshot, LibraryService};
+-use crate::db::{FormatFilter, ShelfFilter, StatusFilter};
+ use crate::widgets::book_row::{
+     build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
+ };
+ use crate::widgets::chip::{filter_chip, ChipSize};
+-use crate::widgets::menu::{menu_popover, MenuPopover, MenuWidth};
+-use crate::widgets::segmented::{segmented_control, SegmentedSize};
+ use crate::widgets::in_app_dialog;
++use crate::widgets::menu::{menu_popover, MenuPopover, MenuWidth};
+ use crate::widgets::pill_button::PillButtonKind;
+ use crate::widgets::reading_choice::{
+     choose_kinds_table, restored_reading_dialog, ChoiceRow, ChooserButtons, RESTORE_BUTTONS,
+ };
++use crate::widgets::segmented::{segmented_control, SegmentedSize};
+ use gtk::prelude::*;
+ use relm4::prelude::*;
+ use std::collections::HashSet;
+@@ -1475,13 +1475,11 @@ impl Component for AllBooksModel {
+         }
+ 
+         widgets.selection_bar.set_visible(self.selection_mode);
+-        widgets
+-            .select_btn
+-            .set_css_classes(if self.selection_mode {
+-                &["kalam-ghost-btn", "kalam-done"]
+-            } else {
+-                &["kalam-ghost-btn"]
+-            });
++        widgets.select_btn.set_css_classes(if self.selection_mode {
++            &["kalam-ghost-btn", "kalam-done"]
++        } else {
++            &["kalam-ghost-btn"]
++        });
+         rebuild_chips(&widgets.chips_row, self, &sender);
+         rebuild_list(
+             &widgets.list,
+@@ -1498,7 +1496,11 @@ impl Component for AllBooksModel {
+             let head = gtk::Label::new(Some(&format!(
+                 "In book text · {} match{}",
+                 self.content_total_matches,
+-                if self.content_total_matches == 1 { "" } else { "es" }
++                if self.content_total_matches == 1 {
++                    ""
++                } else {
++                    "es"
++                }
+             )));
+             head.add_css_class("kalam-group-head");
+             head.set_halign(gtk::Align::Start);
+@@ -1673,16 +1675,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
+             crate::models::BookFormat::Other => "Other",
+         }
+         .to_string(),
+-        GroupBy::Status => {
+-            if book.progress >= 100 {
+-                "Finished"
+-            } else if book.progress == 0 {
+-                "Unread"
+-            } else {
+-                "In progress"
+-            }
+-            .to_string()
++        GroupBy::Status => if book.progress >= 100 {
++            "Finished"
++        } else if book.progress == 0 {
++            "Unread"
++        } else {
++            "In progress"
+         }
++        .to_string(),
+     }
+ }
+ 
+@@ -1734,11 +1734,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
+ 
+ /// The active filters as chips with an × under the search bar, plus
+ /// the accent Clear filters link (decision 168).
+-fn rebuild_chips(
+-    row: &gtk::Box,
+-    model: &AllBooksModel,
+-    sender: &ComponentSender<AllBooksModel>,
+-) {
++fn rebuild_chips(row: &gtk::Box, model: &AllBooksModel, sender: &ComponentSender<AllBooksModel>) {
+     while let Some(child) = row.first_child() {
+         row.remove(&child);
+     }
+@@ -1967,11 +1963,6 @@ fn append_content_results(
+     model: &AllBooksModel,
+     sender: &ComponentSender<AllBooksModel>,
+ ) {
+-
+-
+-
+-
+-
+     let summary_lbl = gtk::Label::new(Some(&format!(
+         "Found {} match{} across {} book{} ({} ms)",
+         model.content_total_matches,
 diff --git a/src/pages/home.rs b/src/pages/home.rs
 index 1b1b1e5..10f1fc6 100644
 --- a/src/pages/home.rs
@@ -291,112 +398,5 @@ index c432900..e5c50fe 100644
 +        if ctrl
 +            .current_event_state()
 +            .contains(gdk::ModifierType::CONTROL_MASK)
-+        {
-             let next = match st.zoom {
-                 Zoom::Weeks if dy > 0.0 => Zoom::Months,
-                 Zoom::Months if dy < 0.0 => Zoom::Weeks,
-@@ -712,8 +728,13 @@ pub fn shelf_ruler(
-     popover.set_child(Some(&card_box));
- 
-     let fill_card: std::rc::Rc<dyn Fn(usize)> = {
--        let (title_l, author_l, stars_l, date_l, note_l) =
--            (title_l.clone(), author_l.clone(), stars_l.clone(), date_l.clone(), note_l.clone());
-+        let (title_l, author_l, stars_l, date_l, note_l) = (
-+            title_l.clone(),
-+            author_l.clone(),
-+            stars_l.clone(),
-+            date_l.clone(),
-+            note_l.clone(),
-+        );
-         let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
-         let cc = cover_colour.clone();
-         let cover = cover.clone();
-@@ -755,10 +776,7 @@ pub fn shelf_ruler(
-             }
-             let rect = {
-                 let g = geom.borrow();
--                g.bars
--                    .iter()
--                    .copied()
--                    .find(|r| r.4 == i && r.2 > 0.0)
-+                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
-             };
-             let Some((x, y, len, thick, _)) = rect else {
-                 return;
-@@ -859,7 +877,11 @@ pub fn shelf_ruler(
-         if let Some((yy, mm)) = label {
-             let next = {
-                 let mut st = c_state.borrow_mut();
--                st.filter = if st.filter == Some((yy, mm)) { None } else { Some((yy, mm)) };
-+                st.filter = if st.filter == Some((yy, mm)) {
-+                    None
-+                } else {
-+                    Some((yy, mm))
-+                };
-                 st.filter
-             };
-             apply_filter(next, &c_pill, &c_caption);
-@@ -913,44 +935,43 @@ pub fn shelf_ruler(
-         let k_cancel = k_cancel.clone();
-         let k_pop = k_pop.clone();
-         keys.connect_key_pressed(move |_c, key, _code, _mod| {
--        use gtk::gdk::Key;
--        match key {
--            Key::Right | Key::Down | Key::Left | Key::Up => {
--                let mut st = k_state.borrow_mut();
--                st.selected = Some(match (st.selected, key) {
--                    (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
--                    (Some(i), _) => i.saturating_sub(1),
--                    (None, _) => 0,
--                });
--                // The shelf opens at Today; walking toward older
--                // books pans them into the window.
--                if let Some(sel) = st.selected {
--                    scroll_to_show(&mut st, &k_dates, sel, band);
-+            use gtk::gdk::Key;
-+            match key {
-+                Key::Right | Key::Down | Key::Left | Key::Up => {
-+                    let mut st = k_state.borrow_mut();
-+                    st.selected = Some(match (st.selected, key) {
-+                        (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
-+                        (Some(i), _) => i.saturating_sub(1),
-+                        (None, _) => 0,
-+                    });
-+                    // The shelf opens at Today; walking toward older
-+                    // books pans them into the window.
-+                    if let Some(sel) = st.selected {
-+                        scroll_to_show(&mut st, &k_dates, sel, band);
-+                    }
-+                    drop(st);
-+                    k_area.queue_draw();
-+                    gtk::glib::Propagation::Stop
-                 }
--                drop(st);
--                k_area.queue_draw();
--                gtk::glib::Propagation::Stop
--            }
--            Key::Return | Key::KP_Enter => {
--                let sel = k_state.borrow().selected;
--                if let Some(i) = sel {
--                    k_cancel();
--                    k_fill(i);
--                    k_show(i);
-+                Key::Return | Key::KP_Enter => {
-+                    let sel = k_state.borrow().selected;
-+                    if let Some(i) = sel {
-+                        k_cancel();
-+                        k_fill(i);
-+                        k_show(i);
-+                    }
-+                    gtk::glib::Propagation::Stop
-                 }
--                gtk::glib::Propagation::Stop
--            }
--            Key::Escape => {
--                k_pop.popdown();
--                gtk::glib::Propagation::Stop
-+                Key::Escape => {
-+                    k_pop.popdown();
-+                    gtk::glib::Propagation::Stop
-(truncated: 116 further diff lines not committed)
---- run 46832641138 ---
+(truncated: 223 further diff lines not committed)
+--- run 46834010613 ---

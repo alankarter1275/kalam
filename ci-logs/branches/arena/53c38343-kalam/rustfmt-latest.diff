@@ -108,7 +108,7 @@ index 159ce5a..e91a723 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
-index 4383224..bd1e079 100644
+index 81a16dc..62b9515 100644
 --- a/src/widgets/book_row.rs
 +++ b/src/widgets/book_row.rs
 @@ -218,7 +218,13 @@ pub struct GridGeo {
@@ -136,7 +136,7 @@ index 4383224..bd1e079 100644
  
                  let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
                  cell.set_size_request(geo.card_w, geo.card_h);
-@@ -1464,7 +1471,12 @@ mod tests {
+@@ -1518,7 +1525,12 @@ mod tests {
          assert_eq!(visible_rows(-500.0, 1000.0, total, geo.row_pitch()).0, 0);
  
          // At the bottom, never past the last row.
@@ -150,7 +150,7 @@ index 4383224..bd1e079 100644
          assert!(last < total, "built row {last}, past the end at {total}");
  
          // Scrolled far past the end: no rows, and crucially no panic and no
-@@ -1645,7 +1657,11 @@ mod tests {
+@@ -1699,7 +1711,11 @@ mod tests {
          assert_eq!(geo.card_position(geo.cols as usize), (0, geo.row_pitch()));
          // Last column, then wrap.
          let last_col = (geo.cols - 1) as usize;
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
      let bytes = s.trim_start_matches('#');
 -    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
 (truncated: 50 further diff lines not committed)
---- run 46953821863 ---
+--- run 46954011511 ---

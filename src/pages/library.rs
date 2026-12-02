@@ -835,21 +835,24 @@ fn highlight_card(
     // cap plus three lines is the pair GTK honours; a quote longer
     // than three lines simply stops at the third.
     text.set_halign(gtk::Align::Start);
-    // A wrapping label's natural width is the longest line it wraps
-    // to, capped in characters; the cap must land, in pixels, under
-    // the card's 340 request minus its padding, or the row measures
-    // the quote instead of the board. Measured in CI frames: thirty
-    // characters asked for 351px in this face, twenty-six stay under
-    // 308. (CSS max-width is not a lever: GTK's parser has no such
-    // property — guardrails and pitfalls §58.)
-    text.set_max_width_chars(26);
+    // A wrapping label answers "how wide do you want to be" with the
+    // longest line of its last layout, clipped by this character cap
+    // — a fixed point, which is why caps of 38, 30 and 26 characters
+    // all measured the same in CI frames: each landed above the
+    // wrapped line and changed nothing. The cap only has to keep the
+    // request under the card's own 340 so the sliding row measures
+    // the card, not the quote; the visible wrap follows the width
+    // the card allocates, never the cap. Hence a cap deliberately
+    // far below any visible line. (CSS max-width is not a lever:
+    // GTK's parser has no such property — guardrails, pitfalls §58.)
+    text.set_max_width_chars(12);
     card.append(&text);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    title.set_max_width_chars(26);
+    title.set_max_width_chars(12);
     card.append(&title);
 
     let day = pretty_day(

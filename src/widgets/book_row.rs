@@ -279,6 +279,56 @@ const ROW_SPACING: u32 = 16;
 /// instead, so the tooltip never promises a gesture the page does not offer.
 pub const CLICK_HINT_LIBRARY: &str = "Click: float · Ctrl+click: full page";
 
+/// The side of §48's finished double tick: 20px square.
+const FINISHED_TICK_BOX: i32 = 20;
+
+/// §48's finished mark, drawn: a 20px double tick with a 1.8 stroke
+/// in `accent` and no background. Cairo rather than type, because a
+/// "✓✓" label is a text glyph wearing an icon's clothes (§0) and no
+/// symbolic icon in the theme is a double tick. The accent comes
+/// from the token probe (`paint.rs`), so the mark follows every
+/// palette without a colour of its own.
+fn finished_double_tick() -> gtk::Box {
+    use super::paint::{color_probe, probe_color, set_source};
+
+    let accent_probe = color_probe("kalam-ui-token-accent");
+    let probe_in_tree = accent_probe.clone();
+    let area = gtk::DrawingArea::new();
+    area.add_css_class("kalam-cover-finished");
+    area.set_content_width(FINISHED_TICK_BOX);
+    area.set_content_height(FINISHED_TICK_BOX);
+    area.set_size_request(FINISHED_TICK_BOX, FINISHED_TICK_BOX);
+    area.set_can_target(false);
+    area.set_draw_func(move |_area, cr, width, height| {
+        if width <= 0 || height <= 0 {
+            return;
+        }
+        let accent = probe_color(&accent_probe);
+        set_source(cr, accent, 1.0);
+        cr.set_line_width(1.8);
+        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        cr.set_line_join(gtk::cairo::LineJoin::Round);
+        let h = height as f64;
+        // Two checks, the second 4.5px behind the first; the overlap
+        // is what reads as a double tick at cover size.
+        for shift in [0.0_f64, 4.5] {
+            cr.move_to(shift + 1.0, h * 0.52);
+            cr.line_to(shift + 4.2, h * 0.80);
+            cr.line_to(shift + 10.0, h * 0.20);
+        }
+        let _ = cr.stroke();
+    });
+
+    // The probe rides along inside the returned box: it has to be in
+    // the tree for its colour to resolve, and it stays invisible.
+    let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    root.set_size_request(FINISHED_TICK_BOX, FINISHED_TICK_BOX);
+    root.set_can_target(false);
+    root.append(&area);
+    root.append(&probe_in_tree);
+    root
+}
+
 /// One bookshelf card: fixed cover + title + author underneath.
 ///
 /// `click_hint` is the last line of the tooltip — the card cannot know what
@@ -323,13 +373,11 @@ pub fn build_book_card(
     overlay.add_overlay(&chip);
 
     if book.progress >= 100 {
-        let tick = gtk::Label::new(Some("✓✓"));
-        tick.add_css_class("kalam-cover-finished");
+        let tick = finished_double_tick();
         tick.set_halign(gtk::Align::End);
         tick.set_valign(gtk::Align::End);
         tick.set_margin_end(8);
         tick.set_margin_bottom(6);
-        tick.set_can_target(false);
         overlay.add_overlay(&tick);
     }
 
@@ -502,8 +550,10 @@ pub fn build_book_card_selectable(
     circle.add_css_class("kalam-select-circle");
     if is_selected {
         circle.add_css_class("on");
-        let tick = gtk::Label::new(Some("✓"));
+        // Drawn tick, not a text glyph (§0).
+        let tick = gtk::Image::from_icon_name("object-select-symbolic");
         tick.add_css_class("kalam-select-circle-tick");
+        tick.set_pixel_size(12);
         circle.append(&tick);
         card.add_css_class("kalam-card-selected");
     }

@@ -234,17 +234,18 @@ pub fn fetch_cover_button(
 }
 
 /// The 22px finished tick, positioned 8px from a cover's top-right corner
-/// when placed by [`cover_with_finished_badge`].
-pub fn finished_badge() -> gtk::Label {
-    let badge = gtk::Label::new(Some("✓"));
+/// when placed by [`cover_with_finished_badge`]. The tick is the symbolic
+/// theme's own drawing, not a text glyph (§0); the circle keeps its white
+/// colour, which the icon inherits.
+pub fn finished_badge() -> gtk::Image {
+    let badge = gtk::Image::from_icon_name("object-select-symbolic");
     badge.add_css_class("kalam-ui-finished-badge");
+    badge.set_pixel_size(12);
     badge.set_size_request(22, 22);
     badge.set_halign(gtk::Align::End);
     badge.set_valign(gtk::Align::Start);
     badge.set_margin_top(crate::style::spacing::XS);
     badge.set_margin_end(crate::style::spacing::XS);
-    badge.set_xalign(0.5);
-    badge.set_yalign(0.5);
     badge
 }
 

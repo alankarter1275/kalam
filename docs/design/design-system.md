@@ -29,7 +29,11 @@ truth per state. "Ugly" is almost always variance, not colour.
   Label/kicker (11, caps) introduces; it never stands alone.
 - Heights, five and no others: 44 primary pill and search; 36
   dropdown field; 32 ghost button, icon circle and quick action;
-  28 chip; 40 menu row.
+  28 chip; 40 menu row, which is also the chrome's shared menu
+  trigger. The pilot measured the Library page against this list and
+  found it already standing on it: the 36 field is a 34 box plus its
+  two 1px borders, and the numbers outside the set (a 22 tick circle,
+  an 18 format chip, a 3 bar) belong to marks and bars, not controls.
 - Radii, five and no others: 999 pill; 14 card and popover; 10 cover
   and field; 8 row and inset; 6 chip and badge.
 - One hover: unfilled surfaces rise to `@kalam_hover`; filled
@@ -40,21 +44,32 @@ truth per state. "Ugly" is almost always variance, not colour.
   fold cue; nothing scales, nothing loops; all of it stands still
   under Reduce motion.
 - Icons come from the symbolic icon theme at 16 in controls and 12
-  in chips, or they are drawn. A text glyph wearing an icon's clothes
-  ("+", "⌄", "✓" as type) is a defect, to be replaced on sight — the
-  Add books plus and the title chevron first, in the pilot.
+  in chips, or they are drawn — unless a section sizes one itself
+  (§47's 24 title chevron, §48's drawn 20 double tick). A text glyph
+  wearing an icon's clothes ("+", "⌄", "✓" as type) is a defect, to
+  be replaced on sight: the pilot took the Add books plus, the title
+  chevron, the submenu's "›", the chips' "×", the tick circles and
+  the finished double tick.
 - The focus ring is the keyboard's alone (`:focus-visible`); fields
   answer the mouse with caret and underline. No control narrates
   itself: permanent hint sentences are defects; the knowledge lives
-  in tooltips and, once, in a first-run cue.
+  in tooltips. A first-run cue was drafted for the pilot and cut:
+  it still occupies furniture on the day it appears, needs a
+  dismissal story of its own, and would be the one sentence in a
+  fresh install's photograph. If the gestures prove undiscoverable
+  in use, the cue returns as its own unit with its own design.
 - State is one truth: wherever a page stands and what it shows are
   read from one field; two sources for one fact is a defect (B67).
 
 **The pilot.** The Library page is where the freeze is proved:
 recomposed into three bands — identity, controls, content — with the
 cover grid as the hero, before the freeze ripples to other pages
-only when a unit already touches them. Two composition mocks stand
-in `docs/design/mocks/`; the owner points at one.
+only when a unit already touches them. Two composition mocks were
+drawn; the owner chose the quiet wall outright — `library-A-wall.png`
+stands in `docs/design/mocks/`, and the resume-card variant was
+deleted rather than left to argue with the ruling. The Library page
+keeps one job on screen: browse. Resuming stays where the reader
+left off, on the Home page's continue slot.
 
 ## 1. Character
 

@@ -2111,7 +2111,10 @@ fn tags_flow_scroll(flow: &gtk::FlowBox) -> gtk::ScrolledWindow {
 fn tag_remove_chip(name: &str, on_remove: impl Fn() + 'static) -> gtk::Button {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     content.append(&gtk::Label::new(Some(name)));
-    content.append(&gtk::Label::new(Some("×")));
+    // A drawn close, not a text glyph (§0).
+    let x = gtk::Image::from_icon_name("window-close-symbolic");
+    x.set_pixel_size(10);
+    content.append(&x);
     let chip = gtk::Button::new();
     chip.add_css_class("kalam-ui-chip");
     chip.set_child(Some(&content));
@@ -2339,16 +2342,7 @@ fn present_tags_dialog(
                 toggle.set_hexpand(true);
                 toggle.set_halign(gtk::Align::Fill);
                 let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-                let tick = gtk::Label::new(Some("✓"));
-                tick.add_css_class("kalam-ui-menu-check");
-                if on {
-                    tick.add_css_class("checked");
-                }
-                tick.set_size_request(22, 22);
-                tick.set_halign(gtk::Align::Center);
-                tick.set_valign(gtk::Align::Center);
-                tick.set_xalign(0.5);
-                tick.set_yalign(0.5);
+                let tick = crate::widgets::menu::check_tick(on);
                 content.append(&tick);
                 let name_label = gtk::Label::new(Some(name));
                 name_label.set_halign(gtk::Align::Start);

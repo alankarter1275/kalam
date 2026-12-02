@@ -323,18 +323,20 @@ pub fn menu_button(icon_name: &str, label: &str, menu: MenuPopover) -> gtk::Menu
     button
 }
 
-/// The §17 tick circle a checklist row leads with.
-fn check_tick(checked: bool) -> gtk::Label {
-    let tick = gtk::Label::new(Some("✓"));
+/// The §17 tick circle a checklist row leads with. The tick inside
+/// is the symbolic theme's own, not a text glyph (§0); the circle's
+/// colour rules still hide it while unchecked and paint it white
+/// when checked, so the states read exactly as before.
+pub fn check_tick(checked: bool) -> gtk::Image {
+    let tick = gtk::Image::from_icon_name("object-select-symbolic");
     tick.add_css_class("kalam-ui-menu-check");
     if checked {
         tick.add_css_class("checked");
     }
+    tick.set_pixel_size(12);
     tick.set_size_request(22, 22);
     tick.set_halign(gtk::Align::Center);
     tick.set_valign(gtk::Align::Center);
-    tick.set_xalign(0.5);
-    tick.set_yalign(0.5);
     tick
 }
 

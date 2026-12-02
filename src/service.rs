@@ -531,9 +531,6 @@ pub struct LookupHistorySnapshot {
 pub struct AllBooksSnapshot {
     pub books: Vec<Book>,
     pub errors: Errors,
-    /// The book to resume: the most recently touched one still in
-    /// progress, for the pilot's continue-reading card (B69).
-    pub resume: Option<Book>,
 }
 
 /// The shelves grid: manual and smart collections with their live counts.
@@ -1486,19 +1483,7 @@ impl LibraryService {
             &mut errors,
         );
         self.catalog.collapse_comic_chapters(&mut books);
-        // The continue-reading card: the freshest book still in
-        // progress. books_in_progress takes the catalog lock once
-        // and returns owned rows, so this cannot deadlock (the
-        // warning pitfalls §106 leaves on the door).
-        let resume = self
-            .catalog
-            .books_in_progress(16)
-            .map(|mut rows| {
-                rows.sort_by(|a, b| b.0.last_read_at.cmp(&a.0.last_read_at));
-                rows.into_iter().next().map(|(book, _)| book)
-            })
-            .unwrap_or(None);
-        AllBooksSnapshot { books, errors, resume }
+        AllBooksSnapshot { books, errors }
     }
 
     /// Deep content search across full book text in the library.

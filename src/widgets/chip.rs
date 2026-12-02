@@ -32,6 +32,7 @@ pub fn filter_chip(
         x.set_pixel_size(10);
         row.append(&x);
         chip.set_child(Some(&row));
+        chip.set_tooltip_text(Some(&format!("Remove the {text} filter")));
     } else {
         chip.set_label(&text);
     }

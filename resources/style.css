@@ -1330,13 +1330,12 @@ button.kalam-author-photo-refresh:hover {
     padding: 0;
 }
 
-/* §48: the finished double tick — accent, no background, 8 from
-   the bottom-right. */
+/* §48: the finished double tick — 20px, stroke 1.8, `accent`, no
+   background, 8 from the bottom-right. It is drawn in Cairo
+   (book_row.rs) with its colour from the accent token probe, so
+   this rule owns nothing but the class name; the old "✓✓" label
+   was a text glyph in an icon's clothes (§0). */
 .kalam-cover-finished {
-    color: @kalam_accent;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: -2px;
     background: none;
 }
 
@@ -1375,10 +1374,10 @@ button.kalam-author-photo-refresh:hover {
     border-color: @kalam_accent;
 }
 
+/* The tick is a symbolic icon sized in code (§0): colour is the
+   only thing this rule owns. */
 .kalam-select-circle-tick {
     color: white;
-    font-size: 12px;
-    font-weight: 700;
 }
 
 .kalam-card-selected .kalam-cover-frame {
@@ -8443,8 +8442,6 @@ drawingarea.kalam-ui-timeline-gutter {
     border-radius: 999px;
     background: @kalam_accent_fill;
     color: white;
-    font-size: 14px;
-    font-weight: 700;
 }
 
 /* Reader selection chip (§13). The five colour dots are Cairo-drawn so
@@ -10155,27 +10152,6 @@ button.kalam-addbooks-pill:hover {
     color: white;
 }
 
-/* B69 pilot: the continue-reading card in the title row — card
-   fill, hairline border, radius 14, the frozen system's own
-   numbers; a Playfair title over the §10 bar and a ghost
-   Continue, one gesture from the reader. */
-.kalam-resume-card {
-    background: @kalam_card;
-    border: 1px solid @kalam_border;
-    border-radius: 14px;
-    padding: 6px 12px;
-}
-
-.kalam-resume-cover {
-    border-radius: 6px;
-}
-
-.kalam-resume-title {
-    font-family: "Playfair Display", "Literata", Georgia, serif;
-    font-weight: 600;
-    font-size: 14px;
-    color: @kalam_text;
-}
 
 /* The 44 search pill: card fill, one border, round ends. */
 .kalam-search-pill {

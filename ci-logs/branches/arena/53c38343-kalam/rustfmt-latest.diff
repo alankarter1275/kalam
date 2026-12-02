@@ -16,7 +16,7 @@ index a6afe16..b8c8192 100644
              LibrarySort::Rating => format!("books.rating {dir}"),
          };
 diff --git a/src/db/search.rs b/src/db/search.rs
-index 942579a..b889693 100644
+index 4157cea..0543eb3 100644
 --- a/src/db/search.rs
 +++ b/src/db/search.rs
 @@ -131,9 +131,7 @@ pub fn parse_search_query(query: &str) -> Vec<SearchFilter> {
@@ -42,7 +42,7 @@ index 942579a..b889693 100644
              SearchFilter::Text(text) => {
                  where_clauses.push(format!(
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 73bb820..56e2a29 100644
+index e18dba6..23f80b6 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,18 +1,18 @@
@@ -67,7 +67,7 @@ index 73bb820..56e2a29 100644
  use gtk::prelude::*;
  use relm4::prelude::*;
  use std::collections::HashSet;
-@@ -1475,13 +1475,11 @@ impl Component for AllBooksModel {
+@@ -1465,13 +1465,11 @@ impl Component for AllBooksModel {
          }
  
          widgets.selection_bar.set_visible(self.selection_mode);
@@ -83,10 +83,10 @@ index 73bb820..56e2a29 100644
 +        } else {
 +            &["kalam-ghost-btn"]
 +        });
-         rebuild_chips(&widgets.chips_row, self, &sender);
-         rebuild_list(
-             &widgets.list,
-@@ -1498,7 +1496,11 @@ impl Component for AllBooksModel {
+         // The badge lives in the Filter button's custom child, so it
+         // is refreshed here rather than by a watch in the view macro.
+         let count = self.filter_count();
+@@ -1493,7 +1491,11 @@ impl Component for AllBooksModel {
              let head = gtk::Label::new(Some(&format!(
                  "In book text · {} match{}",
                  self.content_total_matches,
@@ -99,7 +99,7 @@ index 73bb820..56e2a29 100644
              )));
              head.add_css_class("kalam-group-head");
              head.set_halign(gtk::Align::Start);
-@@ -1673,16 +1675,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
+@@ -1668,16 +1670,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
              crate::models::BookFormat::Other => "Other",
          }
          .to_string(),
@@ -123,7 +123,7 @@ index 73bb820..56e2a29 100644
      }
  }
  
-@@ -1734,11 +1734,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
+@@ -1729,11 +1729,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
  
  /// The active filters as chips with an × under the search bar, plus
  /// the accent Clear filters link (decision 168).
@@ -136,7 +136,7 @@ index 73bb820..56e2a29 100644
      while let Some(child) = row.first_child() {
          row.remove(&child);
      }
-@@ -1967,11 +1963,6 @@ fn append_content_results(
+@@ -1962,11 +1958,6 @@ fn append_content_results(
      model: &AllBooksModel,
      sender: &ComponentSender<AllBooksModel>,
  ) {
@@ -307,7 +307,7 @@ index 97a7874..bd1b631 100644
      }
  
 diff --git a/src/service.rs b/src/service.rs
-index f151ec0..be0b6fe 100644
+index e7cad5f..23dfecf 100644
 --- a/src/service.rs
 +++ b/src/service.rs
 @@ -52,9 +52,8 @@
@@ -336,6 +336,44 @@ index f151ec0..be0b6fe 100644
          let _t = crate::timing::measure("service_all_books");
          let mut errors = Errors::new();
          let mut books = take(
+@@ -3942,33 +3936,21 @@ mod tests {
+         assert_eq!(res.books[0].title, "Mistborn");
+ 
+         // Filter by author
+-        let res = svc.all_books(
+-            SortKey::Title,
+-            true,
+-            "author:Herbert");
++        let res = svc.all_books(SortKey::Title, true, "author:Herbert");
+         assert_eq!(res.books.len(), 1);
+         assert_eq!(res.books[0].title, "Dune");
+ 
+         // Filter by status
+-        let res = svc.all_books(
+-            SortKey::Title,
+-            true,
+-            "status:finished");
++        let res = svc.all_books(SortKey::Title, true, "status:finished");
+         assert_eq!(res.books.len(), 1);
+         assert_eq!(res.books[0].title, "Dune");
+ 
+-        let res = svc.all_books(
+-            SortKey::Title,
+-            true,
+-            "status:unread");
++        let res = svc.all_books(SortKey::Title, true, "status:unread");
+         assert_eq!(res.books.len(), 1);
+         assert_eq!(res.books[0].title, "Mistborn");
+ 
+         // Filter by rating
+-        let res = svc.all_books(
+-            SortKey::Title,
+-            true,
+-            "rating:>4");
++        let res = svc.all_books(SortKey::Title, true, "rating:>4");
+         assert_eq!(res.books.len(), 1);
+         assert_eq!(res.books[0].title, "Mistborn");
+ 
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -360,43 +398,5 @@ index c432900..e5c50fe 100644
 +    "December",
  ];
  
- /// Day number (unix days) of a date; the ruler's only clock.
-@@ -521,8 +531,7 @@ pub fn shelf_ruler(
-             cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
-             cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
-             cr.stroke().ok();
--            let layout =
--                widget.create_pango_layout(Some("Your first finished book stands here."));
-+            let layout = widget.create_pango_layout(Some("Your first finished book stands here."));
-             set_font(&layout, "Playfair Display", 18.0, false);
-             let (w, _) = layout.size();
-             cr.move_to(
-@@ -536,7 +545,12 @@ pub fn shelf_ruler(
-             return;
-         }
- 
--        let view = View { anchors: &anchors, pan, zoom: st.zoom, height };
-+        let view = View {
-+            anchors: &anchors,
-+            pan,
-+            zoom: st.zoom,
-+            height,
-+        };
-         let mut geom = draw_geom.borrow_mut();
-         geom.bars.clear();
-         geom.labels.clear();
-@@ -591,11 +605,13 @@ pub fn shelf_ruler(
-     // pill below keeps the original.
-     let readout_label = readout_label();
-     let scroll_label = readout_label.clone();
--    let controller =
--        gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-+    let controller = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-     controller.connect_scroll(move |ctrl, _dx, dy| {
-         let mut st = scroll_state.borrow_mut();
--        if ctrl.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
-+        if ctrl
-+            .current_event_state()
-+            .contains(gdk::ModifierType::CONTROL_MASK)
-(truncated: 223 further diff lines not committed)
---- run 46834010613 ---
+(truncated: 261 further diff lines not committed)
+--- run 46835086896 ---

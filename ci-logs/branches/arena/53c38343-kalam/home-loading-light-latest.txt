@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-home-loading-light settle=20 output=1280x800
 config home: /home/runner/work/kalam/kalam/ci-shots-home-loading-light/config-home
-binary: 75183760 bytes
+binary: 75215632 bytes
 
 === seeding 20 books ===
 seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.10082.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.5507.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -30,95 +30,5 @@ requested PDF action: <none>
 settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
-readiness: route and window seen after 1s
-toplevel windows seen: 1
-  shot: 01-home (72107 bytes)
-focused: 1
-  shot: 02-home-settling (72107 bytes)
-  shot: 03-home-settled (stable after 3s)
-navigation: app accepted route 'home'
-navigation: 'home' is not a grid page; no grid_build expected
-navigation: OK -- the images below are 'home'
-
-=== timing lines from the app ===
-  [timing] startup_fonts           3.2 ms
-  [timing] startup_gtk_init       61.3 ms
-  [timing] startup_splash_show      1.4 ms
-  [timing] icons_write             0.2 ms
-  [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    120.1 ms
-  [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open         9.9 ms
-  [timing] startup_theme          34.7 ms
-  [timing] pre_run               231.1 ms
-  [timing] route_open:home        28.7 ms
-  [timing] startup_first_page     28.7 ms
-  [timing] init_done             280.5 ms
-  [timing] window_shown          282.8 ms
-  [timing] page_cache_miss           1
-  [timing] route_open:home         1.7 ms
-  [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    285.2 ms
-  [timing] frame_after:startup_gtk_init    223.9 ms
-  [timing] frame_after:startup_splash_show    222.4 ms
-  [timing] frame_after:icons_write    218.3 ms
-  [timing] frame_after:icons_theme    218.2 ms
-  [timing] frame_after:icons_init    218.2 ms
-  [timing] frame_after:startup_splash_pump    102.3 ms
-  [timing] frame_after:startup_libraries    102.0 ms
-  [timing] frame_after:startup_db_open     92.1 ms
-  [timing] frame_after:startup_theme     57.4 ms
-  [timing] frame_after:pre_run     57.4 ms
-  [timing] frame_after:route_open:home     28.0 ms
-  [timing] frame_after:startup_first_page     28.0 ms
-  [timing] frame_after:init_done      8.0 ms
-  [timing] frame_after:window_shown      5.7 ms
-  [timing] frame_after:route_open:home      0.6 ms
-  [timing] home_focus:resting        1
-  [timing] home_focus:resting        1
-  [timing] thumbs_backfilled        18
-  [timing] thumbs_backfill_done       18
-
-=== main-thread stalls (roadmap 7.1 watchdog) ===
-  [lock] "Rebuilding cover thumbnails" waited 1084 ms for the catalogue lock — 58 other holds in between, the last by "Checking dictionary packs" for 3 ms
-  stalls seen -- name the screen and fix it before it spreads
-
-=== screenshot pixel sample ===
-  low colour is a cover warning only on a seeded library-grid route.
-  01-home.png: 1280x800  coloured=0.6%  lit=100.0%
-  02-home-settling.png: 1280x800  coloured=0.6%  lit=100.0%
-  03-home-settled.png: 1280x800  coloured=0.6%  lit=100.0%
-  (numbers only -- no threshold is enforced yet; see the docstring)
-
-=== screenshot fingerprints ===
-  06652745c3d992fadcddfd8b73eb9cf9  ci-shots-home-loading-light/01-home.png
-  06652745c3d992fadcddfd8b73eb9cf9  ci-shots-home-loading-light/02-home-settling.png
-  06652745c3d992fadcddfd8b73eb9cf9  ci-shots-home-loading-light/03-home-settled.png
-
-=== app stderr (non-timing lines) ===
-  
-  (process:10138): Gtk-WARNING **: 21:19:10.878: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
-  kalam: KALAM_THEME=terracotta-light — applying terracotta-light for this run (not saved)
-  kalam: KALAM_ROUTE=home — navigating
-  [lock] "Rebuilding cover thumbnails" waited 1084 ms for the catalogue lock — 58 other holds in between, the last by "Checking dictionary packs" for 3 ms
-
-=== peak memory ===
-books=20 peak_rss_kb=154228 peak_rss_mb=150
-
-=== shutting down ===
-
-=== artifacts ===
-  total 252
-  drwxr-xr-x  3 runner runner  4096 Dec  2 21:19 .
-  drwxr-xr-x 27 runner runner  4096 Dec  2 21:19 ..
-  -rw-r--r--  1 runner runner 72107 Dec  2 21:19 01-home.png
-  -rw-r--r--  1 runner runner 72107 Dec  2 21:19 02-home-settling.png
-  -rw-r--r--  1 runner runner 72107 Dec  2 21:19 03-home-settled.png
-  drwxr-xr-x  3 runner runner  4096 Dec  2 21:19 config-home
-  -rw-r--r--  1 runner runner     0 Dec  2 21:19 grim.log
-  -rw-r--r--  1 runner runner  2320 Dec  2 21:19 kalam.log
-  -rw-r--r--  1 runner runner  4692 Dec  2 21:19 report.txt
-  -rw-r--r--  1 runner runner    88 Dec  2 21:19 sway.log
-  -rw-r--r--  1 runner runner  7177 Dec  2 21:19 tree.json
---- run 46970717527 ---
+FATAL: kalam exited during startup. Its output:
+--- run 46975778425 ---

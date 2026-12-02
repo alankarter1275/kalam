@@ -804,6 +804,7 @@ impl Component for AllBooksModel {
             None => status_line(snap.books.len(), ""),
         };
 
+        let total_books = snap.books.len();
         let mut model = AllBooksModel {
             service,
             books: snap.books,
@@ -817,7 +818,7 @@ impl Component for AllBooksModel {
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
-            total_books: snap.books.len(),
+            total_books,
             filter_status: Vec::new(),
             filter_format: Vec::new(),
             filter_shelves: Vec::new(),

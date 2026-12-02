@@ -471,6 +471,11 @@ pub struct AllBooksModel {
     /// The shelf chosen from the title's shelves menu, if any: the
     /// page then wears decision 163's shelf face.
     shelf_view: Option<(i64, String, ShelfKind)>,
+    /// The book to resume, from the snapshot; None ends the card.
+    resume: Option<Book>,
+    /// The resume card on screen, by book id, so the tail rebuilds
+    /// its children only when the book changes.
+    resume_shown: Option<i64>,
     /// The width the grid actually got, from the list box's own
     /// allocation; the column count and cover size derive from it
     /// (§48), so the grid fills the page at any window width.
@@ -525,6 +530,20 @@ impl Component for AllBooksModel {
 
                 gtk::Box {
                     set_hexpand: true,
+                },
+
+                // B69 pilot, mock B's one kept idea: the book you
+                // were in, its progress, one Continue button — the
+                // resume job §0 names first, answered on the page
+                // that lists everything.
+                #[name = "resume_card"]
+                gtk::Box {
+                    set_orientation: gtk::Orientation::Horizontal,
+                    set_spacing: 10,
+                    add_css_class: "kalam-resume-card",
+                    set_valign: gtk::Align::Center,
+                    #[watch]
+                    set_visible: model.resume.is_some(),
                 },
 
                 // Decision 163's shelf face: while a shelf is chosen
@@ -783,6 +802,8 @@ impl Component for AllBooksModel {
             gtk::Label {
                 #[watch]
                 set_label: &model.status,
+                #[watch]
+                set_visible: !model.status.is_empty(),
                 add_css_class: "kalam-muted",
                 set_halign: gtk::Align::Start,
             },
@@ -846,6 +867,8 @@ impl Component for AllBooksModel {
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
+            resume: None,
+            resume_shown: None,
             grid_width: 0,
             loading: true,
             total_books,
@@ -875,16 +898,20 @@ impl Component for AllBooksModel {
         title_row.add_css_class("kalam-title-row");
         widgets.title_label.unparent();
         title_row.append(&widgets.title_label);
-        let chevron = gtk::Label::new(Some("⌄"));
+        // A drawn chevron, not a text glyph (§0): the symbolic
+        // theme's own pan-down at the title's side.
+        let chevron = gtk::Image::from_icon_name("pan-down-symbolic");
         chevron.add_css_class("kalam-chevron");
+        chevron.set_pixel_size(16);
         chevron.set_valign(gtk::Align::Center);
         title_row.append(&chevron);
         title_child.append(&title_row);
         widgets.title_btn.set_child(Some(&title_child));
 
         let add_child = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let plus = gtk::Label::new(Some("+"));
+        let plus = gtk::Image::from_icon_name("list-add-symbolic");
         plus.add_css_class("kalam-addbooks-plus");
+        plus.set_pixel_size(16);
         add_child.append(&plus);
         add_child.append(&gtk::Label::new(Some("Add books")));
         widgets.add_books.set_child(Some(&add_child));
@@ -1041,6 +1068,7 @@ impl Component for AllBooksModel {
                     return;
                 }
                 self.loading = false;
+                self.resume = snap.resume.clone();
                 match snap.errors.first() {
                     // Keep the list already on screen. Clearing it, as the
                     // synchronous version did, turns a failed read into
@@ -1761,6 +1789,50 @@ impl Component for AllBooksModel {
         } else {
             &["kalam-ghost-btn"]
         });
+        // B69: the resume card rebuilds its children only when the
+        // book to resume changes, so scrolling and filtering never
+        // flicker it.
+        let rid = self.resume.as_ref().map(|b| b.id);
+        if rid != self.resume_shown {
+            self.resume_shown = rid;
+            while let Some(child) = widgets.resume_card.first_child() {
+                widgets.resume_card.remove(&child);
+            }
+            if let Some(book) = self.resume.clone() {
+                let cover = crate::widgets::book_row::cover_widget_deferred(
+                    book.cover_path.as_deref(),
+                    36,
+                    58,
+                );
+                cover.add_css_class("kalam-resume-cover");
+                widgets.resume_card.append(&cover);
+                let col = gtk::Box::new(gtk::Orientation::Vertical, 4);
+                let title = gtk::Label::new(Some(&book.title));
+                title.add_css_class("kalam-resume-title");
+                title.set_halign(gtk::Align::Start);
+                title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                title.set_max_width_chars(24);
+                col.append(&title);
+                let track = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                track.add_css_class("kalam-cover-progress");
+                track.set_size_request(120, 3);
+                let fill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                fill.add_css_class("kalam-cover-progress-fill");
+                fill.set_size_request((120 * book.progress as i32 / 100).max(3), 3);
+                track.append(&fill);
+                col.append(&track);
+                widgets.resume_card.append(&col);
+                let btn = gtk::Button::with_label("Continue");
+                btn.add_css_class("kalam-ghost-btn");
+                let id = book.id;
+                let out = sender.output_sender().clone();
+                btn.connect_clicked(move |_| {
+                    let _ = out.send(AllBooksOut::OpenBook { book_id: id });
+                });
+                widgets.resume_card.append(&btn);
+                crate::preload::warm_books(std::slice::from_ref(&book), 0, 36, 58);
+            }
+        }
         rebuild_chips(&widgets.chips_row, self, &sender);
         rebuild_list(
             &widgets.list,
@@ -1940,7 +2012,10 @@ fn status_line(n: usize, query: &str) -> String {
             "No matches — try fewer words, or an operator like tag:fantasy.".into()
         }
     } else {
-        "Click cover for float · Ctrl+click for full page".into()
+        // §0: no control narrates itself. The two gestures live in
+        // every card's tooltip, where a cursor finds them at the
+        // moment they matter (B69).
+        String::new()
     }
 }
 

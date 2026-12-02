@@ -10123,7 +10123,6 @@ menubutton.kalam-title-btn > button:hover {
 
 .kalam-chevron {
     color: @kalam_text_dim;
-    font-size: 20px;
     margin-left: 6px;
 }
 
@@ -10154,8 +10153,28 @@ button.kalam-addbooks-pill:hover {
 
 .kalam-addbooks-plus {
     color: white;
-    font-size: 18px;
+}
+
+/* B69 pilot: the continue-reading card in the title row — card
+   fill, hairline border, radius 14, the frozen system's own
+   numbers; a Playfair title over the §10 bar and a ghost
+   Continue, one gesture from the reader. */
+.kalam-resume-card {
+    background: @kalam_card;
+    border: 1px solid @kalam_border;
+    border-radius: 14px;
+    padding: 6px 12px;
+}
+
+.kalam-resume-cover {
+    border-radius: 6px;
+}
+
+.kalam-resume-title {
+    font-family: "Playfair Display", "Literata", Georgia, serif;
     font-weight: 600;
+    font-size: 14px;
+    color: @kalam_text;
 }
 
 /* The 44 search pill: card fill, one border, round ends. */

@@ -240,8 +240,9 @@ impl MenuPopover {
     /// popover parentage; this builder adds the row shape, chevron, the
     /// open-parent fill, and the one-open-at-a-time rule.
     pub fn add_submenu(&self, label: &str, submenu: MenuPopover) {
-        let chevron = gtk::Label::new(Some("›"));
+        let chevron = gtk::Image::from_icon_name("pan-end-symbolic");
         chevron.add_css_class("kalam-ui-menu-chevron");
+        chevron.set_pixel_size(12);
         chevron.set_halign(gtk::Align::End);
         chevron.set_valign(gtk::Align::Center);
 

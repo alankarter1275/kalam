@@ -16,8 +16,25 @@ pub fn filter_chip(
     size: ChipSize,
     on_toggled: impl Fn(bool) + 'static,
 ) -> gtk::ToggleButton {
-    let chip = gtk::ToggleButton::with_label(label);
+    // A trailing " ×" in the label becomes a drawn symbolic icon:
+    // a text glyph wearing an icon's clothes is a defect (§0).
+    let (text, closable) = match label.strip_suffix(" ×") {
+        Some(t) => (t.to_string(), true),
+        None => (label.to_string(), false),
+    };
+    let chip = gtk::ToggleButton::new();
     chip.add_css_class("kalam-ui-chip");
+    if closable {
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        let lbl = gtk::Label::new(Some(&text));
+        row.append(&lbl);
+        let x = gtk::Image::from_icon_name("window-close-symbolic");
+        x.set_pixel_size(10);
+        row.append(&x);
+        chip.set_child(Some(&row));
+    } else {
+        chip.set_label(&text);
+    }
     if size == ChipSize::Search {
         chip.add_css_class("search");
     }

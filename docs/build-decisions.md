@@ -1484,6 +1484,25 @@ ran. The harness's seed check now reads PIPESTATUS: tee's success
 used to mask a crashing seeder, and one cycle photographed a
 half-built catalog while reporting nothing.
 
+## B62. Home's first open stood mid-ladder and scrollable
+
+The owner's own machine caught what CI's settled frames could not:
+open the app cold and Home scrolls like an ordinary page, with the
+Updates window squeezed to two rows; leave for My Library and come
+back and the page stands pinned, one screen, as B41 built it. The
+fit controller walks its compression ladder on the shell scroller's
+every move, predicting what each rung removes; but a repaint the
+page's height does not answer leaves the scroller silent, and
+compressing the Updates column removes nothing from a page whose
+taller column is the greeting, the quote and the ruler. The walk
+predicted, repainted, heard nothing, and stood — mid-ladder,
+scrollable — until the unmap and remap of a tab change shook the
+fold and the walk resumed. Every ordered repaint now queues its own
+re-measure beat a sixth of a second out, so a missed prediction
+walks again on cold open exactly as it does after a shake; the
+ladder, its order and its floor are untouched, and the beat stands
+down once target and rung agree.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

@@ -4,8 +4,8 @@ use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
 use crate::widgets::book_row::{
-    build_book_grid, build_book_grid_selectable, invalidate_cover_cache, build_skeleton_grid,
-    GridGeo,
+    build_book_grid, build_book_grid_selectable, build_skeleton_grid, cover_widget_deferred,
+    finished_tick, invalidate_cover_cache, select_circle, GridGeo,
 };
 use crate::widgets::chip::{filter_chip, ChipSize};
 use crate::widgets::in_app_dialog;
@@ -75,6 +75,97 @@ impl GroupBy {
 }
 
 #[derive(Debug)]
+/// §50: the two faces of the library wall.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ViewMode {
+    Grid,
+    List,
+}
+
+/// §50's toggleable list columns. Title is not among them: a list
+/// with no title column is a spreadsheet pretending to be a library.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ListCol {
+    Series,
+    Format,
+    Progress,
+    Rating,
+    Added,
+    LastRead,
+}
+
+impl ListCol {
+    pub const ALL: [ListCol; 6] = [
+        ListCol::Series,
+        ListCol::Format,
+        ListCol::Progress,
+        ListCol::Rating,
+        ListCol::Added,
+        ListCol::LastRead,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ListCol::Series => "Series",
+            ListCol::Format => "Format",
+            ListCol::Progress => "Progress",
+            ListCol::Rating => "Rating",
+            ListCol::Added => "Added",
+            ListCol::LastRead => "Last read",
+        }
+    }
+
+    /// §50's fixed column widths.
+    pub fn width(self) -> i32 {
+        match self {
+            ListCol::Series => 140,
+            ListCol::Format => 64,
+            ListCol::Progress => 120,
+            ListCol::Rating => 70,
+            ListCol::Added => 90,
+            ListCol::LastRead => 96,
+        }
+    }
+
+    /// The sort key a caption answers to, when the column has one.
+    /// Series and Format group rather than order, so their captions
+    /// are labels, not buttons.
+    pub fn sort(self) -> Option<LibrarySort> {
+        match self {
+            ListCol::Series => None,
+            ListCol::Format => None,
+            ListCol::Progress => Some(LibrarySort::Progress),
+            ListCol::Rating => Some(LibrarySort::Rating),
+            ListCol::Added => Some(LibrarySort::RecentlyAdded),
+            ListCol::LastRead => Some(LibrarySort::RecentlyRead),
+        }
+    }
+}
+
+/// Which of §50's columns stand. All of them, until the reader says
+/// otherwise; the columns menu and Reset to default are the only
+/// hands that move this.
+#[derive(Debug, Clone)]
+pub struct ListCols {
+    shown: [bool; 6],
+}
+
+impl Default for ListCols {
+    fn default() -> Self {
+        Self { shown: [true; 6] }
+    }
+}
+
+impl ListCols {
+    fn get(&self, col: ListCol) -> bool {
+        self.shown[col as usize]
+    }
+
+    fn set(&mut self, col: ListCol, on: bool) {
+        self.shown[col as usize] = on;
+    }
+}
+
 pub enum AllBooksMsg {
     SearchChanged(String),
     /// Set the search from outside (the author page's "Show books in
@@ -132,6 +223,16 @@ pub enum AllBooksMsg {
     ToggleSelectBook(i64),
     SelectAll,
     DeselectAll,
+    /// §50: the wall's other face.
+    SetView(ViewMode),
+    /// §50's columns menu: one tick per standing column.
+    ToggleColumn(ListCol),
+    /// §50's columns menu: every column back, Title as ever locked.
+    ResetColumns,
+    /// A list caption clicked: the same key again turns the arrow.
+    SortColumn(LibrarySort),
+    /// Pop §50's columns menu, rebuilt from the state as it stands.
+    OpenColumnsMenu,
     /// Re-place §49's floating bar: the bold count, the 40% dimming
     /// on the two actions that need a selection, and the pill itself
     /// on or off the shell overlay. Sent by the page's map hook, and
@@ -476,6 +577,13 @@ pub struct AllBooksModel {
     bulk_count: gtk::Label,
     bulk_edit: gtk::Button,
     bulk_remove: gtk::Button,
+    /// §50: which face the wall wears, which columns stand, and the
+    /// two widgets only the list face shows — the Columns trigger
+    /// and its menu.
+    view: ViewMode,
+    cols: ListCols,
+    columns_btn: gtk::Button,
+    columns_menu: MenuPopover,
     /// Monotonic counter for book-list queries. Each request stamps the value
     /// it was started with, and a reply that no longer matches has been
     /// superseded and is dropped.
@@ -795,6 +903,7 @@ impl Component for AllBooksModel {
 
         let total_books = snap.books.len();
         let (bulk_bar, bulk_count, bulk_edit, bulk_remove) = build_bulk_bar(&sender);
+        let columns_menu = menu_popover(MenuWidth::Books);
         let mut model = AllBooksModel {
             service,
             books: snap.books,
@@ -809,6 +918,10 @@ impl Component for AllBooksModel {
             bulk_count,
             bulk_edit,
             bulk_remove,
+            view: ViewMode::Grid,
+            cols: ListCols::default(),
+            columns_btn: gtk::Button::new(),
+            columns_menu,
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
@@ -832,11 +945,15 @@ impl Component for AllBooksModel {
         // picked, so the floating bar stands with a count and two
         // enabled actions to prove. Nothing inside the app sets it;
         // the bar's own map hook mounts it once the page is up.
-        if std::env::var("KALAM_ALLBOOKS_ACTION").as_deref() == Ok("select") {
-            model.selection_mode = true;
-            for b in model.books.iter().take(3) {
-                model.selected_books.insert(b.id);
+        match std::env::var("KALAM_ALLBOOKS_ACTION").as_deref() {
+            Ok("select") => {
+                model.selection_mode = true;
+                for b in model.books.iter().take(3) {
+                    model.selected_books.insert(b.id);
+                }
             }
+            Ok("list") => model.view = ViewMode::List,
+            _ => {}
         }
 
         let widgets = view_output!();
@@ -950,14 +1067,44 @@ impl Component for AllBooksModel {
             .filter_btn
             .set_popover(Some(&filter_menu(&sender, &model).popover()));
 
-        // §22's small segmented switch. The list view is the next
-        // unit (§50), so its side stands dimmed until then.
-        let view_switch = segmented_control(&["Grid", "List"], 0, SegmentedSize::Small, |_| {});
-        if let Some(list_side) = view_switch.buttons().get(1) {
-            list_side.set_sensitive(false);
-            list_side.set_tooltip_text(Some("The list view arrives with the next unit"));
-        }
+        // §22's small segmented switch, now with both faces built:
+        // the grid of §48 and the list of §50.
+        let s = sender.input_sender().clone();
+        let view_switch = segmented_control(&["Grid", "List"], 0, SegmentedSize::Small, move |i| {
+            let _ = s.send(AllBooksMsg::SetView(if i == 0 {
+                ViewMode::Grid
+            } else {
+                ViewMode::List
+            }));
+        });
         widgets.view_holder.append(&view_switch.widget());
+
+        // §50's columns menu, the list face's own: a ghost trigger
+        // with the symbolic column icon, popped by hand like Add
+        // books, standing only while the list stands. The menu is
+        // rebuilt from the model on every opening, so its ticks can
+        // never disagree with the columns on screen.
+        let cols_btn = gtk::Button::new();
+        cols_btn.add_css_class("kalam-ghost-btn");
+        cols_btn.set_valign(gtk::Align::Center);
+        cols_btn.set_child(Some(&crate::icons::labelled(
+            "view-column-symbolic",
+            16,
+            "Columns",
+            6,
+        )));
+        cols_btn.set_visible(false);
+        cols_btn.set_tooltip_text(Some("Show or hide columns"));
+        model.columns_menu.popover().set_parent(&cols_btn);
+        model.columns_menu.popover().set_halign(gtk::Align::End);
+        {
+            let s = sender.input_sender().clone();
+            cols_btn.connect_clicked(move |_| {
+                let _ = s.send(AllBooksMsg::OpenColumnsMenu);
+            });
+        }
+        model.columns_btn = cols_btn.clone();
+        widgets.view_holder.prepend(&cols_btn);
 
         // §48: the grid's geometry follows the width the list box
         // actually gets, so a resize re-columns the grid instead of
@@ -983,6 +1130,10 @@ impl Component for AllBooksModel {
             &sender,
             model.grid_geo(),
             model.loading,
+            model.view,
+            &model.cols,
+            model.sort,
+            model.asc,
         );
 
         ComponentParts { model, widgets }
@@ -1342,6 +1493,41 @@ impl Component for AllBooksModel {
             }
             AllBooksMsg::SyncBulkBar => {
                 self.sync_bulk_bar(root);
+            }
+            AllBooksMsg::SetView(view) => {
+                self.view = view;
+            }
+            AllBooksMsg::ToggleColumn(col) => {
+                let on = !self.cols.get(col);
+                self.cols.set(col, on);
+            }
+            AllBooksMsg::ResetColumns => {
+                self.cols = ListCols::default();
+            }
+            AllBooksMsg::SortColumn(key) => {
+                if self.sort == key {
+                    self.asc = !self.asc;
+                } else {
+                    self.sort = key;
+                    // Text keys read upwards by default; the "recently"
+                    // keys read downwards, as the dropdown has always
+                    // presented them.
+                    self.asc = matches!(key, LibrarySort::Title | LibrarySort::Author);
+                }
+                widgets
+                    .sort_btn
+                    .set_popover(Some(&sort_menu(&sender, self.sort, self.asc).popover()));
+                self.status.clear();
+                self.reload(&sender);
+            }
+            AllBooksMsg::OpenColumnsMenu => {
+                rebuild_columns_menu(&self.columns_menu, &self.cols, &sender);
+                let pop = self.columns_menu.popover();
+                if pop.is_visible() {
+                    pop.popdown();
+                } else {
+                    pop.popup();
+                }
             }
             AllBooksMsg::OpenBulkEditDialog(anchor) => {
                 let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -1748,6 +1934,8 @@ impl Component for AllBooksModel {
         }
 
         self.sync_bulk_bar(root);
+        // The Columns trigger belongs to the list face alone (§50).
+        self.columns_btn.set_visible(self.view == ViewMode::List);
         widgets.select_btn.set_css_classes(if self.selection_mode {
             &["kalam-ghost-btn", "kalam-done"]
         } else {
@@ -1778,6 +1966,10 @@ impl Component for AllBooksModel {
             &sender,
             self.grid_geo(),
             self.loading,
+            self.view,
+            &self.cols,
+            self.sort,
+            self.asc,
         );
         // Decision 169: book-text matches stand under the grid as
         // their own section while the query lasts.
@@ -1961,6 +2153,366 @@ impl AllBooksModel {
             },
         );
     }
+}
+
+/// Decision 167's grouping, shared by both faces: the books under
+/// their keys, in order of the key's first appearance.
+fn group_books(books: &[Book], group: GroupBy) -> Vec<(String, Vec<Book>)> {
+    let mut groups: Vec<(String, Vec<Book>)> = Vec::new();
+    for book in books {
+        let key = group_key(book, group);
+        match groups.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, items)) => items.push(book.clone()),
+            None => groups.push((key, vec![book.clone()])),
+        }
+    }
+    groups
+}
+
+/// "2026-03-12 10:00:00" — or the date alone — to "12 Mar 26", the
+/// width §50 gives the Added and Last read columns. Anything the
+/// calendar would not sign passes through as its first ten chars.
+fn fmt_day(stamp: &str) -> String {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let date = stamp.trim().split(' ').next().unwrap_or_else(|| stamp.trim());
+    let mut parts = date.split('-');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(y), Some(m), Some(d)) if y.len() == 4 => {
+            let month = m.parse::<usize>().unwrap_or(0);
+            let day = d.parse::<usize>().unwrap_or(0);
+            if (1..=12).contains(&month) && (1..=31).contains(&day) {
+                return format!("{} {} {}", day, MONTHS[month - 1], &y[2..]);
+            }
+            date.to_string()
+        }
+        _ => date.to_string(),
+    }
+}
+
+/// A Meta cell value, left-aligned and ellipsised like every other
+/// column body.
+fn list_meta(text: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("kalam-ui-meta");
+    label.set_halign(gtk::Align::Start);
+    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label
+}
+
+/// A Body cell value: Series and Format, which are names rather
+/// than measurements.
+fn list_text(text: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("kalam-list-text");
+    label.set_halign(gtk::Align::Start);
+    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label
+}
+
+/// §50's header: captions in text-2 with 8 below, the sorted one in
+/// accent with its arrow, over the same 16-gap column grid the rows
+/// stand on. Sortable captions are buttons; Series and Format are
+/// labels, because they group rather than order.
+fn list_header(
+    cols: &ListCols,
+    sort: LibrarySort,
+    asc: bool,
+    selection_mode: bool,
+    sender: &ComponentSender<AllBooksModel>,
+) -> gtk::Box {
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    head.add_css_class("kalam-list-head");
+    if selection_mode {
+        let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        slot.set_size_request(18, -1);
+        head.append(&slot);
+    }
+    let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    thumb.set_size_request(36, -1);
+    head.append(&thumb);
+    head.append(&head_cap("Title", Some(LibrarySort::Title), sort, asc, -1, sender));
+    for col in ListCol::ALL {
+        if !cols.get(col) {
+            continue;
+        }
+        head.append(&head_cap(
+            col.label(),
+            col.sort(),
+            sort,
+            asc,
+            col.width(),
+            sender,
+        ));
+    }
+    let more = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    more.set_size_request(32, -1);
+    head.append(&more);
+    head
+}
+
+/// One caption: a flat button with an arrow when it is the sort in
+/// force, a plain label when the column cannot order the wall.
+/// `width` below zero means the flexible column.
+fn head_cap(
+    label: &str,
+    key: Option<LibrarySort>,
+    sort: LibrarySort,
+    asc: bool,
+    width: i32,
+    sender: &ComponentSender<AllBooksModel>,
+) -> gtk::Widget {
+    match key {
+        Some(key) => {
+            let sorted = key == sort;
+            let btn = gtk::Button::new();
+            btn.add_css_class("kalam-list-cap");
+            if sorted {
+                btn.add_css_class("sorted");
+            }
+            let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+            row.set_halign(gtk::Align::Start);
+            row.set_valign(gtk::Align::Center);
+            row.append(&gtk::Label::new(Some(label)));
+            if sorted {
+                let arrow = gtk::Image::from_icon_name(if asc {
+                    "pan-up-symbolic"
+                } else {
+                    "pan-down-symbolic"
+                });
+                arrow.set_pixel_size(12);
+                row.append(&arrow);
+            }
+            btn.set_child(Some(&row));
+            if width < 0 {
+                btn.set_hexpand(true);
+            } else {
+                btn.set_size_request(width, -1);
+            }
+            btn.set_tooltip_text(Some("Sort by this column"));
+            let s = sender.clone();
+            btn.connect_clicked(move |_| {
+                s.input(AllBooksMsg::SortColumn(key));
+            });
+            btn.upcast::<gtk::Widget>()
+        }
+        None => {
+            let label = list_meta(label);
+            label.add_css_class("kalam-list-cap");
+            if width >= 0 {
+                label.set_size_request(width, -1);
+            }
+            label.upcast::<gtk::Widget>()
+        }
+    }
+}
+
+/// §50's rows into the list box: one 64px row per book, hairline
+/// above, the selection circle leading when selection mode stands.
+fn build_list_rows(
+    list: &gtk::Box,
+    books: &[Book],
+    cols: &ListCols,
+    selection_mode: bool,
+    selected_books: &HashSet<i64>,
+    sender: &ComponentSender<AllBooksModel>,
+) {
+    for book in books {
+        list.append(&list_row(
+            book,
+            cols,
+            selection_mode,
+            selected_books.contains(&book.id),
+            sender,
+        ));
+    }
+}
+
+/// One §50 row: 36 thumbnail, flexible title over its author, then
+/// the standing columns at their fixed widths, then the 32 ⋯ that
+/// raises the float. Click opens the book; in selection mode the
+/// same click picks the row instead.
+fn list_row(
+    book: &Book,
+    cols: &ListCols,
+    selection_mode: bool,
+    is_selected: bool,
+    sender: &ComponentSender<AllBooksModel>,
+) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    row.add_css_class("kalam-list-row");
+
+    if selection_mode {
+        let circle = select_circle(is_selected);
+        circle.set_valign(gtk::Align::Center);
+        row.append(&circle);
+    }
+
+    let cover = cover_widget_deferred(book.cover_path.as_deref(), 36, 50);
+    cover.add_css_class("kalam-list-thumb");
+    cover.set_valign(gtk::Align::Center);
+    row.append(&cover);
+
+    let title_col = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    title_col.set_hexpand(true);
+    title_col.set_valign(gtk::Align::Center);
+    let title = gtk::Label::new(Some(&book.title));
+    title.add_css_class("kalam-list-title");
+    title.set_halign(gtk::Align::Start);
+    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    title_col.append(&title);
+    let authors = book.authors.trim();
+    if !authors.is_empty() {
+        let by = list_meta(authors);
+        by.set_valign(gtk::Align::Center);
+        title_col.append(&by);
+    }
+    row.append(&title_col);
+
+    for col in ListCol::ALL {
+        if !cols.get(col) {
+            continue;
+        }
+        let cell = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        cell.set_size_request(col.width(), -1);
+        cell.set_valign(gtk::Align::Center);
+        match col {
+            ListCol::Series => {
+                cell.append(&list_text(
+                    &book.series_display().unwrap_or_else(|| "—".to_string()),
+                ));
+            }
+            ListCol::Format => {
+                cell.append(&list_text(book.format.as_str()));
+            }
+            ListCol::Progress => {
+                if book.progress >= 100 {
+                    let tick = finished_tick(18);
+                    tick.set_valign(gtk::Align::Center);
+                    cell.append(&tick);
+                    cell.append(&list_meta("Read"));
+                } else if book.progress == 0 {
+                    cell.append(&list_meta("Unread"));
+                } else {
+                    let track = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                    track.add_css_class("kalam-cover-progress");
+                    track.set_size_request(72, 3);
+                    track.set_valign(gtk::Align::Center);
+                    let fill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                    fill.add_css_class("kalam-cover-progress-fill");
+                    fill.set_size_request((72 * book.progress as i32 / 100).max(3), 3);
+                    track.append(&fill);
+                    cell.append(&track);
+                    cell.append(&list_meta(&format!("{}%", book.progress)));
+                }
+            }
+            ListCol::Rating => match book.rating_stars() {
+                Some(stars) => {
+                    let star = gtk::Image::from_icon_name("starred-symbolic");
+                    star.add_css_class("kalam-list-star");
+                    star.set_pixel_size(12);
+                    star.set_valign(gtk::Align::Center);
+                    cell.append(&star);
+                    cell.append(&list_meta(&format!("{stars:.1}")));
+                }
+                None => {
+                    cell.append(&list_meta("—"));
+                }
+            },
+            ListCol::Added => {
+                cell.append(&list_meta(&fmt_day(&book.added_at)));
+            }
+            ListCol::LastRead => match book.last_opened_at.as_deref() {
+                Some(stamp) => {
+                    cell.append(&list_meta(&fmt_day(stamp)));
+                }
+                None => {
+                    cell.append(&list_meta("—"));
+                }
+            },
+        }
+        row.append(&cell);
+    }
+
+    let more = gtk::Button::new();
+    more.add_css_class("kalam-list-more");
+    more.set_icon_name("view-more-symbolic");
+    more.set_size_request(32, 32);
+    more.set_valign(gtk::Align::Center);
+    more.set_tooltip_text(Some("Open the float"));
+    let id = book.id;
+    let out = sender.output_sender().clone();
+    more.connect_clicked(move |_| {
+        let _ = out.send(AllBooksOut::OpenBookDialog { book_id: id });
+    });
+    row.append(&more);
+
+    // The row's own gesture: open the book, or pick the row while
+    // selection mode stands. A comic row opens its series, exactly
+    // as its card does on the grid.
+    let is_comic = matches!(
+        book.format,
+        crate::models::BookFormat::Cbz | crate::models::BookFormat::Cbr
+    );
+    let series = book.series.clone();
+    let id = book.id;
+    let inp = sender.clone();
+    let out = sender.output_sender().clone();
+    let gesture = gtk::GestureClick::new();
+    gesture.connect_pressed(move |_, _, _, _| {
+        if selection_mode {
+            inp.input(AllBooksMsg::ToggleSelectBook(id));
+            return;
+        }
+        if is_comic {
+            if let Some(name) = series.clone() {
+                let _ = out.send(AllBooksOut::ComicSeries { series_name: name });
+                return;
+            }
+        }
+        let _ = out.send(AllBooksOut::OpenBook { book_id: id });
+    });
+    row.add_controller(gesture);
+    row.set_tooltip_text(Some(if selection_mode {
+        "Click: pick this book"
+    } else {
+        "Click: open the book · ⋯: the float"
+    }));
+
+    row
+}
+
+/// §50's columns menu, rebuilt on every opening so its ticks can
+/// never disagree with the columns on screen: a 40px tick row per
+/// toggleable column, the locked Title row at 40%, the 48 fade, a
+/// divider, and the accent reset with its Meta hint.
+fn rebuild_columns_menu(
+    menu: &MenuPopover,
+    cols: &ListCols,
+    sender: &ComponentSender<AllBooksModel>,
+) {
+    let list = menu.list();
+    while let Some(child) = list.first_child() {
+        list.remove(&child);
+    }
+    for col in ListCol::ALL {
+        let s = sender.clone();
+        menu.add_check_item(col.label(), cols.get(col), move |on| {
+            let _ = on;
+            s.input(AllBooksMsg::ToggleColumn(col));
+        });
+    }
+    menu.add_unavailable_item_with_chip("Title", "Always shown");
+    let fade = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    fade.add_css_class("kalam-menu-fade");
+    fade.set_can_target(false);
+    menu.list().append(&fade);
+    menu.add_separator();
+    let s = sender.clone();
+    menu.add_destructive_item_with_hint("Reset to default", "Every column", move || {
+        s.input(AllBooksMsg::ResetColumns);
+    });
 }
 
 /// §49's bulk action bar, built once in init: the count in bold over
@@ -2560,6 +3112,10 @@ fn rebuild_list(
     sender: &ComponentSender<AllBooksModel>,
     geo: GridGeo,
     loading: bool,
+    view: ViewMode,
+    cols: &ListCols,
+    sort: LibrarySort,
+    asc: bool,
 ) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
@@ -2587,18 +3143,29 @@ fn rebuild_list(
         return;
     }
 
+    // §50: the list face. One header, then 64px rows; grouped, the
+    // headings stand over their own runs of rows exactly as they
+    // stand over their grids.
+    if view == ViewMode::List {
+        list.append(&list_header(cols, sort, asc, selection_mode, sender));
+        if group != GroupBy::None {
+            for (key, items) in group_books(books, group) {
+                let head = gtk::Label::new(Some(&format!("{} · {}", key, items.len())));
+                head.add_css_class("kalam-group-head");
+                head.set_halign(gtk::Align::Start);
+                list.append(&head);
+                build_list_rows(list, &items, cols, selection_mode, selected_books, sender);
+            }
+            return;
+        }
+        build_list_rows(list, books, cols, selection_mode, selected_books, sender);
+        return;
+    }
+
     // Decision 167: groups are headings over their own grids, cards
     // inside a group following the sort.
     if group != GroupBy::None {
-        let mut groups: Vec<(String, Vec<Book>)> = Vec::new();
-        for book in books {
-            let key = group_key(book, group);
-            match groups.iter_mut().find(|(k, _)| *k == key) {
-                Some((_, items)) => items.push(book.clone()),
-                None => groups.push((key, vec![book.clone()])),
-            }
-        }
-        for (key, items) in groups {
+        for (key, items) in group_books(books, group) {
             let head = gtk::Label::new(Some(&format!("{} · {}", key, items.len())));
             head.add_css_class("kalam-group-head");
             head.set_halign(gtk::Align::Start);

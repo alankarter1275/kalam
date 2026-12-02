@@ -1245,6 +1245,15 @@ jobs:
           BOOKS=20 OUT=ci-shots-allbooks-select SETTLE=20 ROUTE=all-books \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 ALLBOOKS_ACTION=select \
             docs/ci/screenshot.sh
+      # §50's other face of the wall (B71): the same twenty books as
+      # 64px rows with their header, captions and cells, so the list
+      # gets judged in CI like the grid has been since B64.
+      - name: open all books as a list (light) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-allbooks-list SETTLE=20 ROUTE=all-books \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 ALLBOOKS_ACTION=list \
+            docs/ci/screenshot.sh
       # The §53 empty face: zeros in the masthead and one dashed
       # card. Seeding no books at all is the only honest way to ask
       # for it; if the seed script ever grows a one-book minimum this
@@ -2705,6 +2714,8 @@ jobs:
             "$CILOG_DIR/allbooks-terracotta-dark.png" 2>/dev/null || true
           cp ci-shots-allbooks-select/03-all-books-settled.png \
             "$CILOG_DIR/allbooks-select-terracotta-dark.png" 2>/dev/null || true
+          cp ci-shots-allbooks-list/03-all-books-settled.png \
+            "$CILOG_DIR/allbooks-list-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

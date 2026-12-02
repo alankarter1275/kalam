@@ -5531,6 +5531,7 @@ mod tests {
         });
 
         let ch1 = crate::models::Book {
+            last_opened_at: None,
             id: 1,
             uuid: "uuid-1".to_string(),
             title: "Chapter 1".to_string(),
@@ -5552,6 +5553,7 @@ mod tests {
             file_path: std::path::PathBuf::from("/comics/ch1.cbz"),
         };
         let ch2 = crate::models::Book {
+            last_opened_at: None,
             id: 2,
             uuid: "uuid-2".to_string(),
             title: "Chapter 2".to_string(),

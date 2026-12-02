@@ -100,6 +100,21 @@ impl MenuPopover {
         self.add_action_item(label, None, true, on_select);
     }
 
+    /// A destructive row with a Meta hint at the right edge (§50's
+    /// "Reset to default" and what it restores).
+    pub fn add_destructive_item_with_hint(
+        &self,
+        label: &str,
+        hint: &str,
+        on_select: impl Fn() + 'static,
+    ) {
+        let hint_label = gtk::Label::new(Some(hint));
+        hint_label.add_css_class("kalam-ui-menu-hint");
+        hint_label.set_halign(gtk::Align::End);
+        hint_label.set_valign(gtk::Align::Center);
+        self.add_action_item(label, Some(hint_label.upcast::<gtk::Widget>()), true, on_select);
+    }
+
     /// Add an action row with a §13 key chip at the right edge
     /// (decision 164's import rows).
     pub fn add_item_with_key(&self, label: &str, key: &str, on_select: impl Fn() + 'static) {

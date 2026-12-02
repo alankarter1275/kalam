@@ -279,25 +279,23 @@ const ROW_SPACING: u32 = 16;
 /// instead, so the tooltip never promises a gesture the page does not offer.
 pub const CLICK_HINT_LIBRARY: &str = "Click: float · Ctrl+click: full page";
 
-/// The side of §48's finished double tick: 20px square.
-const FINISHED_TICK_BOX: i32 = 20;
-
-/// §48's finished mark, drawn: a 20px double tick with a 1.8 stroke
-/// in `accent` and no background. Cairo rather than type, because a
-/// "✓✓" label is a text glyph wearing an icon's clothes (§0) and no
-/// symbolic icon in the theme is a double tick. The accent comes
+/// §48's finished mark, drawn: a double tick with a 1.8 stroke in
+/// `accent` and no background, in a `box_px` square — 20 on a cover
+/// card, 18 in a §50 progress cell. Cairo rather than type, because
+/// a "✓✓" label is a text glyph wearing an icon's clothes (§0) and
+/// no symbolic icon in the theme is a double tick. The accent comes
 /// from the token probe (`paint.rs`), so the mark follows every
 /// palette without a colour of its own.
-fn finished_double_tick() -> gtk::Box {
+pub fn finished_tick(box_px: i32) -> gtk::Box {
     use super::paint::{color_probe, probe_color, set_source};
 
     let accent_probe = color_probe("kalam-ui-token-accent");
     let probe_in_tree = accent_probe.clone();
     let area = gtk::DrawingArea::new();
     area.add_css_class("kalam-cover-finished");
-    area.set_content_width(FINISHED_TICK_BOX);
-    area.set_content_height(FINISHED_TICK_BOX);
-    area.set_size_request(FINISHED_TICK_BOX, FINISHED_TICK_BOX);
+    area.set_content_width(box_px);
+    area.set_content_height(box_px);
+    area.set_size_request(box_px, box_px);
     area.set_can_target(false);
     area.set_draw_func(move |_area, cr, width, height| {
         if width <= 0 || height <= 0 {
@@ -322,11 +320,28 @@ fn finished_double_tick() -> gtk::Box {
     // The probe rides along inside the returned box: it has to be in
     // the tree for its colour to resolve, and it stays invisible.
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.set_size_request(FINISHED_TICK_BOX, FINISHED_TICK_BOX);
+    root.set_size_request(box_px, box_px);
     root.set_can_target(false);
     root.append(&area);
     root.append(&probe_in_tree);
     root
+}
+
+/// §48's selection circle: a white ring with no fill; selected, the
+/// accent fill with a drawn white tick. Shared by the cover card and
+/// the §50 list row so one selection wears one circle.
+pub fn select_circle(on: bool) -> gtk::Box {
+    let circle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    circle.add_css_class("kalam-select-circle");
+    if on {
+        circle.add_css_class("on");
+        let tick = gtk::Image::from_icon_name("object-select-symbolic");
+        tick.add_css_class("kalam-select-circle-tick");
+        tick.set_pixel_size(12);
+        circle.append(&tick);
+    }
+    circle.set_can_target(false);
+    circle
 }
 
 /// One bookshelf card: fixed cover + title + author underneath.
@@ -373,7 +388,7 @@ pub fn build_book_card(
     overlay.add_overlay(&chip);
 
     if book.progress >= 100 {
-        let tick = finished_double_tick();
+        let tick = finished_tick(20);
         tick.set_halign(gtk::Align::End);
         tick.set_valign(gtk::Align::End);
         tick.set_margin_end(8);
@@ -546,22 +561,14 @@ pub fn build_book_card_selectable(
 ) -> gtk::Box {
     let card = build_book_card(book, CLICK_HINT_LIBRARY, geo, on_full, on_float);
 
-    let circle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    circle.add_css_class("kalam-select-circle");
+    let circle = select_circle(is_selected);
     if is_selected {
-        circle.add_css_class("on");
-        // Drawn tick, not a text glyph (§0).
-        let tick = gtk::Image::from_icon_name("object-select-symbolic");
-        tick.add_css_class("kalam-select-circle-tick");
-        tick.set_pixel_size(12);
-        circle.append(&tick);
         card.add_css_class("kalam-card-selected");
     }
     circle.set_halign(gtk::Align::Start);
     circle.set_valign(gtk::Align::Start);
     circle.set_margin_start(8);
     circle.set_margin_top(8);
-    circle.set_can_target(false);
 
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&card));

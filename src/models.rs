@@ -326,6 +326,9 @@ pub struct Book {
     pub file_hash: String,
     pub cover_name: Option<String>,
     pub added_at: String,
+    /// When the book was last opened, if ever. The §50 list's
+    /// "Last read" column; `None` is "never", never a guess.
+    pub last_opened_at: Option<String>,
     pub progress: u8,
     /// 0..=10 half-stars; 0 means unrated.
     pub rating: u8,

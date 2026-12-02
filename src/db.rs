@@ -2971,7 +2971,7 @@ pub(crate) const BOOK_COLUMNS: &str =
     "books.id, books.uuid, books.title, books.authors, books.series, \
      books.description, books.format, books.file_name, books.file_hash, books.cover_name, \
      books.added_at, books.progress, books.rating, books.publisher, books.published, \
-     books.series_index";
+     books.series_index, books.last_opened_at";
 
 /// Sessions longer than this are almost certainly an idle window.
 const MAX_SESSION_SECONDS: i64 = 6 * 60 * 60;
@@ -3343,6 +3343,7 @@ fn row_to_book(row: &rusqlite::Row<'_>) -> rusqlite::Result<Book> {
         publisher: row.get::<_, String>(13).unwrap_or_default(),
         published: row.get::<_, String>(14).unwrap_or_default(),
         series_index: row.get::<_, f64>(15).unwrap_or(0.0) as f32,
+        last_opened_at: row.get::<_, Option<String>>(16).unwrap_or(None),
         tags: Vec::new(),
         cover_path: None,
         file_path: PathBuf::new(),

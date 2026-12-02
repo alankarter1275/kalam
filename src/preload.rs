@@ -366,6 +366,7 @@ mod tests {
     /// `Book` has no `Default`, so spell one out once.
     fn book_with_cover(id: i64, cover: Option<PathBuf>) -> crate::models::Book {
         crate::models::Book {
+            last_opened_at: None,
             id,
             uuid: String::new(),
             title: String::new(),

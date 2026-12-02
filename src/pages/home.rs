@@ -709,7 +709,12 @@ impl Component for HomePageModel {
             // callback is an Fn closure, so the eval closure may not
             // move the captured flag out of it (E0507).
             let eval_idle_alive = alive.clone();
-            let eval = move || {
+            let eval_holder: std::rc::Rc<
+                std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>>,
+            > = std::rc::Rc::new(std::cell::RefCell::new(None));
+            let eval = {
+                let eval_holder = eval_holder.clone();
+                move || {
                 // The shell scroller outlives this page: when the
                 // shell swaps routes the orphaned adjustment keeps
                 // changing under us, so a root with no parent means
@@ -746,11 +751,40 @@ impl Component for HomePageModel {
                         }
                         fit_sender.input(HomeMsg::Fit(next));
                     });
+                    // And queue our own next beat (B62). A repaint
+                    // the height does not answer leaves this
+                    // adjustment untouched -- compressing the
+                    // shorter of the two columns takes nothing off
+                    // the page -- and a walk whose prediction missed
+                    // would then stand still mid-ladder, scrollable,
+                    // until something else shook the fold (a tab
+                    // change did, on the owner's machine). The beat
+                    // re-measures whether or not the fold moved; the
+                    // holder breaks the closure's self-reference, and
+                    // the borrow ends before the call so a beat that
+                    // schedules a beat does not double-borrow.
+                    let beat_holder = eval_holder.clone();
+                    let beat_alive = eval_idle_alive.clone();
+                    gtk::glib::timeout_add_local_once(
+                        std::time::Duration::from_millis(150),
+                        move || {
+                            if !beat_alive.get() {
+                                return;
+                            }
+                            let beat = beat_holder.borrow().clone();
+                            if let Some(beat) = beat {
+                                beat();
+                            }
+                        },
+                    );
+                }
                 }
             };
-            let eval_signal = eval.clone();
+            let eval_rc: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(eval);
+            *eval_holder.borrow_mut() = Some(eval_rc.clone());
+            let eval_signal = eval_rc.clone();
             adj.connect_changed(move |_| eval_signal());
-            eval();
+            eval_rc();
         });
 
         let widgets = view_output!();

@@ -548,14 +548,14 @@ fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::
                 "[probe-mylib] step={step} scroller w={} hadj upper={} page={}",
                 sc.width(),
                 hadj.upper(),
-                hadj.page()
+                hadj.page_size()
             );
-            let (rmin, rnat) = row.measure(gtk::Orientation::Horizontal, -1);
+            let (rmin, rnat, _, _) = row.measure(gtk::Orientation::Horizontal, -1);
             eprintln!("[probe-mylib] step={step} row w={} min={rmin} nat={rnat}", row.width());
             let mut idx = 0;
             let mut child = row.first_child();
             while let Some(c) = child {
-                let (mn, nt) = c.measure(gtk::Orientation::Horizontal, -1);
+                let (mn, nt, _, _) = c.measure(gtk::Orientation::Horizontal, -1);
                 eprintln!(
                     "[probe-mylib] step={step} child[{idx}] w={} min={mn} nat={nt}",
                     c.width()
@@ -563,7 +563,7 @@ fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::
                 let mut jdx = 0;
                 let mut grand = c.first_child();
                 while let Some(g) = grand {
-                    let (gmn, gnt) = g.measure(gtk::Orientation::Horizontal, -1);
+                    let (gmn, gnt, _, _) = g.measure(gtk::Orientation::Horizontal, -1);
                     let txt = g
                         .downcast_ref::<gtk::Label>()
                         .map(|l| l.text().chars().take(18).collect::<String>())

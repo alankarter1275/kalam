@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 4874ead..f59a64a 100644
+index a3fc915..69f23a4 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,10 +1,10 @@
@@ -30,7 +30,7 @@ index 4874ead..f59a64a 100644
      GridGeo,
  };
  use crate::widgets::chip::{filter_chip, ChipSize};
-@@ -1213,7 +1213,12 @@ impl Component for AllBooksModel {
+@@ -1207,7 +1207,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -44,7 +44,7 @@ index 4874ead..f59a64a 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -1879,9 +1884,7 @@ impl AllBooksModel {
+@@ -1901,9 +1906,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -55,7 +55,7 @@ index 4874ead..f59a64a 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2072,14 +2075,13 @@ fn shelves_menu(
+@@ -2172,14 +2175,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -77,7 +77,7 @@ index 4874ead..f59a64a 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2186,9 +2188,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2286,9 +2288,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -95,7 +95,7 @@ index 4874ead..f59a64a 100644
              }
          }
      };
-@@ -2278,10 +2285,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2378,10 +2385,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
      let bytes = s.trim_start_matches('#');
 -    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
 (truncated: 50 further diff lines not committed)
---- run 46970717527 ---
+--- run 46975154332 ---

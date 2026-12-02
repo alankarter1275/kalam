@@ -3943,7 +3943,7 @@ mod tests {
 
         // Filter by author
         let res = svc.all_books(
-            SortKey::Title,
+            LibrarySort::Title,
             true,
             "author:Herbert");
         assert_eq!(res.books.len(), 1);
@@ -3951,14 +3951,14 @@ mod tests {
 
         // Filter by status
         let res = svc.all_books(
-            SortKey::Title,
+            LibrarySort::Title,
             true,
             "status:finished");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Dune");
 
         let res = svc.all_books(
-            SortKey::Title,
+            LibrarySort::Title,
             true,
             "status:unread");
         assert_eq!(res.books.len(), 1);
@@ -3966,7 +3966,7 @@ mod tests {
 
         // Filter by rating
         let res = svc.all_books(
-            SortKey::Title,
+            LibrarySort::Title,
             true,
             "rating:>4");
         assert_eq!(res.books.len(), 1);
@@ -3974,7 +3974,7 @@ mod tests {
 
         // Combined filter
         let res = svc.all_books(
-            SortKey::Title,
+            LibrarySort::Title,
             true,
             "tag:fantasy author:Sanderson status:unread rating:>=5",
         );

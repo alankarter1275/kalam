@@ -568,6 +568,15 @@ impl Component for AllBooksModel {
                     set_always_show_arrow: false,
                 },
 
+                // The badge is named here so the widgets struct owns
+                // it; init reparents it into the Filter button's
+                // custom child, where §17 puts a count.
+                #[name = "filter_badge"]
+                gtk::Label {
+                    add_css_class: "kalam-ui-count-badge",
+                    set_visible: false,
+                },
+
                 gtk::Box {
                     set_hexpand: true,
                 },
@@ -763,12 +772,8 @@ impl Component for AllBooksModel {
 
         let filter_child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         filter_child.append(&gtk::Label::new(Some("Filter")));
-        let filter_badge = gtk::Label::new(None);
-        filter_badge.add_css_class("kalam-ui-count-badge");
-        filter_badge.set_visible(false);
-        filter_child.append(&filter_badge);
         widgets.filter_btn.set_child(Some(&filter_child));
-        widgets.filter_badge = filter_badge;
+        filter_child.append(&widgets.filter_badge);
 
         // The §43 dropdown fields: single-check lists, rebuilt onto
         // their buttons whenever the choice moves so the tick stands

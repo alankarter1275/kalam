@@ -538,6 +538,7 @@ pub fn build_book_card_selectable(
 
 fn build_windowed_grid_selectable(
     books: &[Book],
+    geo: GridGeo,
     is_selected: impl Fn(i64) -> bool + Clone + 'static,
     on_full: impl Fn(i64) + Clone + 'static,
     on_float: impl Fn(i64) + Clone + 'static,
@@ -653,6 +654,253 @@ fn build_windowed_grid_selectable(
             s2(adj.value(), adj.page_size());
         });
     });
+
+    shell
+}
+
+fn build_windowed_grid(
+    books: &[Book],
+    click_hint: &'static str,
+    geo: GridGeo,
+    on_full: impl Fn(i64) + Clone + 'static,
+    on_float: impl Fn(i64) + Clone + 'static,
+) -> gtk::Box {
+    let grid = gtk::Fixed::new();
+    grid.set_halign(gtk::Align::Start);
+    grid.set_valign(gtk::Align::Start);
+    grid.set_hexpand(false);
+    grid.set_vexpand(false);
+    grid.add_css_class("kalam-book-grid");
+
+    let shell = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    shell.set_halign(gtk::Align::Fill);
+    shell.set_valign(gtk::Align::Start);
+    shell.set_hexpand(true);
+    shell.set_vexpand(false);
+    shell.add_css_class("kalam-book-grid-shell");
+
+    crate::timing::span("grid_build");
+
+    let total_rows = geo.row_count(books.len());
+
+    // Ask for the exact size the full grid would occupy, once, from the book
+    // count alone. Nothing here depends on which cards are mounted, so the
+    // scrollbar cannot change length while scrolling.
+    if total_rows > 0 {
+        grid.set_size_request(geo.full_width(), geo.grid_height(books.len()));
+    }
+
+    // Cards currently in the grid, by book index, so a scroll can tell what to
+    // add and what to remove without rebuilding everything.
+    let mounted: Rc<RefCell<HashMap<usize, gtk::Box>>> = Rc::new(RefCell::new(HashMap::new()));
+
+    let books_owned: Rc<Vec<Book>> = Rc::new(books.to_vec());
+
+    // One closure does all the work: given a scroll position, make the grid
+    // hold exactly the cards for the visible rows.
+    let sync: Rc<dyn Fn(f64, f64)> = {
+        let grid = grid.clone();
+        let mounted = mounted.clone();
+        let books = books_owned.clone();
+        let on_full = on_full.clone();
+        let on_float = on_float.clone();
+        Rc::new(move |scroll_top: f64, viewport_h: f64| {
+            let (first, last) = visible_rows(scroll_top, viewport_h, total_rows, geo.row_pitch());
+            if last < first {
+                return;
+            }
+
+            let want_from = (first as usize) * geo.cols as usize;
+            let want_to = (((last + 1) as usize) * geo.cols as usize).min(books.len());
+
+            let mut mounted = mounted.borrow_mut();
+
+            // Remove cards that scrolled out. This is what frees the cover
+            // images: dropping the card drops the only remaining hold on the
+            // texture once the cache has evicted it.
+            mounted.retain(|&i, cell| {
+                if i >= want_from && i < want_to {
+                    return true;
+                }
+                grid.remove(cell);
+                false
+            });
+
+            // Add the ones that scrolled in.
+            let mut added = Vec::new();
+            for i in want_from..want_to {
+                if mounted.contains_key(&i) {
+                    continue;
+                }
+                let book = &books[i];
+                let id = book.id;
+                let f1 = on_full.clone();
+                let f2 = on_float.clone();
+                let card = build_book_card(book, click_hint, geo, move || f1(id), move || f2(id));
+
+                let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
+                cell.set_size_request(geo.card_w, geo.card_h);
+                cell.set_hexpand(false);
+                cell.set_vexpand(false);
+                cell.set_halign(gtk::Align::Start);
+                cell.append(&card);
+
+                let (x, y) = geo.card_position(i);
+                grid.put(&cell, x as f64, y as f64);
+                mounted.insert(i, cell);
+                added.push(i);
+            }
+
+            // Decode covers for what we just mounted, nearest first. Only the
+            // new arrivals -- re-warming the whole library on every scroll
+            // step is the cost this change exists to remove.
+            if let Some(&start) = added.first() {
+                let slice_end = (want_to).min(books.len());
+                crate::preload::warm_books(&books[start..slice_end], 0, geo.cover_w, geo.cover_h);
+            }
+        })
+    };
+
+    // First fill. The real viewport height is unknown until GTK lays out, so
+    // `visible_rows` assumes a sensible window; the scroll handler corrects it
+    // as soon as there is a real measurement.
+    sync(0.0, 0.0);
+
+    shell.append(&grid);
+    crate::timing::span_end("grid_build");
+    crate::timing::note("grid_cards", mounted.borrow().len());
+    crate::timing::note("grid_cards_total", books.len());
+
+    drop_dead_pending_frames();
+
+    // Follow the page's own scrollbar. The grid is several levels below the
+    // ScrolledWindow, so we walk up to find it rather than requiring the pages
+    // to pass it in -- that keeps this a drop-in replacement for the old grid
+    // and means the three call sites do not change at all.
+    let sync_for_map = sync.clone();
+    shell.connect_map(move |shell| {
+        let Some(scroller) = enclosing_scroller(shell) else {
+            return;
+        };
+        let adj = scroller.vadjustment();
+
+        // Sync once now that there are real measurements...
+        sync_for_map(adj.value(), adj.page_size());
+
+        // ...and on every scroll after that.
+        let s = sync_for_map.clone();
+        adj.connect_value_changed(move |adj| {
+            s(adj.value(), adj.page_size());
+        });
+
+        // The viewport height changes when the window is resized, which
+        // changes how many rows are visible.
+        let s2 = sync_for_map.clone();
+        adj.connect_page_size_notify(move |adj| {
+            s2(adj.value(), adj.page_size());
+        });
+    });
+
+    shell
+}
+
+/// Walk up the widget tree to the `ScrolledWindow` this grid lives in.
+///
+/// The grid sits four levels deep (scroller > content host > page > list box >
+/// grid), and the depth differs between the three pages that use it. Walking
+/// up is what lets this stay a drop-in replacement.
+fn enclosing_scroller(widget: &impl IsA<gtk::Widget>) -> Option<gtk::ScrolledWindow> {
+    let mut node = widget.as_ref().parent();
+    while let Some(w) = node {
+        if let Ok(scroller) = w.clone().downcast::<gtk::ScrolledWindow>() {
+            return Some(scroller);
+        }
+        node = w.parent();
+    }
+    None
+}
+
+/// Uniform grid of fixed-size cards (same cell width for every book).
+pub fn build_book_grid(
+    books: &[Book],
+    geo: GridGeo,
+    on_full: impl Fn(i64) + Clone + 'static,
+    on_float: impl Fn(i64) + Clone + 'static,
+) -> gtk::Box {
+    build_book_grid_hinted(books, CLICK_HINT_LIBRARY, geo, on_full, on_float)
+}
+
+fn build_book_grid_hinted(
+    books: &[Book],
+    click_hint: &'static str,
+    geo: GridGeo,
+    on_full: impl Fn(i64) + Clone + 'static,
+    on_float: impl Fn(i64) + Clone + 'static,
+) -> gtk::Box {
+    // A0 step 6: build only the rows on screen. Same layout, same scrollbar --
+    // see `build_windowed_grid`. `KALAM_NO_WINDOWED_GRID=1` restores the old
+    // build-every-card behaviour.
+    if windowed_grid_enabled() {
+        return build_windowed_grid(books, click_hint, geo, on_full, on_float);
+    }
+
+    // GtkGrid with homogeneous columns = true grid view.
+    let grid = gtk::Grid::new();
+    grid.set_column_spacing(COL_SPACING);
+    grid.set_row_spacing(ROW_SPACING);
+    grid.set_column_homogeneous(true);
+    grid.set_row_homogeneous(false);
+    grid.set_halign(gtk::Align::Start);
+    grid.set_valign(gtk::Align::Start);
+    grid.set_hexpand(true);
+    grid.set_vexpand(false);
+    grid.add_css_class("kalam-book-grid");
+
+    // Shell keeps the whole grid from being stretched by the parent but allows fill.
+    let shell = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    shell.set_halign(gtk::Align::Fill);
+    shell.set_valign(gtk::Align::Start);
+    shell.set_hexpand(true);
+    shell.set_vexpand(false);
+    shell.add_css_class("kalam-book-grid-shell");
+
+    // A0 step 5: the number that says whether deferring the covers worked.
+    // Before, this loop decoded every cover before it could return.
+    crate::timing::span("grid_build");
+
+    for (i, book) in books.iter().enumerate() {
+        let id = book.id;
+        let f1 = on_full.clone();
+        let f2 = on_float.clone();
+        let card = build_book_card(book, click_hint, geo, move || f1(id), move || f2(id));
+
+        // Cell wrapper enforces CARD_W so Grid homogeneous cells stay equal.
+        let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        cell.set_size_request(geo.card_w, geo.card_h);
+        cell.set_hexpand(false);
+        cell.set_vexpand(false);
+        cell.set_halign(gtk::Align::Start);
+        cell.append(&card);
+
+        let col = (i as i32) % geo.cols;
+        let row = (i as i32) / geo.cols;
+        grid.attach(&cell, col, row, 1, 1);
+    }
+
+    shell.append(&grid);
+    crate::timing::span_end("grid_build");
+    crate::timing::note("grid_cards", books.len());
+
+    // Frames from pages that have since been destroyed. Covers that never
+    // decode -- a missing or corrupt file -- are never swapped, so without
+    // this their entries would accumulate for the life of the process.
+    drop_dead_pending_frames();
+
+    // Every card above is showing a placeholder. Start decoding, nearest
+    // first, so the top of the grid fills in while the user is still looking
+    // at it. This calls back into `cache_decoded_cover`, which swaps each
+    // image into its frame as it lands.
+    crate::preload::warm_books(books, 0, geo.cover_w, geo.cover_h);
 
     shell
 }

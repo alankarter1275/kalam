@@ -1,5 +1,5 @@
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 11b8031..cbc93a8 100644
+index e20fcd3..2b2a721 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,18 +1,18 @@
@@ -24,7 +24,7 @@ index 11b8031..cbc93a8 100644
  use gtk::prelude::*;
  use relm4::prelude::*;
  use std::collections::HashSet;
-@@ -1492,13 +1492,11 @@ impl Component for AllBooksModel {
+@@ -1490,13 +1490,11 @@ impl Component for AllBooksModel {
          }
  
          widgets.selection_bar.set_visible(self.selection_mode);
@@ -43,7 +43,7 @@ index 11b8031..cbc93a8 100644
          // The badge lives in the Filter button's custom child, so it
          // is refreshed here rather than by a watch in the view macro.
          let count = self.filter_count();
-@@ -1520,7 +1518,11 @@ impl Component for AllBooksModel {
+@@ -1518,7 +1516,11 @@ impl Component for AllBooksModel {
              let head = gtk::Label::new(Some(&format!(
                  "In book text · {} match{}",
                  self.content_total_matches,
@@ -56,7 +56,7 @@ index 11b8031..cbc93a8 100644
              )));
              head.add_css_class("kalam-group-head");
              head.set_halign(gtk::Align::Start);
-@@ -1695,16 +1697,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
+@@ -1693,16 +1695,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
              crate::models::BookFormat::Other => "Other",
          }
          .to_string(),
@@ -80,7 +80,7 @@ index 11b8031..cbc93a8 100644
      }
  }
  
-@@ -1756,11 +1756,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
+@@ -1754,11 +1754,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
  
  /// The active filters as chips with an × under the search bar, plus
  /// the accent Clear filters link (decision 168).
@@ -93,7 +93,7 @@ index 11b8031..cbc93a8 100644
      while let Some(child) = row.first_child() {
          row.remove(&child);
      }
-@@ -2040,11 +2036,6 @@ fn append_content_results(
+@@ -2038,11 +2034,6 @@ fn append_content_results(
      model: &AllBooksModel,
      sender: &ComponentSender<AllBooksModel>,
  ) {
@@ -390,4 +390,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46835836813 ---
+--- run 46836195405 ---

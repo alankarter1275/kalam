@@ -1,7 +1,7 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-pdf-pages-edit-drag-dark settle=20 output=1600x1000
 config home: /home/runner/work/kalam/kalam/ci-shots-pdf-pages-edit-drag-dark/config-home
-binary: 75076304 bytes
+binary: 75076368 bytes
 
 === seeding 20 books ===
 pdf fixture: book 21 (route pdf-read-21, normal)
@@ -9,7 +9,7 @@ seed-library: 21 books, 19 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.8564.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.8572.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -47,77 +47,79 @@ navigation: OK -- the images below are 'pdf-read-21'
 
 === timing lines from the app ===
   [timing] startup_fonts           4.1 ms
-  [timing] startup_gtk_init       77.1 ms
-  [timing] startup_splash_show      1.8 ms
+  [timing] startup_gtk_init       77.5 ms
+  [timing] startup_splash_show      1.7 ms
   [timing] icons_write             0.2 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.4 ms
-  [timing] startup_splash_pump    122.2 ms
+  [timing] icons_init              0.3 ms
+  [timing] startup_splash_pump    121.9 ms
   [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open        13.0 ms
-  [timing] startup_theme         102.2 ms
-  [timing] pre_run               321.1 ms
-  [timing] route_open:home        35.2 ms
-  [timing] startup_first_page     35.2 ms
-  [timing] service_home            0.7 ms
-  [timing] init_done             375.6 ms
-  [timing] window_shown          378.5 ms
+  [timing] startup_db_open        13.1 ms
+  [timing] startup_theme         100.8 ms
+  [timing] pre_run               319.7 ms
+  [timing] route_open:home        34.3 ms
+  [timing] startup_first_page     34.3 ms
+  [timing] service_home            0.8 ms
+  [timing] init_done             374.0 ms
+  [timing] window_shown          377.0 ms
   [timing] covers_queued             5
-  [timing] home_fill              11.4 ms
+  [timing] home_fill              11.5 ms
   [timing] page_cache_miss           1
-  [timing] route_open:pdf_reader     23.5 ms
-  [timing] pdf_open_doc            1.0 ms
+  [timing] route_open:pdf_reader     17.1 ms
+  [timing] pdf_open_doc            1.8 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
-  [timing] pdf_open_total         14.6 ms
-  [timing] covers_land             0.1 ms
+  [timing] pdf_open_total         14.9 ms
   [timing] covers_decoded            5
   [timing] covers_thumb              4
   [timing] covers_full               1
-  [timing] covers_decode          47.2 ms
-  [timing] covers_decode_max      22.0 ms
+  [timing] covers_decode          50.0 ms
+  [timing] covers_decode_max      15.9 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    438.8 ms
-  [timing] frame_after:startup_gtk_init    361.6 ms
-  [timing] frame_after:startup_splash_show    359.7 ms
-  [timing] frame_after:icons_write    355.2 ms
-  [timing] frame_after:icons_theme    355.1 ms
-  [timing] frame_after:icons_init    355.1 ms
-  [timing] frame_after:startup_splash_pump    237.5 ms
-  [timing] frame_after:startup_libraries    237.1 ms
-  [timing] frame_after:startup_db_open    224.1 ms
-  [timing] frame_after:startup_theme    121.9 ms
-  [timing] frame_after:pre_run    121.9 ms
-  [timing] frame_after:route_open:home     86.0 ms
-  [timing] frame_after:startup_first_page     86.0 ms
-  [timing] frame_after:service_home     85.3 ms
-  [timing] frame_after:init_done     67.4 ms
-  [timing] frame_after:window_shown     64.5 ms
-  [timing] frame_after:home_fill     49.7 ms
-  [timing] frame_after:route_open:pdf_reader     25.7 ms
-  [timing] frame_after:pdf_open_doc     23.9 ms
-  [timing] frame_after:covers_land     16.8 ms
-  [timing] frame_after:covers_gap     16.8 ms
-  [timing] frame_after:covers_land     16.6 ms
-  [timing] frame_after:covers_gap     16.6 ms
-  [timing] frame_after:covers_land     16.5 ms
-  [timing] frame_after:pdf_open_total     11.2 ms
-  [timing] frame_after:covers_land      2.4 ms
+  [timing] frame_after:startup_fonts    426.0 ms
+  [timing] frame_after:startup_gtk_init    348.5 ms
+  [timing] frame_after:startup_splash_show    346.7 ms
+  [timing] frame_after:icons_write    342.4 ms
+  [timing] frame_after:icons_theme    342.3 ms
+  [timing] frame_after:icons_init    342.3 ms
+  [timing] frame_after:startup_splash_pump    224.8 ms
+  [timing] frame_after:startup_libraries    224.4 ms
+  [timing] frame_after:startup_db_open    211.3 ms
+  [timing] frame_after:startup_theme    110.5 ms
+  [timing] frame_after:pre_run    110.5 ms
+  [timing] frame_after:route_open:home     75.4 ms
+  [timing] frame_after:startup_first_page     75.4 ms
+  [timing] frame_after:service_home     74.7 ms
+  [timing] frame_after:init_done     56.2 ms
+  [timing] frame_after:window_shown     53.2 ms
+  [timing] frame_after:home_fill     38.1 ms
+  [timing] frame_after:route_open:pdf_reader     20.6 ms
+  [timing] frame_after:pdf_open_doc     18.8 ms
+  [timing] frame_after:covers_land     10.0 ms
+  [timing] frame_after:covers_gap     10.0 ms
+  [timing] frame_after:covers_land      9.8 ms
+  [timing] frame_after:covers_gap      9.8 ms
+  [timing] frame_after:covers_land      9.7 ms
+  [timing] frame_after:pdf_open_total      5.7 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
-  [timing] frame_paint:covers_decode_max     70.8 ms
+  [timing] frame_paint:covers_decode_max     80.4 ms
   [timing] covers_land             0.0 ms
-  [timing] frame_after:covers_land      0.9 ms
-  [timing] frame_paint:covers_land    203.5 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] frame_after:covers_land      0.8 ms
+  [timing] frame_after:covers_gap      0.8 ms
+  [timing] frame_after:covers_land      0.8 ms
+  [timing] frame_paint:covers_land    197.0 ms
   [timing] thumbs_backfilled        19
+  [timing] frame_paint:covers_land    115.3 ms
   [timing] home_focus:resting        1
-  [timing] frame_paint:covers_land    118.5 ms
   [timing] thumbs_backfill_done       19
-  [timing] startup_dicts        2088.7 ms
-  [timing] frame_after:startup_dicts   6975.2 ms
+  [timing] startup_dicts        2057.4 ms
+  [timing] frame_after:startup_dicts   6997.9 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
   (none -- no UI-loop block over ~100 ms was detected)
@@ -138,30 +140,28 @@ navigation: OK -- the images below are 'pdf-read-21'
 
 === app stderr (non-timing lines) ===
   
-  (process:8620): Gtk-WARNING **: 10:11:54.289: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:8628): Gtk-WARNING **: 10:35:44.241: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-dark — applying terracotta-dark for this run (not saved)
-  
-  (process:8620): Gtk-WARNING **: 10:11:54.491: Theme parser error: <data>:10040:5-17: No property named "margin-start"
   kalam: KALAM_ROUTE=pdf-read-21 — navigating
 
 === peak memory ===
-books=20 peak_rss_kb=322668 peak_rss_mb=315
+books=20 peak_rss_kb=341136 peak_rss_mb=333
 
 === shutting down ===
 
 === artifacts ===
   total 460
-  drwxr-xr-x  3 runner runner   4096 Dec  2 10:12 .
-  drwxr-xr-x 25 runner runner   4096 Dec  2 10:11 ..
-  -rw-r--r--  1 runner runner   4745 Dec  2 10:11 01-pdf-read-21.png
-  -rw-r--r--  1 runner runner 156381 Dec  2 10:12 02-pdf-read-21-settling.png
-  -rw-r--r--  1 runner runner 156381 Dec  2 10:12 03-pdf-read-21-settled.png
-  -rw-r--r--  1 runner runner  95246 Dec  2 10:12 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner   4096 Dec  2 10:11 config-home
-  -rw-r--r--  1 runner runner      0 Dec  2 10:11 grim.log
-  -rw-r--r--  1 runner runner   4589 Dec  2 10:12 kalam-home.log
-  -rw-r--r--  1 runner runner   3663 Dec  2 10:12 kalam.log
-  -rw-r--r--  1 runner runner   6611 Dec  2 10:12 report.txt
-  -rw-r--r--  1 runner runner     88 Dec  2 10:11 sway.log
-  -rw-r--r--  1 runner runner   7184 Dec  2 10:11 tree.json
---- run 46856777612 ---
+  drwxr-xr-x  3 runner runner   4096 Dec  2 10:36 .
+  drwxr-xr-x 25 runner runner   4096 Dec  2 10:35 ..
+  -rw-r--r--  1 runner runner   4745 Dec  2 10:35 01-pdf-read-21.png
+  -rw-r--r--  1 runner runner 156381 Dec  2 10:35 02-pdf-read-21-settling.png
+  -rw-r--r--  1 runner runner 156381 Dec  2 10:35 03-pdf-read-21-settled.png
+  -rw-r--r--  1 runner runner  95246 Dec  2 10:36 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner   4096 Dec  2 10:35 config-home
+  -rw-r--r--  1 runner runner      0 Dec  2 10:35 grim.log
+  -rw-r--r--  1 runner runner   4419 Dec  2 10:35 kalam-home.log
+  -rw-r--r--  1 runner runner   3628 Dec  2 10:35 kalam.log
+  -rw-r--r--  1 runner runner   6576 Dec  2 10:36 report.txt
+  -rw-r--r--  1 runner runner     88 Dec  2 10:35 sway.log
+  -rw-r--r--  1 runner runner   7184 Dec  2 10:35 tree.json
+--- run 46860766347 ---

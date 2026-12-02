@@ -1,9 +1,4 @@
-src/pages/library.rs:551:22: [1m[91merror[E0599][0m: no method named `page` found for struct `gtk4::Adjustment` in the current scope
-src/pages/library.rs:553:17: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-src/pages/library.rs:558:21: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-src/pages/library.rs:566:25: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 4 previous errors
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 4 previous errors
+(no lines matched; last 100 lines of output)
 
 === last 80 lines of the raw log ===
 --- system libraries (the agent cannot read Actions logs, and
@@ -45,13 +40,6 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/pages/library.rs:551:22: [1m[91merror[E0599][0m: no method named `page` found for struct `gtk4::Adjustment` in the current scope
-src/pages/library.rs:553:17: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-src/pages/library.rs:558:21: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-src/pages/library.rs:566:25: [1m[91merror[E0308][0m: mismatched types: expected a tuple with 4 elements, found one with 2 elements
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 4 previous errors
-[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 4 previous errors
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m
@@ -70,4 +58,5 @@ src/pages/library.rs:566:25: [1m[91merror[E0308][0m: mismatched types: expect
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
---- run 46797253434 ---
+[1m[92m    Finished[0m `dev` profile [optimized + debuginfo] target(s) in 14.90s
+--- run 46799258927 ---

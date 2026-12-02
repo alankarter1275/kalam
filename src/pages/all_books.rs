@@ -2046,12 +2046,8 @@ fn filter_menu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
     ] {
         let checked = model.filter_status.contains(&status);
         let s = sender.clone();
-        menu.add_check_item(label, checked, move |on| {
-            if on {
-                s.input(AllBooksMsg::ToggleStatus(status));
-            } else {
-                s.input(AllBooksMsg::ToggleStatus(status));
-            }
+        menu.add_check_item(label, checked, move |_| {
+            s.input(AllBooksMsg::ToggleStatus(status));
         });
     }
     menu.add_caption("Format");
@@ -2134,7 +2130,7 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
     {
         let build = build_rows;
         entry.connect_changed(move |entry| {
-            build(&entry.text().to_string());
+            build(entry.text().as_ref());
         });
     }
     sub.list().append(&entry);

@@ -28,8 +28,6 @@ pub enum MenuWidth {
     /// file chooser until that menu is built, so the width waits.
     #[allow(dead_code)]
     Books,
-    /// Search syntax help off the ? button (decision 169).
-    Help,
 }
 
 impl MenuWidth {
@@ -42,7 +40,6 @@ impl MenuWidth {
             Self::Group => 200,
             Self::Shelves => 280,
             Self::Books => 300,
-            Self::Help => 360,
         }
     }
 }

@@ -8,7 +8,7 @@ seed-library: 22 books, 20 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.4870.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.4875.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -31,4 +31,4 @@ settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=5s max=35s stable_max_changed=0.5%
 FATAL: kalam exited during startup. Its output:
---- run 46978840097 ---
+--- run 46981470409 ---

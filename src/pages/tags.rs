@@ -3,7 +3,7 @@
 use crate::db::{Catalog, SortKey};
 use crate::models::Book;
 use crate::service::{LibraryService, TagBooksSnapshot, TagsSnapshot};
-use crate::widgets::book_row::build_book_grid;
+use crate::widgets::book_row::{build_book_grid, GridGeo};
 use gtk::prelude::*;
 use relm4::prelude::*;
 use std::sync::Arc;
@@ -708,6 +708,7 @@ fn rebuild_books(list: &gtk::Box, books: &[Book], sender: &ComponentSender<TagBo
     let cm = std::rc::Rc::new(comics_map);
     let grid = build_book_grid(
         books,
+        GridGeo::standard(),
         move |id| {
             if let Some(Some(ser)) = cm.get(&id) {
                 s1.output(TagBooksOut::ComicSeries {

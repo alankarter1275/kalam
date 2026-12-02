@@ -1298,13 +1298,109 @@ button.kalam-author-photo-refresh:hover {
     background: transparent;
 }
 
+/* §48's hover: a 2px text-2 ring on the cover's own shape — the
+   one hover language B67 established, answered by the card at
+   last (the recording caught covers dead to the pointer). */
 .kalam-book-card:hover .kalam-cover-frame {
-    box-shadow: 0 6px 18px alpha(#000, 0.5);
+    outline: 2px solid @kalam_text_dim;
+    outline-offset: 0;
+}
+
+/* §48: the format chip, bottom-left 6 in: 18 high, card fill, 11
+   bold. */
+.kalam-cover-format-chip {
+    background: @kalam_card;
+    color: @kalam_text;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 0 6px;
+    min-height: 18px;
+}
+
+/* §48: the 32 circle quick action, top-right 6 in, shown on hover
+   and focus by the card's own state flags. */
+.kalam-cover-quick {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 999px;
+    background: @kalam_card;
+    border: 1px solid @kalam_border;
+    color: @kalam_text_dim;
+    padding: 0;
+}
+
+/* §48: the finished double tick — accent, no background, 8 from
+   the bottom-right. */
+.kalam-cover-finished {
+    color: @kalam_accent;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    background: none;
+}
+
+/* §48 over §10: the 3px progress bar, track border, fill accent;
+   an unread book's slot stands transparent so row heights never
+   depend on their books. */
+.kalam-cover-progress {
+    background: @kalam_border;
+    border-radius: 2px;
+    min-height: 3px;
+}
+
+.kalam-cover-progress.idle {
+    opacity: 0;
+}
+
+.kalam-cover-progress-fill {
+    background: @kalam_accent;
+    border-radius: 2px;
+    min-height: 3px;
+}
+
+/* §48: the selection circle — an 18 white ring with no fill;
+   selected, an accent fill with a white tick, and a 2px accent
+   outline standing 2 clear of the cover. */
+.kalam-select-circle {
+    min-width: 18px;
+    min-height: 18px;
+    border-radius: 999px;
+    border: 1.5px solid white;
+    background: transparent;
+}
+
+.kalam-select-circle.on {
+    background: @kalam_accent;
+    border-color: @kalam_accent;
+}
+
+.kalam-select-circle-tick {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kalam-card-selected .kalam-cover-frame {
+    outline: 2px solid @kalam_accent;
+    outline-offset: 2px;
+}
+
+/* §48: skeleton cards while the first query runs. */
+.kalam-skeleton-cover {
+    background: @kalam_border;
+    border-radius: 10px;
+}
+
+.kalam-skeleton-bar {
+    background: @kalam_border;
+    border-radius: 6px;
 }
 
 .kalam-book-card-title {
+    font-family: "Playfair Display", "Literata", Georgia, serif;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: 14px;
     color: @kalam_text;
     min-width: 0;
 }

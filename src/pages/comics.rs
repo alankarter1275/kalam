@@ -4,7 +4,7 @@ use crate::db::{Catalog, SortKey};
 use crate::models::{Book, BookFormat, ComicSeries};
 use crate::pages::all_books::{ask_about_restored, import_summary, spawn_import, ImportTally};
 use crate::service::LibraryService;
-use crate::widgets::book_row::{build_book_grid, cover_widget, cover_widget_deferred};
+use crate::widgets::book_row::{build_book_grid, cover_widget, cover_widget_deferred, GridGeo};
 use gtk::prelude::*;
 use relm4::prelude::*;
 use std::path::PathBuf;
@@ -1019,6 +1019,7 @@ fn rebuild_comics_view(model: &ComicsModel, sender: &ComponentSender<ComicsModel
                 let s_float = sender.clone();
                 let grid = build_book_grid(
                     &model.filtered_standalone,
+                    GridGeo::standard(),
                     move |id| {
                         s_click.input(ComicsMsg::OpenComic(id));
                     },
@@ -1045,6 +1046,7 @@ fn rebuild_comics_view(model: &ComicsModel, sender: &ComponentSender<ComicsModel
                 let s_float = sender.clone();
                 let grid = build_book_grid(
                     &model.filtered_all,
+                    GridGeo::standard(),
                     move |id| {
                         s_click.input(ComicsMsg::OpenComic(id));
                     },

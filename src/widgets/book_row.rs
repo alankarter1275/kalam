@@ -190,23 +190,98 @@ pub fn cache_decoded_cover(decoded: &crate::preload::DecodedCover) {
     }
 }
 
-/// Cover width (px). Height = width × 1.6 (standard ebook portrait).
-pub const COVER_W: i32 = 128;
+/// Cover aspect (design-system §48): height is 1.6 times width.
 pub const COVER_ASPECT: f64 = 1.6;
-pub const COVER_H: i32 = ((COVER_W as f64) * COVER_ASPECT) as i32; // 204
-
-/// Full card width — locked; labels cannot grow past this.
-pub const CARD_W: i32 = COVER_W;
 /// Space reserved under the cover for title (2 lines) + author.
 const TITLE_AREA_H: i32 = 36;
 const AUTHOR_AREA_H: i32 = 18;
-const GAP: i32 = 6;
-pub const CARD_H: i32 = COVER_H + GAP + TITLE_AREA_H + AUTHOR_AREA_H;
+/// The progress bar's slot: 10 of air plus the §10 3px bar. Reserved
+/// on every card, read or not, so a row's height never depends on
+/// which books happen to sit in it.
+const PROGRESS_AREA_H: i32 = 13;
+/// Air between the bar's slot and the title (§48: title 10 below).
+const TITLE_GAP: i32 = 10;
 
-/// Columns in the library grid (uniform cells).
-const GRID_COLS: i32 = 6;
+/// §48's grid geometry, derived from the width the grid actually
+/// got: 4 columns on a narrow window, 8 at 1280, 12 at 1920, and a
+/// cover width that divides the remaining width exactly, so the
+/// grid fills the page edge to margin and no dead zone survives
+/// at the right (the owner's recording, 0:00 onwards).
+#[derive(Clone, Copy, Debug)]
+pub struct GridGeo {
+    pub cols: i32,
+    pub cover_w: i32,
+    pub cover_h: i32,
+    pub card_w: i32,
+    pub card_h: i32,
+}
+
+impl GridGeo {
+    pub fn for_width(w: i32) -> Self {
+        let cols = if w < 700 { 4 } else if w < 1500 { 8 } else { 12 };
+        let cover_w = ((w - (cols - 1) * COL_SPACING as i32) / cols).clamp(96, 220);
+        let cover_h = (cover_w as f64 * COVER_ASPECT) as i32;
+        GridGeo {
+            cols,
+            cover_w,
+            cover_h,
+            card_w: cover_w,
+            card_h: cover_h + PROGRESS_AREA_H + TITLE_GAP + TITLE_AREA_H + AUTHOR_AREA_H,
+        }
+    }
+
+    /// The geometry pages that do not measure themselves get: the
+    /// 1280 window's grid width, which is §48's 132 x 211 cover.
+    pub fn standard() -> Self {
+        Self::for_width(1164)
+    }
+
+    fn row_pitch(&self) -> i32 {
+        self.card_h + ROW_SPACING as i32
+    }
+
+    fn row_count(&self, books: usize) -> i32 {
+        if books == 0 {
+            0
+        } else {
+            books.div_ceil(self.cols as usize) as i32
+        }
+    }
+
+    fn grid_height(&self, books: usize) -> i32 {
+        let rows = self.row_count(books);
+        if rows <= 0 {
+            0
+        } else {
+            rows * self.row_pitch() - ROW_SPACING as i32
+        }
+    }
+
+    fn card_position(&self, index: usize) -> (i32, i32) {
+        let col = (index as i32) % self.cols;
+        let row = (index as i32) / self.cols;
+        (
+            col * (self.card_w + COL_SPACING as i32),
+            row * self.row_pitch(),
+        )
+    }
+
+    fn full_width(&self) -> i32 {
+        self.cols * self.card_w + (self.cols - 1) * COL_SPACING as i32
+    }
+}
+
+/// Cover width (px) at the standard geometry, for callers that only
+/// need a size (preloading, thumbnails).
+pub const COVER_W: i32 = 131;
+pub const COVER_H: i32 = 209;
+
+/// Full card width — locked; labels cannot grow past this.
+pub const CARD_W: i32 = COVER_W;
+pub const CARD_H: i32 = COVER_H + PROGRESS_AREA_H + TITLE_GAP + TITLE_AREA_H + AUTHOR_AREA_H;
+
 const COL_SPACING: u32 = 16;
-const ROW_SPACING: u32 = 20;
+const ROW_SPACING: u32 = 16;
 
 /// The tooltip hint every library card carries: its two-gesture contract.
 /// A card built for a picker that only has one action passes its own hint
@@ -220,50 +295,110 @@ pub const CLICK_HINT_LIBRARY: &str = "Click: float · Ctrl+click: full page";
 pub fn build_book_card(
     book: &Book,
     click_hint: &str,
+    geo: GridGeo,
     on_full: impl Fn() + 'static,
     on_float: impl Fn() + 'static,
 ) -> gtk::Box {
-    let card = gtk::Box::new(gtk::Orientation::Vertical, GAP);
+    use std::rc::Rc;
+    let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
     card.add_css_class("kalam-book-card");
     card.set_hexpand(false);
     card.set_vexpand(false);
     card.set_halign(gtk::Align::Start);
     card.set_valign(gtk::Align::Start);
     // Lock both axes so long titles never widen the cell.
-    card.set_size_request(CARD_W, CARD_H);
+    card.set_size_request(geo.card_w, geo.card_h);
     card.set_overflow(gtk::Overflow::Hidden);
 
-    // Deferred: a grid builds hundreds of these at once, so decoding here
-    // would be the stall the preloader exists to remove.
-    let cover = cover_widget_deferred(book.cover_path.as_deref(), COVER_W, COVER_H);
+    let full: Rc<dyn Fn()> = Rc::new(on_full);
+
+    // §48: the cover carries its own furniture — format chip bottom-
+    // left, the quick action top-right on hover and focus, the
+    // finished double tick bottom-right — on an overlay, so none of
+    // it moves the cover or the text.
+    let overlay = gtk::Overlay::new();
+    let cover = cover_widget_deferred(book.cover_path.as_deref(), geo.cover_w, geo.cover_h);
     cover.add_css_class("kalam-book-card-cover");
     cover.set_halign(gtk::Align::Center);
+    overlay.set_child(Some(&cover));
 
-    let click = gtk::GestureClick::new();
-    click.set_button(1);
-    click.connect_released(move |gesture, _n, _x, _y| {
-        let state = gesture.current_event_state();
-        if state.contains(ModifierType::CONTROL_MASK) {
-            on_full();
-        } else {
-            on_float();
-        }
-    });
-    card.add_controller(click);
-    card.set_cursor_from_name(Some("pointer"));
-    // Full title/author available on hover even when ellipsized.
-    card.set_tooltip_text(Some(&format!(
-        "{}\n{}\n\n{click_hint}",
-        book.title,
-        book.authors_display()
-    )));
+    let chip = gtk::Label::new(Some(book.format.label()));
+    chip.add_css_class("kalam-cover-format-chip");
+    chip.set_halign(gtk::Align::Start);
+    chip.set_valign(gtk::Align::End);
+    chip.set_margin_start(6);
+    chip.set_margin_bottom(6);
+    chip.set_can_target(false);
+    overlay.add_overlay(&chip);
 
-    // Text column clamped to COVER_W — labels ellipsize inside, never expand card.
+    if book.progress >= 100 {
+        let tick = gtk::Label::new(Some("✓✓"));
+        tick.add_css_class("kalam-cover-finished");
+        tick.set_halign(gtk::Align::End);
+        tick.set_valign(gtk::Align::End);
+        tick.set_margin_end(8);
+        tick.set_margin_bottom(6);
+        tick.set_can_target(false);
+        overlay.add_overlay(&tick);
+    }
+
+    // §48's 32 circle quick action, shown on hover and focus. CSS
+    // cannot reach a widget's visibility, so the card's own state
+    // flags drive it.
+    let quick = gtk::Button::new();
+    quick.set_icon_name("view-more-symbolic");
+    quick.add_css_class("kalam-cover-quick");
+    quick.set_halign(gtk::Align::End);
+    quick.set_valign(gtk::Align::Start);
+    quick.set_margin_end(6);
+    quick.set_margin_top(6);
+    quick.set_visible(false);
+    {
+        let quick = quick.clone();
+        let f = full.clone();
+        quick.connect_clicked(move |_| f());
+    }
+    overlay.add_overlay(&quick);
+    {
+        let quick = quick.clone();
+        card.connect_state_flags_changed(move |w, _| {
+            let flags = w.state_flags();
+            quick.set_visible(
+                flags.contains(gtk::StateFlags::HOVER)
+                    || flags.contains(gtk::StateFlags::FOCUS_VISIBLE),
+            );
+        });
+    }
+    card.append(&overlay);
+
+    // §48's progress: the §10 3px bar, 10 below the cover. The slot
+    // stands on every card — read or not — so a row's height never
+    // depends on which books sit in it; an unread book's bar is
+    // simply transparent.
+    let track = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    track.add_css_class("kalam-cover-progress");
+    track.set_size_request(geo.cover_w, 3);
+    track.set_halign(gtk::Align::Center);
+    track.set_margin_top(10);
+    if book.progress > 0 && book.progress < 100 {
+        let fill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        fill.add_css_class("kalam-cover-progress-fill");
+        let w = (geo.cover_w as i64 * book.progress as i64 / 100).max(3) as i32;
+        fill.set_size_request(w, 3);
+        track.append(&fill);
+    } else {
+        track.add_css_class("idle");
+    }
+    card.append(&track);
+
+    // Text column clamped to the cover width — labels ellipsize
+    // inside, never expand the card.
     let text_col = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    text_col.set_size_request(COVER_W, TITLE_AREA_H + AUTHOR_AREA_H);
+    text_col.set_size_request(geo.cover_w, TITLE_AREA_H + AUTHOR_AREA_H);
     text_col.set_hexpand(false);
     text_col.set_vexpand(false);
     text_col.set_halign(gtk::Align::Center);
+    text_col.set_margin_top(TITLE_GAP);
     text_col.set_overflow(gtk::Overflow::Hidden);
 
     let title = gtk::Label::new(Some(&book.title));
@@ -279,7 +414,7 @@ pub fn build_book_card(
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     title.set_hexpand(false);
     title.set_vexpand(false);
-    title.set_size_request(COVER_W, TITLE_AREA_H);
+    title.set_size_request(geo.cover_w, TITLE_AREA_H);
     // Critical: natural width must not exceed cover width.
     title.set_width_chars(1);
     title.set_max_width_chars(1);
@@ -292,431 +427,113 @@ pub fn build_book_card(
     author.set_single_line_mode(true);
     author.set_hexpand(false);
     author.set_vexpand(false);
-    author.set_size_request(COVER_W, AUTHOR_AREA_H);
+    author.set_size_request(geo.cover_w, AUTHOR_AREA_H);
     author.set_width_chars(1);
     author.set_max_width_chars(1);
 
     text_col.append(&title);
     text_col.append(&author);
-
-    card.append(&cover);
     card.append(&text_col);
+
+    let click = gtk::GestureClick::new();
+    click.set_button(1);
+    let f_ctrl = full.clone();
+    click.connect_released(move |gesture, _n, _x, _y| {
+        let state = gesture.current_event_state();
+        if state.contains(ModifierType::CONTROL_MASK) {
+            f_ctrl();
+        } else {
+            on_float();
+        }
+    });
+    card.add_controller(click);
+    card.set_cursor_from_name(Some("pointer"));
+    // Full title/author available on hover even when ellipsized.
+    card.set_tooltip_text(Some(&format!(
+        "{}\n{}\n\n{click_hint}",
+        book.title,
+        book.authors_display()
+    )));
+
     card
 }
 
-// ---------------------------------------------------------------------------
-// A0 step 6 — build only the cards you can see
-//
-// The old grid built one card per book. At 2,000 books that is 2,000 cards
-// before the page can appear (396 ms, measured in CI) and ~232 MB of memory,
-// nearly all of it cover images held alive by cards that are scrolled far off
-// screen.
-//
-// This builds ~30 instead: the rows the window is showing, plus a margin above
-// and below. The grid is still a plain GtkGrid inside the same page, in the
-// same scroller, so nothing about the layout changes -- no fixed header, no
-// second scrollbar, the header still scrolls away with the page. Empty rows
-// are held open by a spacer of the exact height the missing cards would have
-// occupied, so the scrollbar is the same size and in the same place as before.
-//
-// On by default since 2026-09-04, after the user confirmed it on a real
-// screen. `KALAM_NO_WINDOWED_GRID=1` restores the old build-every-card grid.
-// ---------------------------------------------------------------------------
-
-/// Is the windowed grid switched on? Default: yes.
-///
-/// Was opt-in via `KALAM_WINDOWED_GRID=1` while it had never been seen on a
-/// real screen. The user checked it on 2026-09-04 — books all present, page
-/// the right length, scrollbar steady — so it is now the default and
-/// `KALAM_NO_WINDOWED_GRID=1` is the way back to building every card.
-///
-/// Same opt-*out* shape as `KALAM_NO_PRELOAD` (and the since-removed
-/// `KALAM_NO_WEBVIEW_POOL`), deliberately: an escape hatch is only useful if
-/// it works the way the other escape hatches in this codebase already work.
-pub fn windowed_grid_enabled() -> bool {
-    windowed_grid_enabled_for(std::env::var_os("KALAM_NO_WINDOWED_GRID").as_deref())
-}
-
-/// The rule as a pure function, so it can be tested without touching
-/// process-wide environment state mid-run.
-fn windowed_grid_enabled_for(disable: Option<&std::ffi::OsStr>) -> bool {
-    match disable {
-        None => true,
-        // Unset-but-present and an explicit "0" both mean "leave it on", so a
-        // stray `KALAM_NO_WINDOWED_GRID=` in a shell profile cannot silently
-        // switch it off. Matches `preload_enabled_for` exactly.
-        Some(v) => v.is_empty() || v == "0",
-    }
-}
-
-/// How many rows of cards a library needs.
-fn row_count(books: usize) -> i32 {
-    if books == 0 {
-        return 0;
-    }
-    ((books as i32) + GRID_COLS - 1) / GRID_COLS
-}
-
-/// Height in pixels of one row, including the gap beneath it.
-const ROW_PITCH: i32 = CARD_H + ROW_SPACING as i32;
-
-/// Extra rows built above and below the visible ones.
-///
-/// Scrolling can outrun the fill: GTK hands us the new scroll position and we
-/// build cards in response, so a fast flick can reach rows that do not exist
-/// yet and show blank space. A margin means we have already built what the
-/// user is about to reach. Three rows is ~850 px of runway in each direction,
-/// at a cost of ~36 extra cards.
-const OVERSCAN_ROWS: i32 = 3;
-
-/// Which rows to build for a given scroll position.
-///
-/// Returns `(first_row, last_row)` inclusive. Split out from the widget code
-/// because it is the part that can be wrong in an interesting way, and it is
-/// pure arithmetic -- no display needed, so CI can test it.
-///
-/// `scroll_top` is how far the page is scrolled down, `viewport_h` the visible
-/// height, both in pixels.
-fn visible_rows(scroll_top: f64, viewport_h: f64, total_rows: i32) -> (i32, i32) {
-    if total_rows <= 0 {
-        return (0, -1);
-    }
-
-    // A viewport height of 0 means GTK has not laid out yet. Guessing "no rows
-    // are visible" would leave the page blank until the first scroll, so build
-    // the top of the grid and let the first real measurement correct it.
-    let viewport_h = if viewport_h <= 1.0 {
-        1000.0
-    } else {
-        viewport_h
-    };
-    let scroll_top = scroll_top.max(0.0);
-
-    let first = (scroll_top / ROW_PITCH as f64).floor() as i32 - OVERSCAN_ROWS;
-    let last = ((scroll_top + viewport_h) / ROW_PITCH as f64).ceil() as i32 + OVERSCAN_ROWS;
-
-    (first.max(0), last.min(total_rows - 1))
-}
-
-/// Total pixel height of the whole grid, from the book count alone.
-///
-/// Deliberately independent of which cards are mounted. The first attempt let
-/// a `GtkGrid` derive its own height from its children, and since the whole
-/// point is to remove most of those children, the height changed as the user
-/// scrolled -- that was the jumping scrollbar.
-fn grid_height(books: usize) -> i32 {
-    let rows = row_count(books);
-    if rows <= 0 {
-        return 0;
-    }
-    rows * ROW_PITCH - ROW_SPACING as i32
-}
-
-/// Where card `index` sits, in pixels from the grid's top-left.
-fn card_position(index: usize) -> (i32, i32) {
-    let col = (index as i32) % GRID_COLS;
-    let row = (index as i32) / GRID_COLS;
-    (col * (CARD_W + COL_SPACING as i32), row * ROW_PITCH)
-}
-
-/// The windowed grid: cards placed at fixed pixel positions, and only the
-/// visible ones exist.
-///
-/// **Why not a `GtkGrid`.** The first attempt used one, with a tall spacer
-/// widget in the last row to hold the full height open. Every part of that was
-/// wrong, and all three bugs the user hit came from it:
-///
-///  - A grid row is as tall as its tallest child, so a 6,532 px spacer made
-///    the last *row* 6,532 px tall. The page scrolled about twice as far as it
-///    should, and the extra was blank.
-///  - The spacer sat in column 0 of the last row, so the book belonging in
-///    that cell had nowhere to go. Books went missing.
-///  - Rows holding no mounted cards collapsed to zero height. As cards mounted
-///    and unmounted during a scroll the row heights kept changing, so the
-///    total height changed under the scrollbar — that is the jumping.
-///
-/// The root mistake was letting the container decide the geometry while
-/// removing the children it derives that geometry from. `GtkFixed` does not
-/// do that: every card is placed at an exact x/y, and the overall size is set
-/// once from the book count. Positions therefore do not depend on which cards
-/// happen to be mounted, which is precisely the property this needs.
-///
-/// Layout maths matches the old grid exactly — same `GRID_COLS`, same
-/// spacings, same card size — so the result is pixel-identical to what the
-/// user sees today.
-fn build_windowed_grid(
-    books: &[Book],
-    click_hint: &'static str,
-    on_full: impl Fn(i64) + Clone + 'static,
-    on_float: impl Fn(i64) + Clone + 'static,
-) -> gtk::Box {
-    let grid = gtk::Fixed::new();
-    grid.set_halign(gtk::Align::Start);
-    grid.set_valign(gtk::Align::Start);
-    grid.set_hexpand(false);
-    grid.set_vexpand(false);
-    grid.add_css_class("kalam-book-grid");
-
-    let shell = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    shell.set_halign(gtk::Align::Fill);
-    shell.set_valign(gtk::Align::Start);
-    shell.set_hexpand(true);
-    shell.set_vexpand(false);
-    shell.add_css_class("kalam-book-grid-shell");
-
-    crate::timing::span("grid_build");
-
-    let total_rows = row_count(books.len());
-
-    // Ask for the exact size the full grid would occupy, once, from the book
-    // count alone. Nothing here depends on which cards are mounted, so the
-    // scrollbar cannot change length while scrolling.
-    if total_rows > 0 {
-        let full_w = GRID_COLS * CARD_W + (GRID_COLS - 1) * COL_SPACING as i32;
-        grid.set_size_request(full_w, grid_height(books.len()));
-    }
-
-    // Cards currently in the grid, by book index, so a scroll can tell what to
-    // add and what to remove without rebuilding everything.
-    let mounted: Rc<RefCell<HashMap<usize, gtk::Box>>> = Rc::new(RefCell::new(HashMap::new()));
-
-    let books_owned: Rc<Vec<Book>> = Rc::new(books.to_vec());
-
-    // One closure does all the work: given a scroll position, make the grid
-    // hold exactly the cards for the visible rows.
-    let sync: Rc<dyn Fn(f64, f64)> = {
-        let grid = grid.clone();
-        let mounted = mounted.clone();
-        let books = books_owned.clone();
-        let on_full = on_full.clone();
-        let on_float = on_float.clone();
-        Rc::new(move |scroll_top: f64, viewport_h: f64| {
-            let (first, last) = visible_rows(scroll_top, viewport_h, total_rows);
-            if last < first {
-                return;
-            }
-
-            let want_from = (first as usize) * GRID_COLS as usize;
-            let want_to = (((last + 1) as usize) * GRID_COLS as usize).min(books.len());
-
-            let mut mounted = mounted.borrow_mut();
-
-            // Remove cards that scrolled out. This is what frees the cover
-            // images: dropping the card drops the only remaining hold on the
-            // texture once the cache has evicted it.
-            mounted.retain(|&i, cell| {
-                if i >= want_from && i < want_to {
-                    return true;
-                }
-                grid.remove(cell);
-                false
-            });
-
-            // Add the ones that scrolled in.
-            let mut added = Vec::new();
-            for i in want_from..want_to {
-                if mounted.contains_key(&i) {
-                    continue;
-                }
-                let book = &books[i];
-                let id = book.id;
-                let f1 = on_full.clone();
-                let f2 = on_float.clone();
-                let card = build_book_card(book, click_hint, move || f1(id), move || f2(id));
-
-                let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                cell.set_size_request(CARD_W, CARD_H);
-                cell.set_hexpand(false);
-                cell.set_vexpand(false);
-                cell.set_halign(gtk::Align::Start);
-                cell.append(&card);
-
-                let (x, y) = card_position(i);
-                grid.put(&cell, x as f64, y as f64);
-                mounted.insert(i, cell);
-                added.push(i);
-            }
-
-            // Decode covers for what we just mounted, nearest first. Only the
-            // new arrivals -- re-warming the whole library on every scroll
-            // step is the cost this change exists to remove.
-            if let Some(&start) = added.first() {
-                let slice_end = (want_to).min(books.len());
-                crate::preload::warm_books(&books[start..slice_end], 0, COVER_W, COVER_H);
-            }
-        })
-    };
-
-    // First fill. The real viewport height is unknown until GTK lays out, so
-    // `visible_rows` assumes a sensible window; the scroll handler corrects it
-    // as soon as there is a real measurement.
-    sync(0.0, 0.0);
-
-    shell.append(&grid);
-    crate::timing::span_end("grid_build");
-    crate::timing::note("grid_cards", mounted.borrow().len());
-    crate::timing::note("grid_cards_total", books.len());
-
-    drop_dead_pending_frames();
-
-    // Follow the page's own scrollbar. The grid is several levels below the
-    // ScrolledWindow, so we walk up to find it rather than requiring the pages
-    // to pass it in -- that keeps this a drop-in replacement for the old grid
-    // and means the three call sites do not change at all.
-    let sync_for_map = sync.clone();
-    shell.connect_map(move |shell| {
-        let Some(scroller) = enclosing_scroller(shell) else {
-            return;
-        };
-        let adj = scroller.vadjustment();
-
-        // Sync once now that there are real measurements...
-        sync_for_map(adj.value(), adj.page_size());
-
-        // ...and on every scroll after that.
-        let s = sync_for_map.clone();
-        adj.connect_value_changed(move |adj| {
-            s(adj.value(), adj.page_size());
-        });
-
-        // The viewport height changes when the window is resized, which
-        // changes how many rows are visible.
-        let s2 = sync_for_map.clone();
-        adj.connect_page_size_notify(move |adj| {
-            s2(adj.value(), adj.page_size());
-        });
-    });
-
-    shell
-}
-
-/// Walk up the widget tree to the `ScrolledWindow` this grid lives in.
-///
-/// The grid sits four levels deep (scroller > content host > page > list box >
-/// grid), and the depth differs between the three pages that use it. Walking
-/// up is what lets this stay a drop-in replacement.
-fn enclosing_scroller(widget: &impl IsA<gtk::Widget>) -> Option<gtk::ScrolledWindow> {
-    let mut node = widget.as_ref().parent();
-    while let Some(w) = node {
-        if let Ok(scroller) = w.clone().downcast::<gtk::ScrolledWindow>() {
-            return Some(scroller);
-        }
-        node = w.parent();
-    }
-    None
-}
-
-/// Uniform grid of fixed-size cards (same cell width for every book).
-pub fn build_book_grid(
-    books: &[Book],
-    on_full: impl Fn(i64) + Clone + 'static,
-    on_float: impl Fn(i64) + Clone + 'static,
-) -> gtk::Box {
-    build_book_grid_hinted(books, CLICK_HINT_LIBRARY, on_full, on_float)
-}
-
-fn build_book_grid_hinted(
-    books: &[Book],
-    click_hint: &'static str,
-    on_full: impl Fn(i64) + Clone + 'static,
-    on_float: impl Fn(i64) + Clone + 'static,
-) -> gtk::Box {
-    // A0 step 6: build only the rows on screen. Same layout, same scrollbar --
-    // see `build_windowed_grid`. `KALAM_NO_WINDOWED_GRID=1` restores the old
-    // build-every-card behaviour.
-    if windowed_grid_enabled() {
-        return build_windowed_grid(books, click_hint, on_full, on_float);
-    }
-
-    // GtkGrid with homogeneous columns = true grid view.
+/// §48's skeleton cards: a cover block and two bars in `border`,
+/// standing in the grid's own geometry while the first query runs,
+/// so the page opens as a shelf of placeholders rather than a blank.
+pub fn build_skeleton_grid(geo: GridGeo) -> gtk::Box {
     let grid = gtk::Grid::new();
     grid.set_column_spacing(COL_SPACING);
     grid.set_row_spacing(ROW_SPACING);
-    grid.set_column_homogeneous(true);
-    grid.set_row_homogeneous(false);
     grid.set_halign(gtk::Align::Start);
     grid.set_valign(gtk::Align::Start);
-    grid.set_hexpand(true);
-    grid.set_vexpand(false);
-    grid.add_css_class("kalam-book-grid");
-
-    // Shell keeps the whole grid from being stretched by the parent but allows fill.
+    for i in 0..(geo.cols * 2) {
+        let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        card.add_css_class("kalam-skeleton-card");
+        let cover = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        cover.add_css_class("kalam-skeleton-cover");
+        cover.set_size_request(geo.cover_w, geo.cover_h);
+        let bar1 = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        bar1.add_css_class("kalam-skeleton-bar");
+        bar1.set_size_request(geo.cover_w, 12);
+        bar1.set_margin_top(10);
+        let bar2 = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        bar2.add_css_class("kalam-skeleton-bar");
+        bar2.set_size_request(geo.cover_w * 2 / 3, 10);
+        bar2.set_margin_top(6);
+        bar2.set_halign(gtk::Align::Center);
+        card.append(&cover);
+        card.append(&bar1);
+        card.append(&bar2);
+        let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        cell.set_size_request(geo.card_w, geo.card_h);
+        cell.append(&card);
+        grid.attach(&cell, i % geo.cols, i / geo.cols, 1, 1);
+    }
     let shell = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     shell.set_halign(gtk::Align::Fill);
-    shell.set_valign(gtk::Align::Start);
     shell.set_hexpand(true);
-    shell.set_vexpand(false);
     shell.add_css_class("kalam-book-grid-shell");
-
-    // A0 step 5: the number that says whether deferring the covers worked.
-    // Before, this loop decoded every cover before it could return.
-    crate::timing::span("grid_build");
-
-    for (i, book) in books.iter().enumerate() {
-        let id = book.id;
-        let f1 = on_full.clone();
-        let f2 = on_float.clone();
-        let card = build_book_card(book, click_hint, move || f1(id), move || f2(id));
-
-        // Cell wrapper enforces CARD_W so Grid homogeneous cells stay equal.
-        let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        cell.set_size_request(CARD_W, CARD_H);
-        cell.set_hexpand(false);
-        cell.set_vexpand(false);
-        cell.set_halign(gtk::Align::Start);
-        cell.append(&card);
-
-        let col = (i as i32) % GRID_COLS;
-        let row = (i as i32) / GRID_COLS;
-        grid.attach(&cell, col, row, 1, 1);
-    }
-
     shell.append(&grid);
-    crate::timing::span_end("grid_build");
-    crate::timing::note("grid_cards", books.len());
-
-    // Frames from pages that have since been destroyed. Covers that never
-    // decode -- a missing or corrupt file -- are never swapped, so without
-    // this their entries would accumulate for the life of the process.
-    drop_dead_pending_frames();
-
-    // Every card above is showing a placeholder. Start decoding, nearest
-    // first, so the top of the grid fills in while the user is still looking
-    // at it. This calls back into `cache_decoded_cover`, which swaps each
-    // image into its frame as it lands.
-    crate::preload::warm_books(books, 0, COVER_W, COVER_H);
-
     shell
 }
 
+/// The selection-mode card: §48's 18 circle at the top-left — a white
+/// ring with no fill, an accent fill with a white tick once selected,
+/// and a 2px accent outline standing 2 clear of the cover — replaces
+/// the old "✓ Selected" badge that sat over the title.
 pub fn build_book_card_selectable(
     book: &Book,
+    geo: GridGeo,
     is_selected: bool,
     on_full: impl Fn() + 'static,
     on_float: impl Fn() + 'static,
 ) -> gtk::Box {
-    // Selection mode is the library page's own, so its cards keep the
-    // library's two-gesture hint.
-    let card = build_book_card(book, CLICK_HINT_LIBRARY, on_full, on_float);
+    let card = build_book_card(book, CLICK_HINT_LIBRARY, geo, on_full, on_float);
+
+    let circle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    circle.add_css_class("kalam-select-circle");
     if is_selected {
+        circle.add_css_class("on");
+        let tick = gtk::Label::new(Some("✓"));
+        tick.add_css_class("kalam-select-circle-tick");
+        circle.append(&tick);
         card.add_css_class("kalam-card-selected");
-        let check = gtk::Label::new(Some("✓ Selected"));
-        check.add_css_class("kalam-tag-count");
-        check.add_css_class("kalam-selection-badge");
-        check.set_halign(gtk::Align::Center);
-        check.set_valign(gtk::Align::Start);
-        check.set_margin_top(4);
-
-        let overlay = gtk::Overlay::new();
-        overlay.set_child(Some(&card));
-        overlay.add_overlay(&check);
-
-        let outer = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        outer.set_size_request(CARD_W, CARD_H);
-        outer.append(&overlay);
-        return outer;
     }
-    card
+    circle.set_halign(gtk::Align::Start);
+    circle.set_valign(gtk::Align::Start);
+    circle.set_margin_start(8);
+    circle.set_margin_top(8);
+    circle.set_can_target(false);
+
+    let overlay = gtk::Overlay::new();
+    overlay.set_child(Some(&card));
+    overlay.add_overlay(&circle);
+
+    let outer = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    outer.set_size_request(geo.card_w, geo.card_h);
+    outer.append(&overlay);
+    outer
 }
 
 fn build_windowed_grid_selectable(
@@ -741,11 +558,10 @@ fn build_windowed_grid_selectable(
 
     crate::timing::span("grid_build");
 
-    let total_rows = row_count(books.len());
+    let total_rows = geo.row_count(books.len());
 
     if total_rows > 0 {
-        let full_w = GRID_COLS * CARD_W + (GRID_COLS - 1) * COL_SPACING as i32;
-        grid.set_size_request(full_w, grid_height(books.len()));
+        grid.set_size_request(geo.full_width(), geo.grid_height(books.len()));
     }
 
     let mounted: Rc<RefCell<HashMap<usize, gtk::Box>>> = Rc::new(RefCell::new(HashMap::new()));
@@ -759,13 +575,13 @@ fn build_windowed_grid_selectable(
         let on_full = on_full.clone();
         let on_float = on_float.clone();
         Rc::new(move |scroll_top: f64, viewport_h: f64| {
-            let (first, last) = visible_rows(scroll_top, viewport_h, total_rows);
+            let (first, last) = visible_rows(scroll_top, viewport_h, total_rows, geo.row_pitch());
             if last < first {
                 return;
             }
 
-            let want_from = (first as usize) * GRID_COLS as usize;
-            let want_to = (((last + 1) as usize) * GRID_COLS as usize).min(books.len());
+            let want_from = (first as usize) * geo.cols as usize;
+            let want_to = (((last + 1) as usize) * geo.cols as usize).min(books.len());
 
             let mut mounted = mounted.borrow_mut();
 
@@ -787,16 +603,16 @@ fn build_windowed_grid_selectable(
                 let f1 = on_full.clone();
                 let f2 = on_float.clone();
                 let sel = is_selected(id);
-                let card = build_book_card_selectable(book, sel, move || f1(id), move || f2(id));
+                let card = build_book_card_selectable(book, geo, sel, move || f1(id), move || f2(id));
 
                 let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                cell.set_size_request(CARD_W, CARD_H);
+                cell.set_size_request(geo.card_w, geo.card_h);
                 cell.set_hexpand(false);
                 cell.set_vexpand(false);
                 cell.set_halign(gtk::Align::Start);
                 cell.append(&card);
 
-                let (x, y) = card_position(i);
+                let (x, y) = geo.card_position(i);
                 grid.put(&cell, x as f64, y as f64);
                 mounted.insert(i, cell);
                 added.push(i);
@@ -804,7 +620,7 @@ fn build_windowed_grid_selectable(
 
             if let Some(&start) = added.first() {
                 let slice_end = (want_to).min(books.len());
-                crate::preload::warm_books(&books[start..slice_end], 0, COVER_W, COVER_H);
+                crate::preload::warm_books(&books[start..slice_end], 0, geo.cover_w, geo.cover_h);
             }
         })
     };
@@ -843,12 +659,13 @@ fn build_windowed_grid_selectable(
 
 pub fn build_book_grid_selectable(
     books: &[Book],
+    geo: GridGeo,
     is_selected: impl Fn(i64) -> bool + Clone + 'static,
     on_full: impl Fn(i64) + Clone + 'static,
     on_float: impl Fn(i64) + Clone + 'static,
 ) -> gtk::Box {
     if windowed_grid_enabled() {
-        return build_windowed_grid_selectable(books, is_selected, on_full, on_float);
+        return build_windowed_grid_selectable(books, geo, is_selected, on_full, on_float);
     }
 
     let grid = gtk::Grid::new();
@@ -876,17 +693,17 @@ pub fn build_book_grid_selectable(
         let f1 = on_full.clone();
         let f2 = on_float.clone();
         let card =
-            build_book_card_selectable(book, is_selected(id), move || f1(id), move || f2(id));
+            build_book_card_selectable(book, geo, is_selected(id), move || f1(id), move || f2(id));
 
         let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        cell.set_size_request(CARD_W, CARD_H);
+        cell.set_size_request(geo.card_w, geo.card_h);
         cell.set_hexpand(false);
         cell.set_vexpand(false);
         cell.set_halign(gtk::Align::Start);
         cell.append(&card);
 
-        let col = (i as i32) % GRID_COLS;
-        let row = (i as i32) / GRID_COLS;
+        let col = (i as i32) % geo.cols;
+        let row = (i as i32) / geo.cols;
         grid.attach(&cell, col, row, 1, 1);
     }
 
@@ -895,7 +712,7 @@ pub fn build_book_grid_selectable(
     crate::timing::note("grid_cards", books.len());
 
     drop_dead_pending_frames();
-    crate::preload::warm_books(books, 0, COVER_W, COVER_H);
+    crate::preload::warm_books(books, 0, geo.cover_w, geo.cover_h);
 
     shell
 }
@@ -1320,17 +1137,18 @@ mod tests {
         if last < first {
             return 0;
         }
-        (last - first + 1) * GRID_COLS
+        (last - first + 1) * GridGeo::standard().cols
     }
 
     #[test]
     fn a_full_library_builds_a_screenful_not_the_whole_thing() {
         // The entire point of the change. 2,000 books is 334 rows; at the top
         // of a 1000px window we must build a few dozen cards, not 2,000.
-        let total = row_count(2000);
-        assert_eq!(total, 334, "334 rows of 6 covers 2,000 books");
+        let geo = GridGeo::standard();
+        let total = geo.row_count(2000);
+        assert_eq!(total, 250, "250 rows of 8 covers 2,000 books");
 
-        let built = cards_in(visible_rows(0.0, 1000.0, total));
+        let built = cards_in(visible_rows(0.0, 1000.0, total, geo.row_pitch()));
         assert!(
             built < 100,
             "built {built} cards at the top of a 2,000-book library -- the \
@@ -1348,15 +1166,16 @@ mod tests {
         // Every row the user can actually see must be built, or there are
         // holes in the grid. Checked across the full scroll range rather than
         // at one position, because an off-by-one only shows at some offsets.
-        let total = row_count(2000);
+        let geo = GridGeo::standard();
+        let total = geo.row_count(2000);
         let viewport = 1000.0;
         let mut top = 0.0;
-        while top < (total * ROW_PITCH) as f64 {
-            let (first, last) = visible_rows(top, viewport, total);
+        while top < (total * geo.row_pitch()) as f64 {
+            let (first, last) = visible_rows(top, viewport, total, geo.row_pitch());
 
-            let first_visible = (top / ROW_PITCH as f64).floor() as i32;
+            let first_visible = (top / geo.row_pitch() as f64).floor() as i32;
             let last_visible =
-                (((top + viewport) / ROW_PITCH as f64).ceil() as i32 - 1).min(total - 1);
+                (((top + viewport) / geo.row_pitch() as f64).ceil() as i32 - 1).min(total - 1);
 
             assert!(
                 first <= first_visible,
@@ -1374,11 +1193,12 @@ mod tests {
     fn scrolling_never_skips_a_row() {
         // Consecutive scroll positions must overlap or touch. A gap means a
         // fast scroll could land on rows nobody ever built.
-        let total = row_count(2000);
+        let geo = GridGeo::standard();
+        let total = geo.row_count(2000);
         let mut previous: Option<(i32, i32)> = None;
         let mut top = 0.0;
-        while top < (total * ROW_PITCH) as f64 {
-            let current = visible_rows(top, 1000.0, total);
+        while top < (total * geo.row_pitch()) as f64 {
+            let current = visible_rows(top, 1000.0, total, geo.row_pitch());
             if let Some((_, prev_last)) = previous {
                 assert!(
                     current.0 <= prev_last + 1,
@@ -1393,38 +1213,40 @@ mod tests {
 
     #[test]
     fn the_edges_of_the_scroll_range_stay_in_bounds() {
-        let total = row_count(2000);
+        let geo = GridGeo::standard();
+        let total = geo.row_count(2000);
 
         // Overscroll bounce can hand us a negative offset.
-        assert_eq!(visible_rows(-500.0, 1000.0, total).0, 0);
+        assert_eq!(visible_rows(-500.0, 1000.0, total, geo.row_pitch()).0, 0);
 
         // At the bottom, never past the last row.
-        let (_, last) = visible_rows((total * ROW_PITCH) as f64, 1000.0, total);
+        let (_, last) = visible_rows((total * geo.row_pitch()) as f64, 1000.0, total, geo.row_pitch());
         assert!(last < total, "built row {last}, past the end at {total}");
 
         // Scrolled far past the end: no rows, and crucially no panic and no
         // reversed range that would be read as "build everything".
-        let (first, last) = visible_rows(9_999_999.0, 1000.0, total);
+        let (first, last) = visible_rows(9_999_999.0, 1000.0, total, geo.row_pitch());
         assert!(last < first, "expected an empty range, got {first}..{last}");
     }
 
     #[test]
     fn a_library_smaller_than_one_screen_still_works() {
         // The small-library case is the one the user actually has.
-        assert_eq!(row_count(0), 0);
-        let (first, last) = visible_rows(0.0, 1000.0, row_count(0));
+        let geo = GridGeo::standard();
+        assert_eq!(geo.row_count(0), 0);
+        let (first, last) = visible_rows(0.0, 1000.0, geo.row_count(0), geo.row_pitch());
         assert!(last < first, "empty library must build nothing");
 
         // 3 books is one row, and we must not build rows that do not exist.
-        let total = row_count(3);
+        let total = geo.row_count(3);
         assert_eq!(total, 1);
-        assert_eq!(visible_rows(0.0, 1000.0, total), (0, 0));
+        assert_eq!(visible_rows(0.0, 1000.0, total, geo.row_pitch()), (0, 0));
 
         // 139 books -- the user's real library.
-        let total = row_count(139);
-        assert_eq!(total, 24);
-        let (_, last) = visible_rows(0.0, 1000.0, total);
-        assert!(last <= 23, "built row {last} of a 24-row library");
+        let total = geo.row_count(139);
+        assert_eq!(total, 18);
+        let (_, last) = visible_rows(0.0, 1000.0, total, geo.row_pitch());
+        assert!(last <= 17, "built row {last} of an 18-row library");
     }
 
     #[test]
@@ -1432,8 +1254,9 @@ mod tests {
         // GTK reports a page size of 0 before the first layout. Treating that
         // as "nothing is visible" would leave the page blank until the user
         // scrolled -- which looks exactly like a broken page.
-        let total = row_count(2000);
-        let built = cards_in(visible_rows(0.0, 0.0, total));
+        let geo = GridGeo::standard();
+        let total = geo.row_count(2000);
+        let built = cards_in(visible_rows(0.0, 0.0, total, geo.row_pitch()));
         assert!(
             built > 0,
             "an unmeasured viewport built nothing; the page would open blank"
@@ -1462,11 +1285,12 @@ mod tests {
     /// GtkGrid does it: N rows of cards with N-1 gaps between them. The
     /// windowed grid must match this exactly, or the scrollbar is a lie.
     fn plain_grid_height(books: usize) -> i32 {
-        let rows = row_count(books);
+        let geo = GridGeo::standard();
+        let rows = geo.row_count(books);
         if rows <= 0 {
             return 0;
         }
-        rows * CARD_H + (rows - 1) * ROW_SPACING as i32
+        rows * geo.card_h + (rows - 1) * ROW_SPACING as i32
     }
 
     #[test]
@@ -1475,14 +1299,15 @@ mod tests {
         // everything past the books was blank. The spacer was 6,532 px and it
         // sat *inside* the last row, so the row became 6,532 px tall on top of
         // the rows above it.
+        let geo = GridGeo::standard();
         for books in [1, 6, 7, 144, 139, 2000] {
             assert_eq!(
-                grid_height(books),
+                geo.grid_height(books),
                 plain_grid_height(books),
                 "{books} books: windowed grid is {} px but the normal grid is \
                  {} px. A grid that is too long scrolls into blank space; too \
                  short and the last books are unreachable.",
-                grid_height(books),
+                geo.grid_height(books),
                 plain_grid_height(books)
             );
         }
@@ -1492,14 +1317,15 @@ mod tests {
     fn a_small_library_does_not_reserve_room_for_a_big_one() {
         // The user's actual complaint: 144 books, but the page scrolled as if
         // there were far more. Height must follow the real book count.
-        let small = grid_height(144);
-        let big = grid_height(2000);
+        let geo = GridGeo::standard();
+        let small = geo.grid_height(144);
+        let big = geo.grid_height(2000);
         assert!(
             small < big / 10,
             "144 books reserved {small} px and 2,000 books {big} px -- a small \
              library is holding open space it does not need"
         );
-        assert_eq!(small, 6796, "24 rows of cards and 23 gaps");
+        assert_eq!(small, 5420, "18 rows of cards and 17 gaps");
     }
 
     #[test]
@@ -1507,15 +1333,16 @@ mod tests {
         // Bug 2: books went missing, because the spacer occupied column 0 of
         // the last row and the book belonging there had nowhere to go. Check
         // every card lands inside the reserved area.
+        let geo = GridGeo::standard();
         for books in [1, 6, 7, 144, 2000] {
-            let height = grid_height(books);
+            let height = geo.grid_height(books);
             for i in 0..books {
-                let (x, y) = card_position(i);
+                let (x, y) = geo.card_position(i);
                 assert!(
-                    y + CARD_H <= height,
+                    y + geo.card_h <= height,
                     "{books} books: book {i} ends at {} px but the page is only \
                      {height} px tall -- it would be cut off or missing",
-                    y + CARD_H
+                    y + geo.card_h
                 );
                 assert!(x >= 0 && y >= 0, "book {i} placed off-page at {x},{y}");
             }
@@ -1527,8 +1354,9 @@ mod tests {
         // The other half of bug 2. If two cards share a position one hides the
         // other, which also reads as a missing book.
         let mut seen = std::collections::HashSet::new();
+        let geo = GridGeo::standard();
         for i in 0..2000 {
-            let pos = card_position(i);
+            let pos = geo.card_position(i);
             assert!(
                 seen.insert(pos),
                 "book {i} placed on top of another at {pos:?}"
@@ -1542,17 +1370,18 @@ mod tests {
         // collapsed to nothing, so the total height changed as cards came and
         // went. The height must depend only on the book count -- never on how
         // many cards happen to be on screen.
+        let geo = GridGeo::standard();
         let books = 2000;
-        let expected = grid_height(books);
-        let total = row_count(books);
+        let expected = geo.grid_height(books);
+        let total = geo.row_count(books);
         let mut top = 0.0;
-        while top < (total * ROW_PITCH) as f64 {
+        while top < (total * geo.row_pitch()) as f64 {
             // Whatever is mounted at this scroll offset...
-            let (first, last) = visible_rows(top, 1000.0, total);
+            let (first, last) = visible_rows(top, 1000.0, total, geo.row_pitch());
             assert!(first >= 0 && last < total);
             // ...the page is still exactly as tall as it was.
             assert_eq!(
-                grid_height(books),
+                geo.grid_height(books),
                 expected,
                 "page height changed at scroll offset {top}"
             );
@@ -1564,23 +1393,29 @@ mod tests {
     fn cards_line_up_in_the_same_columns_as_before() {
         // The layout must be pixel-identical to the grid the user already has,
         // since this is meant to be invisible.
-        assert_eq!(card_position(0), (0, 0));
+        let geo = GridGeo::standard();
+        assert_eq!(geo.card_position(0), (0, 0));
         // Second card: one card width plus one column gap to the right.
-        assert_eq!(card_position(1), (CARD_W + COL_SPACING as i32, 0));
+        assert_eq!(geo.card_position(1), (geo.card_w + COL_SPACING as i32, 0));
         // First card of the second row: back to x=0, down one row pitch.
-        assert_eq!(card_position(GRID_COLS as usize), (0, ROW_PITCH));
+        assert_eq!(geo.card_position(geo.cols as usize), (0, geo.row_pitch()));
         // Last column, then wrap.
-        let last_col = (GRID_COLS - 1) as usize;
-        assert_eq!(card_position(last_col).1, 0, "row 0 must not wrap early");
+        let last_col = (geo.cols - 1) as usize;
+        assert_eq!(geo.card_position(last_col).1, 0, "row 0 must not wrap early");
         assert_eq!(
-            card_position(last_col + 1).0,
+            geo.card_position(last_col + 1).0,
             0,
-            "column {GRID_COLS} must wrap to the next row"
+            "column {} must wrap to the next row",
+            geo.cols
         );
     }
 
     #[test]
     fn an_empty_library_reserves_no_space() {
-        assert_eq!(grid_height(0), 0, "an empty library must not scroll at all");
+        assert_eq!(
+            GridGeo::standard().grid_height(0),
+            0,
+            "an empty library must not scroll at all"
+        );
     }
 }

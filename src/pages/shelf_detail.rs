@@ -4,7 +4,7 @@ use crate::db::{Catalog, Shelf, ShelfKind, SortKey};
 use crate::models::Book;
 use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::service::LibraryService;
-use crate::widgets::book_row::build_book_grid;
+use crate::widgets::book_row::{build_book_grid, GridGeo};
 use crate::widgets::in_app_dialog;
 use gtk::prelude::*;
 use relm4::prelude::*;
@@ -342,6 +342,7 @@ impl ShelfDetailModel {
         let cm = std::rc::Rc::new(comics_map);
         let grid = build_book_grid(
             &self.books,
+            GridGeo::standard(),
             move |id| {
                 if let Some(Some(ser)) = cm.get(&id) {
                     s1.output(ShelfDetailOut::ComicSeries {

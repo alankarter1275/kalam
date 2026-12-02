@@ -4,7 +4,8 @@ use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
 use crate::widgets::book_row::{
-    build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
+    build_book_grid, build_book_grid_selectable, invalidate_cover_cache, build_skeleton_grid,
+    GridGeo,
 };
 use crate::widgets::chip::{filter_chip, ChipSize};
 use crate::widgets::in_app_dialog;
@@ -88,6 +89,8 @@ pub enum AllBooksMsg {
     SetGroup(GroupBy),
     ImportFolder,
     SetShelfView(Option<(i64, String, ShelfKind)>),
+    /// The list box measured itself; the grid's geometry follows.
+    GridResized(i32),
     EditShelfView,
     ShelvesChanged,
     /// Filter-menu picks (decision 168); each is an operator token
@@ -468,6 +471,13 @@ pub struct AllBooksModel {
     /// The shelf chosen from the title's shelves menu, if any: the
     /// page then wears decision 163's shelf face.
     shelf_view: Option<(i64, String, ShelfKind)>,
+    /// The width the grid actually got, from the list box's own
+    /// allocation; the column count and cover size derive from it
+    /// (§48), so the grid fills the page at any window width.
+    grid_width: i32,
+    /// True while the first query runs: the grid stands as §48's
+    /// skeleton cards rather than a blank or a false "empty".
+    loading: bool,
     /// The library's size, for the shelves menu's All books count:
     /// the last unfiltered load's row count.
     total_books: usize,
@@ -777,12 +787,15 @@ impl Component for AllBooksModel {
                 set_halign: gtk::Align::Start,
             },
 
+            // Filling, not start-aligned: a grid that hugs its own
+            // width leaves the dead zone the recording showed at
+            // the right of every frame (§48 fills edge to margin).
             #[name = "list"]
             gtk::Box {
                 set_orientation: gtk::Orientation::Vertical,
                 set_spacing: 0,
-                set_halign: gtk::Align::Start,
-                set_hexpand: false,
+                set_halign: gtk::Align::Fill,
+                set_hexpand: true,
                 set_vexpand: false,
             },
 
@@ -833,6 +846,8 @@ impl Component for AllBooksModel {
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
+            grid_width: 0,
+            loading: true,
             total_books,
             filter_status: Vec::new(),
             filter_format: Vec::new(),
@@ -941,6 +956,18 @@ impl Component for AllBooksModel {
         }
         widgets.view_holder.append(&view_switch.widget());
 
+        // §48: the grid's geometry follows the width the list box
+        // actually gets, so a resize re-columns the grid instead of
+        // leaving a dead zone at the right or an overflow at it.
+        {
+            let s = sender.input_sender().clone();
+            widgets
+                .list
+                .connect_notify_local(Some("width"), move |w, _| {
+                    let _ = s.send(AllBooksMsg::GridResized(w.width()));
+                });
+        }
+
         rebuild_index_notice(&widgets.index_notice, &model, &sender);
         rebuild_chips(&widgets.chips_row, &model, &sender);
         rebuild_list(
@@ -951,6 +978,8 @@ impl Component for AllBooksModel {
             &model.selected_books,
             model.group,
             &sender,
+            model.grid_geo(),
+            model.loading,
         );
 
         ComponentParts { model, widgets }
@@ -1011,6 +1040,7 @@ impl Component for AllBooksModel {
                 if gen != self.reload_gen {
                     return;
                 }
+                self.loading = false;
                 match snap.errors.first() {
                     // Keep the list already on screen. Clearing it, as the
                     // synchronous version did, turns a failed read into
@@ -1136,6 +1166,9 @@ impl Component for AllBooksModel {
                         }
                     },
                 );
+            }
+            AllBooksMsg::GridResized(width) => {
+                self.grid_width = width;
             }
             AllBooksMsg::SetShelfView(view) => {
                 // The owner's ruling on the recording: picking a
@@ -1737,6 +1770,8 @@ impl Component for AllBooksModel {
             &self.selected_books,
             self.group,
             &sender,
+            self.grid_geo(),
+            self.loading,
         );
         // Decision 169: book-text matches stand under the grid as
         // their own section while the query lasts.
@@ -1824,6 +1859,16 @@ impl AllBooksModel {
         tokens
     }
 
+    /// §48's geometry for the width the list box actually got; the
+    /// standard 1280 geometry until the first measurement lands.
+    fn grid_geo(&self) -> GridGeo {
+        if self.grid_width > 0 {
+            GridGeo::for_width(self.grid_width)
+        } else {
+            GridGeo::standard()
+        }
+    }
+
     fn filter_count(&self) -> usize {
         self.filter_status.len()
             + self.filter_format.len()
@@ -1854,6 +1899,7 @@ impl AllBooksModel {
     /// change could make the app feel worse rather than merely safer.
     fn reload(&mut self, sender: &ComponentSender<Self>) {
         self.reload_gen += 1;
+        self.loading = true;
         let gen = self.reload_gen;
         let catalog = self.service.catalog().clone();
         let sort = self.sort;
@@ -2403,9 +2449,19 @@ fn rebuild_list(
     selected_books: &HashSet<i64>,
     group: GroupBy,
     sender: &ComponentSender<AllBooksModel>,
+    geo: GridGeo,
+    loading: bool,
 ) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
+    }
+
+    // §48: while the first query runs the grid stands as skeleton
+    // cards in its own geometry, not as a blank page or a false
+    // "your library is empty".
+    if loading && books.is_empty() {
+        list.append(&build_skeleton_grid(geo));
+        return;
     }
 
     if books.is_empty() {
@@ -2438,11 +2494,11 @@ fn rebuild_list(
             head.add_css_class("kalam-group-head");
             head.set_halign(gtk::Align::Start);
             list.append(&head);
-            build_into(list, &items, selection_mode, selected_books, sender);
+            build_into(list, &items, selection_mode, selected_books, sender, geo);
         }
         return;
     }
-    build_into(list, books, selection_mode, selected_books, sender);
+    build_into(list, books, selection_mode, selected_books, sender, geo);
 }
 
 /// One grid of books into the list box, selectable or not.
@@ -2452,6 +2508,7 @@ fn build_into(
     selection_mode: bool,
     selected_books: &HashSet<i64>,
     sender: &ComponentSender<AllBooksModel>,
+    geo: GridGeo,
 ) {
     let s = sender.clone();
     let s2 = sender.clone();
@@ -2460,6 +2517,7 @@ fn build_into(
         let sel_set = selected_books.clone();
         let grid = build_book_grid_selectable(
             books,
+            geo,
             move |id| sel_set.contains(&id),
             move |id| {
                 s.input(AllBooksMsg::ToggleSelectBook(id));
@@ -2484,6 +2542,7 @@ fn build_into(
         let cm = cm_rc.clone();
         let grid = build_book_grid(
             books,
+            geo,
             move |id| {
                 if let Some(Some(ser)) = cm.get(&id) {
                     s.output(AllBooksOut::ComicSeries {

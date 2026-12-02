@@ -4,6 +4,58 @@ Status key: **Final** = approved. **Proposed** = my suggestion, not yet confirme
 
 Kalam is a GTK4 / Relm4 desktop app. Every rule below must be buildable in GTK4 CSS. Colour tokens map to `theme.rs`; shape tokens (spacing, radii, type) map to `style.rs`.
 
+## 0. Intent, and the system that is frozen (B69, after the owner's recording)
+
+**The job.** Two jobs, in order: resume — put the reader back inside
+the book they were in, in one gesture — and browse — let a held
+collection be seen whole, the way a shelf of spines is seen whole.
+Everything on a library page serves one of those two jobs or leaves.
+
+**The feeling.** A kept library: warm, dense, quiet. The chrome is
+paper and ink and one terracotta; the books are the loudest thing in
+every window. Calm like Apple Books, dense like a Steam library, and
+refusing the coldness of both.
+
+**The bar.** A page is finished when a UX designer sees no variance:
+one type scale, one control family, one hover, one elevation, one
+truth per state. "Ugly" is almost always variance, not colour.
+
+**Frozen until a board or the owner thaws it:**
+
+- Type, four steps and no others: Display (Playfair 600, 32–34) for
+  page titles; Section (sans 600, 15–16) for group and panel heads;
+  Body (sans 14) for everything read; Meta (sans 12.5, `text-2` at
+  4.5:1 or better on `bg` in both modes) for everything glanced.
+  Label/kicker (11, caps) introduces; it never stands alone.
+- Heights, five and no others: 44 primary pill and search; 36
+  dropdown field; 32 ghost button, icon circle and quick action;
+  28 chip; 40 menu row.
+- Radii, five and no others: 999 pill; 14 card and popover; 10 cover
+  and field; 8 row and inset; 6 chip and badge.
+- One hover: unfilled surfaces rise to `@kalam_hover`; filled
+  surfaces take the 10% white veil (§12). One pressed step: the same
+  surface six percent deeper. One elevation step: the popover/float
+  shadow; nothing else casts one.
+- One motion: 120 ms ease-out on colour and opacity; 180 ms for the
+  fold cue; nothing scales, nothing loops; all of it stands still
+  under Reduce motion.
+- Icons come from the symbolic icon theme at 16 in controls and 12
+  in chips, or they are drawn. A text glyph wearing an icon's clothes
+  ("+", "⌄", "✓" as type) is a defect, to be replaced on sight — the
+  Add books plus and the title chevron first, in the pilot.
+- The focus ring is the keyboard's alone (`:focus-visible`); fields
+  answer the mouse with caret and underline. No control narrates
+  itself: permanent hint sentences are defects; the knowledge lives
+  in tooltips and, once, in a first-run cue.
+- State is one truth: wherever a page stands and what it shows are
+  read from one field; two sources for one fact is a defect (B67).
+
+**The pilot.** The Library page is where the freeze is proved:
+recomposed into three bands — identity, controls, content — with the
+cover grid as the hero, before the freeze ripples to other pages
+only when a unit already touches them. Two composition mocks stand
+in `docs/design/mocks/`; the owner points at one.
+
 ## 1. Character
 
 Calm, bookish, warm. Playfair Display for headlines and quotes, DM Sans for the interface. Generous whitespace, quiet borders, one accent per palette. The UI should recede behind the book.

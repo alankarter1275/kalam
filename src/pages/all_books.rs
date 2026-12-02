@@ -854,8 +854,8 @@ impl Component for AllBooksModel {
             });
             let bar = model.bulk_bar.clone();
             root.connect_unmap(move |_| {
-                if let Some(parent) = bar.parent() {
-                    parent.remove(&bar);
+                if bar.parent().is_some() {
+                    bar.unparent();
                 }
             });
         }
@@ -1887,16 +1887,19 @@ impl AllBooksModel {
         self.bulk_remove.set_sensitive(any);
         let mounted = self.bulk_bar.parent().is_some();
         if self.selection_mode && !mounted {
-            if let Some(overlay) = root
-                .ancestor(<gtk::Overlay as gtk::glib::StaticType>::static_type())
-                .and_then(|w| w.downcast::<gtk::Overlay>().ok())
-            {
-                overlay.add_overlay(&self.bulk_bar);
+            // Walk up to the shell overlay by hand: `ancestor` wants
+            // a StaticType in scope and the walk is four hops of
+            // parent() either way.
+            let mut node = root.parent();
+            while let Some(widget) = node {
+                node = widget.parent();
+                if let Ok(overlay) = widget.clone().downcast::<gtk::Overlay>() {
+                    overlay.add_overlay(&self.bulk_bar);
+                    break;
+                }
             }
         } else if !self.selection_mode && mounted {
-            if let Some(parent) = self.bulk_bar.parent() {
-                parent.remove(&self.bulk_bar);
-            }
+            self.bulk_bar.unparent();
         }
     }
 

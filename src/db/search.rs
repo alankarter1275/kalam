@@ -131,9 +131,7 @@ pub fn parse_search_query(query: &str) -> Vec<SearchFilter> {
                         continue;
                     }
                     if !val.is_empty() {
-                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(
-                            val.to_string(),
-                        )));
+                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(val.to_string())));
                         continue;
                     }
                 }
@@ -277,9 +275,7 @@ pub fn build_search_sql(
                 param_idx += 1;
             }
             SearchFilter::Shelf(ShelfFilter::NoneShelf) => {
-                where_clauses.push(
-                    "books.id NOT IN (SELECT book_id FROM shelf_books)".to_string(),
-                );
+                where_clauses.push("books.id NOT IN (SELECT book_id FROM shelf_books)".to_string());
             }
             SearchFilter::Text(text) => {
                 where_clauses.push(format!(

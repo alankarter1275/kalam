@@ -714,74 +714,73 @@ impl Component for HomePageModel {
             // callback is an Fn closure, so the eval closure may not
             // move the captured flag out of it (E0507).
             let eval_idle_alive = alive.clone();
-            let eval_holder: EvalHolder =
-                std::rc::Rc::new(std::cell::RefCell::new(None));
+            let eval_holder: EvalHolder = std::rc::Rc::new(std::cell::RefCell::new(None));
             let eval = {
                 let eval_holder = eval_holder.clone();
                 move || {
-                // The shell scroller outlives this page: when the
-                // shell swaps routes the orphaned adjustment keeps
-                // changing under us, so a root with no parent means
-                // this page is gone and its sender with it.
-                if eval_root.parent().is_none() || !eval_alive.get() {
-                    return;
-                }
-                let room = eval_adj.page_size() as i32;
-                if room < 50 {
-                    return;
-                }
-                // The adjustment's upper is the built page's true
-                // height at the width it was actually given; a
-                // measure at for-size -1 would ask for the height at
-                // an unbounded width, where nothing wraps and every
-                // window "fits".
-                let rung = fit_step.get().step();
-                let natural = eval_adj.upper() as i32 + Fit::offset(rung);
-                let target = Fit::target(natural, room);
-                if target != rung {
-                    fit_step.set(Fit::from_step(target));
-                    // Send from an idle tick, never from inside the
-                    // signal: the adjustment's "changed" fires from
-                    // within gtk_widget_allocate itself, and a
-                    // repaint -- or whatever the message loop does
-                    // on the way to one -- must not run inside the
-                    // allocation cascade (B41's panic cycle).
-                    let fit_sender = fit_sender.clone();
-                    let next = Fit::from_step(target);
-                    let idle_alive = eval_idle_alive.clone();
-                    gtk::glib::idle_add_local_once(move || {
-                        if !idle_alive.get() {
-                            return;
-                        }
-                        fit_sender.input(HomeMsg::Fit(next));
-                    });
-                    // And queue our own next beat (B62). A repaint
-                    // the height does not answer leaves this
-                    // adjustment untouched -- compressing the
-                    // shorter of the two columns takes nothing off
-                    // the page -- and a walk whose prediction missed
-                    // would then stand still mid-ladder, scrollable,
-                    // until something else shook the fold (a tab
-                    // change did, on the owner's machine). The beat
-                    // re-measures whether or not the fold moved; the
-                    // holder breaks the closure's self-reference, and
-                    // the borrow ends before the call so a beat that
-                    // schedules a beat does not double-borrow.
-                    let beat_holder = eval_holder.clone();
-                    let beat_alive = eval_idle_alive.clone();
-                    gtk::glib::timeout_add_local_once(
-                        std::time::Duration::from_millis(150),
-                        move || {
-                            if !beat_alive.get() {
+                    // The shell scroller outlives this page: when the
+                    // shell swaps routes the orphaned adjustment keeps
+                    // changing under us, so a root with no parent means
+                    // this page is gone and its sender with it.
+                    if eval_root.parent().is_none() || !eval_alive.get() {
+                        return;
+                    }
+                    let room = eval_adj.page_size() as i32;
+                    if room < 50 {
+                        return;
+                    }
+                    // The adjustment's upper is the built page's true
+                    // height at the width it was actually given; a
+                    // measure at for-size -1 would ask for the height at
+                    // an unbounded width, where nothing wraps and every
+                    // window "fits".
+                    let rung = fit_step.get().step();
+                    let natural = eval_adj.upper() as i32 + Fit::offset(rung);
+                    let target = Fit::target(natural, room);
+                    if target != rung {
+                        fit_step.set(Fit::from_step(target));
+                        // Send from an idle tick, never from inside the
+                        // signal: the adjustment's "changed" fires from
+                        // within gtk_widget_allocate itself, and a
+                        // repaint -- or whatever the message loop does
+                        // on the way to one -- must not run inside the
+                        // allocation cascade (B41's panic cycle).
+                        let fit_sender = fit_sender.clone();
+                        let next = Fit::from_step(target);
+                        let idle_alive = eval_idle_alive.clone();
+                        gtk::glib::idle_add_local_once(move || {
+                            if !idle_alive.get() {
                                 return;
                             }
-                            let beat = beat_holder.borrow().clone();
-                            if let Some(beat) = beat {
-                                beat();
-                            }
-                        },
-                    );
-                }
+                            fit_sender.input(HomeMsg::Fit(next));
+                        });
+                        // And queue our own next beat (B62). A repaint
+                        // the height does not answer leaves this
+                        // adjustment untouched -- compressing the
+                        // shorter of the two columns takes nothing off
+                        // the page -- and a walk whose prediction missed
+                        // would then stand still mid-ladder, scrollable,
+                        // until something else shook the fold (a tab
+                        // change did, on the owner's machine). The beat
+                        // re-measures whether or not the fold moved; the
+                        // holder breaks the closure's self-reference, and
+                        // the borrow ends before the call so a beat that
+                        // schedules a beat does not double-borrow.
+                        let beat_holder = eval_holder.clone();
+                        let beat_alive = eval_idle_alive.clone();
+                        gtk::glib::timeout_add_local_once(
+                            std::time::Duration::from_millis(150),
+                            move || {
+                                if !beat_alive.get() {
+                                    return;
+                                }
+                                let beat = beat_holder.borrow().clone();
+                                if let Some(beat) = beat {
+                                    beat();
+                                }
+                            },
+                        );
+                    }
                 }
             };
             let eval_rc: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(eval);

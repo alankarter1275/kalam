@@ -234,11 +234,7 @@ fn apply_snapshot(
         // The fans ask for a size no other surface asks for; without
         // this the covers stay placeholders for the life of the page
         // (pitfalls §53).
-        let fan_books: Vec<Book> = snap
-            .shelves
-            .iter()
-            .flat_map(|s| s.covers.clone())
-            .collect();
+        let fan_books: Vec<Book> = snap.shelves.iter().flat_map(|s| s.covers.clone()).collect();
         crate::preload::warm_books(&fan_books, 0, FAN_COVER_W, FAN_COVER_H);
     }
 

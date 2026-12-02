@@ -52,9 +52,8 @@
 
 use crate::db::{
     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
-    DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
-    LibrarySort, ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey,
-    StashEntry,
+    DictLookup, Dictionary, EventKind, LibrarySort, LibraryStats, QuoteRef, ReadingBookmark,
+    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
 };
 use crate::models::{
     Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
@@ -1475,12 +1474,7 @@ impl LibraryService {
     /// All books page: the whole library, filtered by `query` and sorted.
     /// When comic series exist, individual chapters are collapsed into their parent
     /// series so that every comic is displayed as one item.
-    pub fn all_books(
-        &self,
-        sort: LibrarySort,
-        asc: bool,
-        query: &str,
-    ) -> AllBooksSnapshot {
+    pub fn all_books(&self, sort: LibrarySort, asc: bool, query: &str) -> AllBooksSnapshot {
         let _t = crate::timing::measure("service_all_books");
         let mut errors = Errors::new();
         let mut books = take(
@@ -3942,33 +3936,21 @@ mod tests {
         assert_eq!(res.books[0].title, "Mistborn");
 
         // Filter by author
-        let res = svc.all_books(
-            LibrarySort::Title,
-            true,
-            "author:Herbert");
+        let res = svc.all_books(LibrarySort::Title, true, "author:Herbert");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Dune");
 
         // Filter by status
-        let res = svc.all_books(
-            LibrarySort::Title,
-            true,
-            "status:finished");
+        let res = svc.all_books(LibrarySort::Title, true, "status:finished");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Dune");
 
-        let res = svc.all_books(
-            LibrarySort::Title,
-            true,
-            "status:unread");
+        let res = svc.all_books(LibrarySort::Title, true, "status:unread");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Mistborn");
 
         // Filter by rating
-        let res = svc.all_books(
-            LibrarySort::Title,
-            true,
-            "rating:>4");
+        let res = svc.all_books(LibrarySort::Title, true, "rating:>4");
         assert_eq!(res.books.len(), 1);
         assert_eq!(res.books[0].title, "Mistborn");
 

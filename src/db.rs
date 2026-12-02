@@ -3301,9 +3301,9 @@ impl LibrarySort {
             LibrarySort::Title => {
                 format!("books.sort_title COLLATE NOCASE {dir}")
             }
-            LibrarySort::Author => format!(
-                "books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}"
-            ),
+            LibrarySort::Author => {
+                format!("books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}")
+            }
             LibrarySort::Progress => format!("books.progress {dir}"),
             LibrarySort::Rating => format!("books.rating {dir}"),
         };

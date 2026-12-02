@@ -690,6 +690,16 @@ impl Component for AllBooksModel {
                 set_hexpand: false,
                 set_vexpand: false,
             },
+
+            // Decision 169's indexing notice: a quiet line with the
+            // count and a 3px bar, never an error.
+            #[name = "index_notice"]
+            gtk::Box {
+                set_orientation: gtk::Orientation::Horizontal,
+                set_spacing: 8,
+                set_margin_top: 12,
+                set_valign: gtk::Align::Center,
+            },
         }
     }
 
@@ -739,7 +749,7 @@ impl Component for AllBooksModel {
             indexing: false,
             expanded_books: HashSet::new(),
         };
-        let mut widgets = view_output!();
+        let widgets = view_output!();
         model.check_index_status(&sender);
 
         // GTK's MenuButton takes exactly one child, so the §47 custom
@@ -797,6 +807,15 @@ impl Component for AllBooksModel {
         widgets
             .filter_btn
             .set_popover(Some(&menu_popover(MenuWidth::Tools).popover()));
+        // The Add books menu (decision 164) is B65's; until then the
+        // pill does the one thing that has always worked here — it
+        // opens the file chooser.
+        {
+            let s = sender.clone();
+            widgets
+                .add_books
+                .connect_clicked(move |_| s.input(AllBooksMsg::PickFiles));
+        }
 
         // §22's small segmented switch. The list view is the next
         // unit (§50), so its side stands dimmed until then.
@@ -807,6 +826,7 @@ impl Component for AllBooksModel {
         }
         widgets.view_holder.append(&view_switch.widget());
 
+        rebuild_index_notice(&widgets.index_notice, &model, &sender);
         rebuild_chips(&widgets.chips_row, &model, &sender);
         rebuild_list(
             &widgets.list,
@@ -984,6 +1004,7 @@ impl Component for AllBooksModel {
                     self.status = format!("Index status error: {err}");
                 }
                 self.index_status = snap.status;
+                rebuild_index_notice(&widgets.index_notice, self, &sender);
             }
             AllBooksMsg::TriggerIndexLibrary => {
                 self.indexing = true;
@@ -1013,6 +1034,7 @@ impl Component for AllBooksModel {
             }
             AllBooksMsg::IndexFinished(res) => {
                 self.indexing = false;
+                rebuild_index_notice(&widgets.index_notice, self, &sender);
                 self.check_index_status(&sender);
                 match res {
                     Ok(count) => {
@@ -1817,6 +1839,57 @@ fn rebuild_chips(
     clear.add_css_class("kalam-accent-link");
     clear.connect_clicked(move |_| s.input(AllBooksMsg::ClearFilters));
     row.append(&clear);
+}
+
+/// Decision 169's indexing line: a quiet notice with the count and
+/// the button that starts or restarts the index. It never reads as
+/// an error, and it stands empty while there is nothing to say.
+fn rebuild_index_notice(
+    row: &gtk::Box,
+    model: &AllBooksModel,
+    sender: &ComponentSender<AllBooksModel>,
+) {
+    while let Some(child) = row.first_child() {
+        row.remove(&child);
+    }
+    let st = &model.index_status;
+    let text = if model.indexing {
+        "Indexing book text in the background…".to_string()
+    } else if st.indexed_books < st.total_books {
+        format!(
+            "{} of {} books indexed for search · {} still to go",
+            st.indexed_books,
+            st.total_books,
+            st.total_books.saturating_sub(st.indexed_books)
+        )
+    } else {
+        format!(
+            "Book text index ready · {} words searchable",
+            st.total_words
+        )
+    };
+    let label = gtk::Label::new(Some(&text));
+    label.add_css_class("kalam-meta-count");
+    label.set_halign(gtk::Align::Start);
+    label.set_hexpand(true);
+    row.append(&label);
+    if model.indexing {
+        let spinner = gtk::Spinner::new();
+        spinner.start();
+        row.append(&spinner);
+    } else if st.indexed_books < st.total_books {
+        let s = sender.clone();
+        let go = gtk::Button::with_label("Index now");
+        go.add_css_class("kalam-ghost-btn");
+        go.connect_clicked(move |_| s.input(AllBooksMsg::TriggerIndexLibrary));
+        row.append(&go);
+    } else {
+        let s = sender.clone();
+        let again = gtk::Button::with_label("Reindex");
+        again.add_css_class("kalam-ghost-btn");
+        again.connect_clicked(move |_| s.input(AllBooksMsg::TriggerReindexLibrary));
+        row.append(&again);
+    }
 }
 
 fn rebuild_list(

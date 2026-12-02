@@ -497,28 +497,7 @@ impl Component for AllBooksModel {
                 gtk::MenuButton {
                     add_css_class: "kalam-title-btn",
                     set_tooltip_text: Some("Shelves"),
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Vertical,
-                        set_spacing: 2,
-                        gtk::Label {
-                            set_label: "Library",
-                            add_css_class: "kalam-lib-kicker",
-                            set_halign: gtk::Align::Start,
-                        },
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_spacing: 0,
-                            gtk::Label {
-                                set_label: "All books",
-                                add_css_class: "kalam-display-title",
-                            },
-                            gtk::Label {
-                                set_label: "⌄",
-                                add_css_class: "kalam-chevron",
-                                set_valign: gtk::Align::Center,
-                            },
-                        },
-                    },
+                    set_always_show_arrow: false,
                 },
 
                 gtk::Box {
@@ -528,17 +507,7 @@ impl Component for AllBooksModel {
                 #[name = "add_books"]
                 gtk::MenuButton {
                     add_css_class: "kalam-addbooks-pill",
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 8,
-                        gtk::Label {
-                            set_label: "+",
-                            add_css_class: "kalam-addbooks-plus",
-                        },
-                        gtk::Label {
-                            set_label: "Add books",
-                        },
-                    },
+                    set_always_show_arrow: false,
                 },
             },
 
@@ -560,7 +529,7 @@ impl Component for AllBooksModel {
                 gtk::Entry {
                     set_hexpand: true,
                     set_placeholder_text: Some("Search title, author, tag:fantasy, status:unread, rating:>3…"),
-                    connect_search_changed[sender] => move |entry| {
+                    connect_changed[sender] => move |entry| {
                         sender.input(AllBooksMsg::SearchChanged(entry.text().to_string()));
                     },
                 },
@@ -569,9 +538,7 @@ impl Component for AllBooksModel {
                 gtk::MenuButton {
                     add_css_class: "kalam-help-btn",
                     set_tooltip_text: Some("Search syntax"),
-                    gtk::Label {
-                        set_label: "?",
-                    },
+                    set_always_show_arrow: false,
                 },
             },
 
@@ -598,21 +565,7 @@ impl Component for AllBooksModel {
                 #[name = "filter_btn"]
                 gtk::MenuButton {
                     add_css_class: "kalam-ghost-btn",
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 6,
-                        gtk::Label {
-                            set_label: "Filter",
-                        },
-                        #[name = "filter_badge"]
-                        gtk::Label {
-                            add_css_class: "kalam-ui-count-badge",
-                            #[watch]
-                            set_label: &model.filter_count().to_string(),
-                            #[watch]
-                            set_visible: model.filter_count() > 0,
-                        },
-                    },
+                    set_always_show_arrow: false,
                 },
 
                 gtk::Box {
@@ -777,8 +730,45 @@ impl Component for AllBooksModel {
             indexing: false,
             expanded_books: HashSet::new(),
         };
-        let widgets = view_output!();
+        let mut widgets = view_output!();
         model.check_index_status(&sender);
+
+        // GTK's MenuButton takes exactly one child, so the §47 custom
+        // faces are built here and set, not nested in the view macro.
+        let title_child = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        let kicker = gtk::Label::new(Some("Library"));
+        kicker.add_css_class("kalam-lib-kicker");
+        kicker.set_halign(gtk::Align::Start);
+        title_child.append(&kicker);
+        let title_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let title_label = gtk::Label::new(Some("All books"));
+        title_label.add_css_class("kalam-display-title");
+        title_row.append(&title_label);
+        let chevron = gtk::Label::new(Some("⌄"));
+        chevron.add_css_class("kalam-chevron");
+        chevron.set_valign(gtk::Align::Center);
+        title_row.append(&chevron);
+        title_child.append(&title_row);
+        widgets.title_btn.set_child(Some(&title_child));
+
+        let add_child = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let plus = gtk::Label::new(Some("+"));
+        plus.add_css_class("kalam-addbooks-plus");
+        add_child.append(&plus);
+        add_child.append(&gtk::Label::new(Some("Add books")));
+        widgets.add_books.set_child(Some(&add_child));
+
+        let help_label = gtk::Label::new(Some("?"));
+        widgets.help_btn.set_child(Some(&help_label));
+
+        let filter_child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        filter_child.append(&gtk::Label::new(Some("Filter")));
+        let filter_badge = gtk::Label::new(None);
+        filter_badge.add_css_class("kalam-ui-count-badge");
+        filter_badge.set_visible(false);
+        filter_child.append(&filter_badge);
+        widgets.filter_btn.set_child(Some(&filter_child));
+        widgets.filter_badge = filter_badge;
 
         // The §43 dropdown fields: single-check lists, rebuilt onto
         // their buttons whenever the choice moves so the tick stands
@@ -1482,6 +1472,11 @@ impl Component for AllBooksModel {
             } else {
                 &["kalam-ghost-btn"]
             });
+        // The badge lives in the Filter button's custom child, so it
+        // is refreshed here rather than by a watch in the view macro.
+        let count = self.filter_count();
+        widgets.filter_badge.set_label(&count.to_string());
+        widgets.filter_badge.set_visible(count > 0);
         rebuild_chips(&widgets.chips_row, self, &sender);
         rebuild_list(
             &widgets.list,

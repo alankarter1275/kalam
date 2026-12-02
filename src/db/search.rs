@@ -251,12 +251,12 @@ pub fn build_search_sql(
             SearchFilter::Format(kind) => match kind {
                 FormatFilter::Epub => {
                     where_clauses.push(format!("books.format = ?{param_idx}"));
-                    sql_params.push("epub".into());
+                    sql_params.push("epub".to_string().into());
                     param_idx += 1;
                 }
                 FormatFilter::Pdf => {
                     where_clauses.push(format!("books.format = ?{param_idx}"));
-                    sql_params.push("pdf".into());
+                    sql_params.push("pdf".to_string().into());
                     param_idx += 1;
                 }
                 FormatFilter::Comic => {
@@ -264,8 +264,8 @@ pub fn build_search_sql(
                         "books.format IN (?{param_idx}, ?{})",
                         param_idx + 1
                     ));
-                    sql_params.push("cbz".into());
-                    sql_params.push("cbr".into());
+                    sql_params.push("cbz".to_string().into());
+                    sql_params.push("cbr".to_string().into());
                     param_idx += 2;
                 }
             },

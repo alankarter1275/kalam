@@ -1503,6 +1503,69 @@ walks again on cold open exactly as it does after a shake; the
 ladder, its order and its floor are untouched, and the beat stands
 down once target and rung agree.
 
+## B63. The six sort keys, their direction, and two more operators
+
+The browsing boards name six ways to order the library and a
+direction under them (decision 167), while the page carried four
+hard-coded orders and no direction at all. `LibrarySort` now holds
+Recently read, Recently added, Title A–Z, Author A–Z, Progress and
+Rating, each with its own `ORDER BY` and an `asc` flag that flips it;
+the old `SortKey` stays as a mapping so the eight other call sites
+that ask for a shelf or a tag in some order did not have to move.
+Recently read is `last_opened_at`, the column v4 added and nothing
+had ever sorted by. Search gained the two operators the boards
+assume and the parser did not have: `format:epub|pdf|comic`, where
+comic is the pair `cbz`/`cbr` the model keeps separate, and
+`shelf:<name>` with `shelf:none` for the books no shelf holds, which
+is a `NOT IN` rather than a name match.
+
+## B64. §47's header and toolbar replace the old row, and one field searches everything
+
+The All books page still wore the row it was built with: a static
+"All books" label, a search entry that swapped between two modes on
+a toggle, and a box of radio buttons for grouping. §47 draws
+something else, and decision 169 settles the question the two-mode
+toggle was asking. The page now opens with the kicker Label over a
+Display title that is a button with a chevron — the shelves menu of
+decision 163 hangs off it, empty until B65 — and the filled Add
+books pill at the right. Under it stands the 44-high search pill
+with its `?` circle, and one field answers everything: the grid
+takes titles, authors and operators as before, and matches inside
+book text appear below it as their own "In book text · N matches"
+section rather than replacing the grid, so the mode toggle is gone
+and with it the state that decided which of two lists the page was
+showing. The toolbar under that carries the ghost Filter button
+with §17's count badge, the Meta count, Sort and Group as §43
+dropdown fields with accent ticks on the current choice, the ghost
+Select that becomes an accent Done (decision 165), and §22's small
+view switch whose List side stands dimmed until §50 is built.
+Filter picks live as operator tokens: a tick in the popover is a
+token appended to the query, which is the same string the grid and
+the content search read, and the tokens also appear as chips with
+an × under the field, with an accent Clear filters beside them, so
+what is applied and what is written down cannot disagree. Group
+partitions the grid under headings without re-reading the library —
+grouping is a property of the rows already on screen, not of the
+query, and the groups are first-appearance rather than runs so an
+author whose books do not sort together still gets one heading.
+
+Four things on this page are deliberately not what the boards draw
+yet, and each is a named slice rather than an oversight: the Shelves,
+Filter and `?` popovers are empty until B65; the Add books pill
+opens the file chooser, the one thing it has always done, instead of
+decision 164's menu; the List side of the switch does nothing until
+§50; and §48's cover grid itself is untouched, so the cards are the
+ones B42 drew. The indexing notice survived the rewrite by moving:
+its two buttons lived inside the old content-search status box, and
+when that box went they left `TriggerIndexLibrary` and
+`TriggerReindexLibrary` with nothing constructing them, which clippy
+counts as dead code. Decision 169 wants that notice quiet and
+counted rather than an error, so it is now its own line under the
+list, rebuilt whenever the status lands. CI also learned to
+photograph this page: every capture asked for `ROUTE=library`, which
+is My Library, so the page the browsing spec is about had no frame
+to be judged by. It has two now, light and dark at 1280x900.
+
 ## Still open
 
 1. **The tasks box needs drawing.** B5 puts running and failed tasks in a

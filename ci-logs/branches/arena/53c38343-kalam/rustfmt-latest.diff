@@ -1,8 +1,8 @@
 diff --git a/src/pages/library.rs b/src/pages/library.rs
-index 62f067d..ae93f5e 100644
+index 03c9567..839b8ed 100644
 --- a/src/pages/library.rs
 +++ b/src/pages/library.rs
-@@ -231,11 +231,7 @@ fn apply_snapshot(
+@@ -234,11 +234,7 @@ fn apply_snapshot(
          // The fans ask for a size no other surface asks for; without
          // this the covers stay placeholders for the life of the page
          // (pitfalls §53).
@@ -315,4 +315,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46774776618 ---
+--- run 46781242085 ---

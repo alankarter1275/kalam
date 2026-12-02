@@ -1,48 +1,5 @@
-diff --git a/src/db.rs b/src/db.rs
-index a6afe16..b8c8192 100644
---- a/src/db.rs
-+++ b/src/db.rs
-@@ -3301,9 +3301,9 @@ impl LibrarySort {
-             LibrarySort::Title => {
-                 format!("books.sort_title COLLATE NOCASE {dir}")
-             }
--            LibrarySort::Author => format!(
--                "books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}"
--            ),
-+            LibrarySort::Author => {
-+                format!("books.authors COLLATE NOCASE {dir}, books.sort_title COLLATE NOCASE {dir}")
-+            }
-             LibrarySort::Progress => format!("books.progress {dir}"),
-             LibrarySort::Rating => format!("books.rating {dir}"),
-         };
-diff --git a/src/db/search.rs b/src/db/search.rs
-index 4157cea..0543eb3 100644
---- a/src/db/search.rs
-+++ b/src/db/search.rs
-@@ -131,9 +131,7 @@ pub fn parse_search_query(query: &str) -> Vec<SearchFilter> {
-                         continue;
-                     }
-                     if !val.is_empty() {
--                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(
--                            val.to_string(),
--                        )));
-+                        filters.push(SearchFilter::Shelf(ShelfFilter::Named(val.to_string())));
-                         continue;
-                     }
-                 }
-@@ -277,9 +275,7 @@ pub fn build_search_sql(
-                 param_idx += 1;
-             }
-             SearchFilter::Shelf(ShelfFilter::NoneShelf) => {
--                where_clauses.push(
--                    "books.id NOT IN (SELECT book_id FROM shelf_books)".to_string(),
--                );
-+                where_clauses.push("books.id NOT IN (SELECT book_id FROM shelf_books)".to_string());
-             }
-             SearchFilter::Text(text) => {
-                 where_clauses.push(format!(
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 33da977..8ca99fb 100644
+index 11b8031..cbc93a8 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,18 +1,18 @@
@@ -67,7 +24,7 @@ index 33da977..8ca99fb 100644
  use gtk::prelude::*;
  use relm4::prelude::*;
  use std::collections::HashSet;
-@@ -1470,13 +1470,11 @@ impl Component for AllBooksModel {
+@@ -1492,13 +1492,11 @@ impl Component for AllBooksModel {
          }
  
          widgets.selection_bar.set_visible(self.selection_mode);
@@ -86,7 +43,7 @@ index 33da977..8ca99fb 100644
          // The badge lives in the Filter button's custom child, so it
          // is refreshed here rather than by a watch in the view macro.
          let count = self.filter_count();
-@@ -1498,7 +1496,11 @@ impl Component for AllBooksModel {
+@@ -1520,7 +1518,11 @@ impl Component for AllBooksModel {
              let head = gtk::Label::new(Some(&format!(
                  "In book text · {} match{}",
                  self.content_total_matches,
@@ -99,7 +56,7 @@ index 33da977..8ca99fb 100644
              )));
              head.add_css_class("kalam-group-head");
              head.set_halign(gtk::Align::Start);
-@@ -1673,16 +1675,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
+@@ -1695,16 +1697,14 @@ fn group_key(book: &Book, group: GroupBy) -> String {
              crate::models::BookFormat::Other => "Other",
          }
          .to_string(),
@@ -123,7 +80,7 @@ index 33da977..8ca99fb 100644
      }
  }
  
-@@ -1734,11 +1734,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
+@@ -1756,11 +1756,7 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
  
  /// The active filters as chips with an × under the search bar, plus
  /// the accent Clear filters link (decision 168).
@@ -136,7 +93,7 @@ index 33da977..8ca99fb 100644
      while let Some(child) = row.first_child() {
          row.remove(&child);
      }
-@@ -1967,11 +1963,6 @@ fn append_content_results(
+@@ -2040,11 +2036,6 @@ fn append_content_results(
      model: &AllBooksModel,
      sender: &ComponentSender<AllBooksModel>,
  ) {
@@ -148,232 +105,6 @@ index 33da977..8ca99fb 100644
      let summary_lbl = gtk::Label::new(Some(&format!(
          "Found {} match{} across {} book{} ({} ms)",
          model.content_total_matches,
-diff --git a/src/pages/home.rs b/src/pages/home.rs
-index 1b1b1e5..10f1fc6 100644
---- a/src/pages/home.rs
-+++ b/src/pages/home.rs
-@@ -714,74 +714,73 @@ impl Component for HomePageModel {
-             // callback is an Fn closure, so the eval closure may not
-             // move the captured flag out of it (E0507).
-             let eval_idle_alive = alive.clone();
--            let eval_holder: EvalHolder =
--                std::rc::Rc::new(std::cell::RefCell::new(None));
-+            let eval_holder: EvalHolder = std::rc::Rc::new(std::cell::RefCell::new(None));
-             let eval = {
-                 let eval_holder = eval_holder.clone();
-                 move || {
--                // The shell scroller outlives this page: when the
--                // shell swaps routes the orphaned adjustment keeps
--                // changing under us, so a root with no parent means
--                // this page is gone and its sender with it.
--                if eval_root.parent().is_none() || !eval_alive.get() {
--                    return;
--                }
--                let room = eval_adj.page_size() as i32;
--                if room < 50 {
--                    return;
--                }
--                // The adjustment's upper is the built page's true
--                // height at the width it was actually given; a
--                // measure at for-size -1 would ask for the height at
--                // an unbounded width, where nothing wraps and every
--                // window "fits".
--                let rung = fit_step.get().step();
--                let natural = eval_adj.upper() as i32 + Fit::offset(rung);
--                let target = Fit::target(natural, room);
--                if target != rung {
--                    fit_step.set(Fit::from_step(target));
--                    // Send from an idle tick, never from inside the
--                    // signal: the adjustment's "changed" fires from
--                    // within gtk_widget_allocate itself, and a
--                    // repaint -- or whatever the message loop does
--                    // on the way to one -- must not run inside the
--                    // allocation cascade (B41's panic cycle).
--                    let fit_sender = fit_sender.clone();
--                    let next = Fit::from_step(target);
--                    let idle_alive = eval_idle_alive.clone();
--                    gtk::glib::idle_add_local_once(move || {
--                        if !idle_alive.get() {
--                            return;
--                        }
--                        fit_sender.input(HomeMsg::Fit(next));
--                    });
--                    // And queue our own next beat (B62). A repaint
--                    // the height does not answer leaves this
--                    // adjustment untouched -- compressing the
--                    // shorter of the two columns takes nothing off
--                    // the page -- and a walk whose prediction missed
--                    // would then stand still mid-ladder, scrollable,
--                    // until something else shook the fold (a tab
--                    // change did, on the owner's machine). The beat
--                    // re-measures whether or not the fold moved; the
--                    // holder breaks the closure's self-reference, and
--                    // the borrow ends before the call so a beat that
--                    // schedules a beat does not double-borrow.
--                    let beat_holder = eval_holder.clone();
--                    let beat_alive = eval_idle_alive.clone();
--                    gtk::glib::timeout_add_local_once(
--                        std::time::Duration::from_millis(150),
--                        move || {
--                            if !beat_alive.get() {
-+                    // The shell scroller outlives this page: when the
-+                    // shell swaps routes the orphaned adjustment keeps
-+                    // changing under us, so a root with no parent means
-+                    // this page is gone and its sender with it.
-+                    if eval_root.parent().is_none() || !eval_alive.get() {
-+                        return;
-+                    }
-+                    let room = eval_adj.page_size() as i32;
-+                    if room < 50 {
-+                        return;
-+                    }
-+                    // The adjustment's upper is the built page's true
-+                    // height at the width it was actually given; a
-+                    // measure at for-size -1 would ask for the height at
-+                    // an unbounded width, where nothing wraps and every
-+                    // window "fits".
-+                    let rung = fit_step.get().step();
-+                    let natural = eval_adj.upper() as i32 + Fit::offset(rung);
-+                    let target = Fit::target(natural, room);
-+                    if target != rung {
-+                        fit_step.set(Fit::from_step(target));
-+                        // Send from an idle tick, never from inside the
-+                        // signal: the adjustment's "changed" fires from
-+                        // within gtk_widget_allocate itself, and a
-+                        // repaint -- or whatever the message loop does
-+                        // on the way to one -- must not run inside the
-+                        // allocation cascade (B41's panic cycle).
-+                        let fit_sender = fit_sender.clone();
-+                        let next = Fit::from_step(target);
-+                        let idle_alive = eval_idle_alive.clone();
-+                        gtk::glib::idle_add_local_once(move || {
-+                            if !idle_alive.get() {
-                                 return;
-                             }
--                            let beat = beat_holder.borrow().clone();
--                            if let Some(beat) = beat {
--                                beat();
--                            }
--                        },
--                    );
--                }
-+                            fit_sender.input(HomeMsg::Fit(next));
-+                        });
-+                        // And queue our own next beat (B62). A repaint
-+                        // the height does not answer leaves this
-+                        // adjustment untouched -- compressing the
-+                        // shorter of the two columns takes nothing off
-+                        // the page -- and a walk whose prediction missed
-+                        // would then stand still mid-ladder, scrollable,
-+                        // until something else shook the fold (a tab
-+                        // change did, on the owner's machine). The beat
-+                        // re-measures whether or not the fold moved; the
-+                        // holder breaks the closure's self-reference, and
-+                        // the borrow ends before the call so a beat that
-+                        // schedules a beat does not double-borrow.
-+                        let beat_holder = eval_holder.clone();
-+                        let beat_alive = eval_idle_alive.clone();
-+                        gtk::glib::timeout_add_local_once(
-+                            std::time::Duration::from_millis(150),
-+                            move || {
-+                                if !beat_alive.get() {
-+                                    return;
-+                                }
-+                                let beat = beat_holder.borrow().clone();
-+                                if let Some(beat) = beat {
-+                                    beat();
-+                                }
-+                            },
-+                        );
-+                    }
-                 }
-             };
-             let eval_rc: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(eval);
-diff --git a/src/pages/library.rs b/src/pages/library.rs
-index 97a7874..bd1b631 100644
---- a/src/pages/library.rs
-+++ b/src/pages/library.rs
-@@ -234,11 +234,7 @@ fn apply_snapshot(
-         // The fans ask for a size no other surface asks for; without
-         // this the covers stay placeholders for the life of the page
-         // (pitfalls §53).
--        let fan_books: Vec<Book> = snap
--            .shelves
--            .iter()
--            .flat_map(|s| s.covers.clone())
--            .collect();
-+        let fan_books: Vec<Book> = snap.shelves.iter().flat_map(|s| s.covers.clone()).collect();
-         crate::preload::warm_books(&fan_books, 0, FAN_COVER_W, FAN_COVER_H);
-     }
- 
-diff --git a/src/service.rs b/src/service.rs
-index 61979cc..2f65102 100644
---- a/src/service.rs
-+++ b/src/service.rs
-@@ -52,9 +52,8 @@
- 
- use crate::db::{
-     Annotation, AuthorProfile, Catalog, ComicSeriesMetadataPatch, ComicSeriesUpdateOutcome,
--    DictLookup, Dictionary, EventKind, LibraryStats, QuoteRef, ReadingBookmark,
--    LibrarySort, ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey,
--    StashEntry,
-+    DictLookup, Dictionary, EventKind, LibrarySort, LibraryStats, QuoteRef, ReadingBookmark,
-+    ReadingEvent, ReadingListEntry, SavedWord, SessionRow, Shelf, SortKey, StashEntry,
- };
- use crate::models::{
-     Book, BookFormat, ComicCredit, ComicSeries, COMIC_SERIES_FIELD_COVER,
-@@ -1475,12 +1474,7 @@ impl LibraryService {
-     /// All books page: the whole library, filtered by `query` and sorted.
-     /// When comic series exist, individual chapters are collapsed into their parent
-     /// series so that every comic is displayed as one item.
--    pub fn all_books(
--        &self,
--        sort: LibrarySort,
--        asc: bool,
--        query: &str,
--    ) -> AllBooksSnapshot {
-+    pub fn all_books(&self, sort: LibrarySort, asc: bool, query: &str) -> AllBooksSnapshot {
-         let _t = crate::timing::measure("service_all_books");
-         let mut errors = Errors::new();
-         let mut books = take(
-@@ -3942,33 +3936,21 @@ mod tests {
-         assert_eq!(res.books[0].title, "Mistborn");
- 
-         // Filter by author
--        let res = svc.all_books(
--            LibrarySort::Title,
--            true,
--            "author:Herbert");
-+        let res = svc.all_books(LibrarySort::Title, true, "author:Herbert");
-         assert_eq!(res.books.len(), 1);
-         assert_eq!(res.books[0].title, "Dune");
- 
-         // Filter by status
--        let res = svc.all_books(
--            LibrarySort::Title,
--            true,
--            "status:finished");
-+        let res = svc.all_books(LibrarySort::Title, true, "status:finished");
-         assert_eq!(res.books.len(), 1);
-         assert_eq!(res.books[0].title, "Dune");
- 
--        let res = svc.all_books(
--            LibrarySort::Title,
--            true,
--            "status:unread");
-+        let res = svc.all_books(LibrarySort::Title, true, "status:unread");
-         assert_eq!(res.books.len(), 1);
-         assert_eq!(res.books[0].title, "Mistborn");
- 
-         // Filter by rating
--        let res = svc.all_books(
--            LibrarySort::Title,
--            true,
--            "rating:>4");
-+        let res = svc.all_books(LibrarySort::Title, true, "rating:>4");
-         assert_eq!(res.books.len(), 1);
-         assert_eq!(res.books[0].title, "Mistborn");
- 
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -398,5 +129,265 @@ index c432900..e5c50fe 100644
 +    "December",
  ];
  
-(truncated: 261 further diff lines not committed)
---- run 46835451492 ---
+ /// Day number (unix days) of a date; the ruler's only clock.
+@@ -521,8 +531,7 @@ pub fn shelf_ruler(
+             cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
+             cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
+             cr.stroke().ok();
+-            let layout =
+-                widget.create_pango_layout(Some("Your first finished book stands here."));
++            let layout = widget.create_pango_layout(Some("Your first finished book stands here."));
+             set_font(&layout, "Playfair Display", 18.0, false);
+             let (w, _) = layout.size();
+             cr.move_to(
+@@ -536,7 +545,12 @@ pub fn shelf_ruler(
+             return;
+         }
+ 
+-        let view = View { anchors: &anchors, pan, zoom: st.zoom, height };
++        let view = View {
++            anchors: &anchors,
++            pan,
++            zoom: st.zoom,
++            height,
++        };
+         let mut geom = draw_geom.borrow_mut();
+         geom.bars.clear();
+         geom.labels.clear();
+@@ -591,11 +605,13 @@ pub fn shelf_ruler(
+     // pill below keeps the original.
+     let readout_label = readout_label();
+     let scroll_label = readout_label.clone();
+-    let controller =
+-        gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
++    let controller = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+     controller.connect_scroll(move |ctrl, _dx, dy| {
+         let mut st = scroll_state.borrow_mut();
+-        if ctrl.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
++        if ctrl
++            .current_event_state()
++            .contains(gdk::ModifierType::CONTROL_MASK)
++        {
+             let next = match st.zoom {
+                 Zoom::Weeks if dy > 0.0 => Zoom::Months,
+                 Zoom::Months if dy < 0.0 => Zoom::Weeks,
+@@ -712,8 +728,13 @@ pub fn shelf_ruler(
+     popover.set_child(Some(&card_box));
+ 
+     let fill_card: std::rc::Rc<dyn Fn(usize)> = {
+-        let (title_l, author_l, stars_l, date_l, note_l) =
+-            (title_l.clone(), author_l.clone(), stars_l.clone(), date_l.clone(), note_l.clone());
++        let (title_l, author_l, stars_l, date_l, note_l) = (
++            title_l.clone(),
++            author_l.clone(),
++            stars_l.clone(),
++            date_l.clone(),
++            note_l.clone(),
++        );
+         let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
+         let cc = cover_colour.clone();
+         let cover = cover.clone();
+@@ -755,10 +776,7 @@ pub fn shelf_ruler(
+             }
+             let rect = {
+                 let g = geom.borrow();
+-                g.bars
+-                    .iter()
+-                    .copied()
+-                    .find(|r| r.4 == i && r.2 > 0.0)
++                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
+             };
+             let Some((x, y, len, thick, _)) = rect else {
+                 return;
+@@ -859,7 +877,11 @@ pub fn shelf_ruler(
+         if let Some((yy, mm)) = label {
+             let next = {
+                 let mut st = c_state.borrow_mut();
+-                st.filter = if st.filter == Some((yy, mm)) { None } else { Some((yy, mm)) };
++                st.filter = if st.filter == Some((yy, mm)) {
++                    None
++                } else {
++                    Some((yy, mm))
++                };
+                 st.filter
+             };
+             apply_filter(next, &c_pill, &c_caption);
+@@ -913,44 +935,43 @@ pub fn shelf_ruler(
+         let k_cancel = k_cancel.clone();
+         let k_pop = k_pop.clone();
+         keys.connect_key_pressed(move |_c, key, _code, _mod| {
+-        use gtk::gdk::Key;
+-        match key {
+-            Key::Right | Key::Down | Key::Left | Key::Up => {
+-                let mut st = k_state.borrow_mut();
+-                st.selected = Some(match (st.selected, key) {
+-                    (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
+-                    (Some(i), _) => i.saturating_sub(1),
+-                    (None, _) => 0,
+-                });
+-                // The shelf opens at Today; walking toward older
+-                // books pans them into the window.
+-                if let Some(sel) = st.selected {
+-                    scroll_to_show(&mut st, &k_dates, sel, band);
++            use gtk::gdk::Key;
++            match key {
++                Key::Right | Key::Down | Key::Left | Key::Up => {
++                    let mut st = k_state.borrow_mut();
++                    st.selected = Some(match (st.selected, key) {
++                        (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
++                        (Some(i), _) => i.saturating_sub(1),
++                        (None, _) => 0,
++                    });
++                    // The shelf opens at Today; walking toward older
++                    // books pans them into the window.
++                    if let Some(sel) = st.selected {
++                        scroll_to_show(&mut st, &k_dates, sel, band);
++                    }
++                    drop(st);
++                    k_area.queue_draw();
++                    gtk::glib::Propagation::Stop
+                 }
+-                drop(st);
+-                k_area.queue_draw();
+-                gtk::glib::Propagation::Stop
+-            }
+-            Key::Return | Key::KP_Enter => {
+-                let sel = k_state.borrow().selected;
+-                if let Some(i) = sel {
+-                    k_cancel();
+-                    k_fill(i);
+-                    k_show(i);
++                Key::Return | Key::KP_Enter => {
++                    let sel = k_state.borrow().selected;
++                    if let Some(i) = sel {
++                        k_cancel();
++                        k_fill(i);
++                        k_show(i);
++                    }
++                    gtk::glib::Propagation::Stop
+                 }
+-                gtk::glib::Propagation::Stop
+-            }
+-            Key::Escape => {
+-                k_pop.popdown();
+-                gtk::glib::Propagation::Stop
++                Key::Escape => {
++                    k_pop.popdown();
++                    gtk::glib::Propagation::Stop
++                }
++                _ => gtk::glib::Propagation::Proceed,
+             }
+-            _ => gtk::glib::Propagation::Proceed,
+-        }
+         });
+         root.add_controller(keys);
+     });
+ 
+-
+     // CI's photograph of the keyboard path (B38): the lever does
+     // what three Downs and an Enter would -- select a bar and open
+     // its card -- because the harness sends no arrows of its own.
+@@ -975,7 +996,8 @@ pub fn shelf_ruler(
+     // book, the way a resting pointer would -- but only once the
+     // widget is inside a mapped window, or the popover has no
+     // surface to open onto.
+-    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
++    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
++        .map_err(|_| ())
+         .and_then(|v| v.parse::<usize>().map_err(|_| ()))
+     {
+         let h_state = state.clone();
+@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
+     } else {
+         area.connect_map(move |_| {
+             let beat = beat.clone();
+-            gtk::glib::timeout_add_local_once(
+-                std::time::Duration::from_millis(300),
+-                move || beat(),
+-            );
++            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
++                beat()
++            });
+         });
+     }
+ }
+@@ -1106,9 +1127,21 @@ fn round_rect(cr: &gtk::cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64)
+     cr.line_to(x + w, y + h - r);
+     cr.arc(x + w - r, y + h - r, r, 0.0, std::f64::consts::FRAC_PI_2);
+     cr.line_to(x + r, y + h);
+-    cr.arc(x + r, y + h - r, r, std::f64::consts::FRAC_PI_2, std::f64::consts::PI);
++    cr.arc(
++        x + r,
++        y + h - r,
++        r,
++        std::f64::consts::FRAC_PI_2,
++        std::f64::consts::PI,
++    );
+     cr.line_to(x, y + r);
+-    cr.arc(x + r, y + r, r, std::f64::consts::PI, 3.0 * std::f64::consts::FRAC_PI_2);
++    cr.arc(
++        x + r,
++        y + r,
++        r,
++        std::f64::consts::PI,
++        3.0 * std::f64::consts::FRAC_PI_2,
++    );
+     cr.close_path();
+ }
+ 
+@@ -1132,8 +1165,7 @@ fn anchors_for(zoom: Zoom, dates: &[i64], today: i64, area_h: f64) -> Vec<(i64,
+ /// off charts.rs already uses (B38).
+ fn hex(s: &str) -> (f64, f64, f64) {
+     let bytes = s.trim_start_matches('#');
+-    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
+-        .unwrap_or(0x88_88_88);
++    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16).unwrap_or(0x88_88_88);
+     (
+         ((v >> 16) & 255) as f64 / 255.0,
+         ((v >> 8) & 255) as f64 / 255.0,
+@@ -1162,7 +1194,12 @@ fn draw_ticks(
+     geom: &mut Geom,
+     fx: &Fx,
+ ) {
+-    let View { anchors, pan, zoom, height } = *view;
++    let View {
++        anchors,
++        pan,
++        zoom,
++        height,
++    } = *view;
+     let (dim, text) = (pal.dim, pal.text);
+     let (y0, y1) = match (anchors.first(), anchors.last()) {
+         (Some(a), Some(b)) => (a.0.min(b.0), a.0.max(b.0)),
+@@ -1254,8 +1291,7 @@ fn draw_ticks(
+                         cr.line_to(AXIS_X + len, y);
+                         cr.stroke().ok();
+                         if weekday == 0 {
+-                            let layout =
+-                                widget.create_pango_layout(Some(&dom.to_string()));
++                            let layout = widget.create_pango_layout(Some(&dom.to_string()));
+                             set_font(&layout, "DM Sans", 11.0, false);
+                             cr.move_to(AXIS_X + 18.0, y - 6.0);
+                             cr.set_source_rgba(dim.0, dim.1, dim.2, 0.8);
+@@ -1372,13 +1408,13 @@ fn draw_dots(cr: &gtk::cairo::Context, ys: &[f64], view: &View<'_>, pal: &Palett
+     }
+ }
+ 
+-fn draw_today(
+-    cr: &gtk::cairo::Context,
+-    widget: &gtk::Widget,
+-    view: &View<'_>,
+-    pal: &Palette,
+-) {
+-    let View { anchors, pan, height, .. } = *view;
++fn draw_today(cr: &gtk::cairo::Context, widget: &gtk::Widget, view: &View<'_>, pal: &Palette) {
++    let View {
++        anchors,
++        pan,
++        height,
++        ..
++    } = *view;
+     let (accent, bg) = (pal.accent, pal.bg);
+     let today = today_day();
+     let y = map_date(anchors, today, pan);
+--- run 46835836813 ---

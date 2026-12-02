@@ -2441,6 +2441,7 @@ fn rebuild_index_notice(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn rebuild_list(
     list: &gtk::Box,
     books: &[Book],

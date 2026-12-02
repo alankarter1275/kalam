@@ -257,8 +257,10 @@ fn bare_buttons_carry_the_drawn_focus_ring() {
         .unwrap_or_else(|e| panic!("could not read {}: {e}", path.display()));
     // home-spec §7 and design system §12: a 2px accent ring at 2px
     // offset, for the buttons that carry only a page class (B37).
+    // :focus-visible since the owner's ruling on the recording:
+    // the ring is the keyboard's alone, never the mouse's.
     assert!(
-        text.contains("button:focus,"),
+        text.contains("button:focus-visible,"),
         "the generic focus ring rule is gone; bare buttons lose their ring"
     );
     assert!(

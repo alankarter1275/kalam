@@ -173,7 +173,7 @@ scrollbar slider:active {
     background: shade(@kalam_accent_fill, 1.08);
 }
 
-.kalam-nav-btn:focus {
+.kalam-nav-btn:focus-visible {
     outline: 2px solid @kalam_accent;
     outline-offset: 2px;
 }
@@ -394,7 +394,7 @@ button.kalam-notify-clear:focus-visible {
     background: @kalam_border;
 }
 
-.kalam-back-btn:focus {
+.kalam-back-btn:focus-visible {
     outline: 2px solid @kalam_accent;
     outline-offset: 2px;
 }
@@ -802,19 +802,27 @@ button.kalam-author-link-reader:hover {
    family above already draws exactly this for pills, icon buttons,
    chips and segments; this catches the buttons that carry only a
    page class -- Home's play disc, pager dots, cover page, option
-   picker -- and any bare button elsewhere. Plain :focus, not
-   :focus-visible, exactly as the shared family above it: a
-   programmatic or mouse-born focus still has to show the ring, and
-   :focus-visible stays dark under both (B37, first cut learned it
-   in a CI frame). And a .kalam-focus-ring class shares the rule,
-   because GTK's focus states also ask for a focused WINDOW, which
-   headless CI never has: the class rides the widget's own focus
-   notify, the trick the search bar already uses (B27). The search entry is deliberately absent: its
-   focus face is §57's accent underline and dropped box, not a ring
-   (B27). */
-button:focus,
-menubutton:focus,
-switch:focus,
+   picker -- and any bare button elsewhere. :focus-visible, and
+   only :focus-visible, on the owner's ruling after the recording:
+   the ring is the keyboard's, the way it is in the apps -- a mouse
+   click leaves no trace at all. The recording showed exactly why:
+   with plain :focus the ring sat on whichever control had been
+   clicked last and stayed there, reading as an error box around
+   perfectly healthy controls. The reader family below already
+   spoke :focus-visible; now the whole app does.
+   A .kalam-focus-ring class shares the rule for the one photograph
+   that can show the ring: headless CI has no focused window, so no
+   focus pseudo-state matches there at all; the class rides the
+   focus notify of the button the KALAM_HOME_FOCUS walker hands the
+   keyboard to, standing in for a Tab walk (B37, B27). In a real
+   session the walker never runs and the class never appears.
+   The search entry is deliberately absent: its focus face is §57's
+   accent underline and dropped box, not a ring (B27); a field
+   showing the mouse its caret and underline is how fields behave
+   in every app, and stays. */
+button:focus-visible,
+menubutton:focus-visible,
+switch:focus-visible,
 .kalam-focus-ring {
     outline-color: @kalam_accent;
     outline-style: solid;
@@ -1579,7 +1587,7 @@ button.kalam-float-icon-btn.done-active {
     color: @kalam_success;
 }
 
-button.kalam-float-icon-btn:focus {
+button.kalam-float-icon-btn:focus-visible {
     box-shadow: none;
 }
 
@@ -3976,7 +3984,7 @@ button.kalam-bookpage-tag-row:hover {
     background: @kalam_hover;
 }
 
-button.kalam-bookpage-tag-row:focus {
+button.kalam-bookpage-tag-row:focus-visible {
     outline: 2px solid @kalam_accent;
     outline-offset: -2px;
 }

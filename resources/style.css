@@ -10212,10 +10212,14 @@ button.kalam-addbooks-pill:hover {
     font-weight: 600;
 }
 
-/* The 32 circle that ends selection mode. */
+/* The 32 circle that ends selection mode. Padding zeroed: GTK's
+   default button padding sits on top of min-height, and 5+5 of it
+   made this circle the 42px child that stretched the whole pill
+   past its 48 (measured in the first selection frame). */
 .kalam-bulk-close {
     background: none;
     border: none;
+    padding: 0;
     min-width: 32px;
     min-height: 32px;
     border-radius: 999px;

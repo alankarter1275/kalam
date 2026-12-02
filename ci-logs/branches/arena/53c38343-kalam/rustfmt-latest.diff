@@ -1,16 +1,14 @@
 diff --git a/src/pages/home.rs b/src/pages/home.rs
-index ce8b2ce..3501d3e 100644
+index 1b1b1e5..10f1fc6 100644
 --- a/src/pages/home.rs
 +++ b/src/pages/home.rs
-@@ -709,75 +709,74 @@ impl Component for HomePageModel {
+@@ -714,74 +714,73 @@ impl Component for HomePageModel {
              // callback is an Fn closure, so the eval closure may not
              // move the captured flag out of it (E0507).
              let eval_idle_alive = alive.clone();
--            let eval_holder: std::rc::Rc<
--                std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>>,
--            > = std::rc::Rc::new(std::cell::RefCell::new(None));
-+            let eval_holder: std::rc::Rc<std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>>> =
-+                std::rc::Rc::new(std::cell::RefCell::new(None));
+-            let eval_holder: EvalHolder =
+-                std::rc::Rc::new(std::cell::RefCell::new(None));
++            let eval_holder: EvalHolder = std::rc::Rc::new(std::cell::RefCell::new(None));
              let eval = {
                  let eval_holder = eval_holder.clone();
                  move || {
@@ -398,5 +396,7 @@ index c432900..e5c50fe 100644
 +        y + r,
 +        r,
 +        std::f64::consts::PI,
-(truncated: 60 further diff lines not committed)
---- run 46818499670 ---
++        3.0 * std::f64::consts::FRAC_PI_2,
++    );
+(truncated: 58 further diff lines not committed)
+--- run 46820060521 ---

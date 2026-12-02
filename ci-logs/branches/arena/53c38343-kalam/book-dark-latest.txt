@@ -8,7 +8,7 @@ seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.18446.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.19625.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -45,68 +45,62 @@ navigation: 'book-1' differs from Home -- the page really did change
 navigation: OK -- the images below are 'book-1'
 
 === timing lines from the app ===
-  [timing] startup_fonts           2.6 ms
-  [timing] startup_gtk_init       48.1 ms
-  [timing] startup_splash_show      1.3 ms
+  [timing] startup_fonts           3.3 ms
+  [timing] startup_gtk_init       62.4 ms
+  [timing] startup_splash_show      1.6 ms
   [timing] icons_write             0.2 ms
   [timing] icons_theme             0.1 ms
   [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    122.5 ms
+  [timing] startup_splash_pump    120.6 ms
   [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open         8.3 ms
-  [timing] startup_theme          59.0 ms
-  [timing] pre_run               242.3 ms
-  [timing] route_open:home        28.1 ms
-  [timing] startup_first_page     28.1 ms
-  [timing] service_home            0.6 ms
-  [timing] init_done             285.1 ms
-  [timing] window_shown          287.0 ms
+  [timing] startup_db_open        10.1 ms
+  [timing] startup_theme          80.1 ms
+  [timing] pre_run               278.6 ms
+  [timing] route_open:home        30.3 ms
+  [timing] startup_first_page     30.3 ms
+  [timing] service_home            0.7 ms
+  [timing] init_done             326.3 ms
+  [timing] window_shown          328.8 ms
   [timing] covers_queued             5
-  [timing] home_fill               3.8 ms
+  [timing] home_fill               7.0 ms
   [timing] page_cache_miss           1
   [timing] book_page_rebuild       0.0 ms
-  [timing] route_open:book         0.4 ms
-  [timing] service_book_detail      0.1 ms
-  [timing] service_book_stats      0.1 ms
-  [timing] service_book_page       0.5 ms
+  [timing] route_open:book         0.6 ms
+  [timing] service_book_detail      0.2 ms
+  [timing] service_book_stats      0.2 ms
+  [timing] service_book_page       0.6 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    292.1 ms
-  [timing] frame_after:startup_gtk_init    244.0 ms
-  [timing] frame_after:startup_splash_show    242.7 ms
-  [timing] frame_after:icons_write    239.2 ms
-  [timing] frame_after:icons_theme    239.1 ms
-  [timing] frame_after:icons_init    239.1 ms
-  [timing] frame_after:startup_splash_pump    120.2 ms
-  [timing] frame_after:startup_libraries    119.9 ms
-  [timing] frame_after:startup_db_open    111.6 ms
-  [timing] frame_after:startup_theme     52.5 ms
-  [timing] frame_after:pre_run     52.5 ms
-  [timing] frame_after:route_open:home     23.8 ms
-  [timing] frame_after:startup_first_page     23.8 ms
-  [timing] frame_after:service_home     23.2 ms
-  [timing] frame_after:init_done      9.7 ms
-  [timing] frame_after:window_shown      7.8 ms
-  [timing] frame_after:home_fill      1.0 ms
+  [timing] frame_after:startup_fonts    337.0 ms
+  [timing] frame_after:startup_gtk_init    274.6 ms
+  [timing] frame_after:startup_splash_show    272.9 ms
+  [timing] frame_after:icons_write    268.7 ms
+  [timing] frame_after:icons_theme    268.6 ms
+  [timing] frame_after:icons_init    268.6 ms
+  [timing] frame_after:startup_splash_pump    152.2 ms
+  [timing] frame_after:startup_libraries    151.9 ms
+  [timing] frame_after:startup_db_open    141.8 ms
+  [timing] frame_after:startup_theme     61.8 ms
+  [timing] frame_after:pre_run     61.7 ms
+  [timing] frame_after:route_open:home     30.8 ms
+  [timing] frame_after:startup_first_page     30.8 ms
+  [timing] frame_after:service_home     30.1 ms
+  [timing] frame_after:init_done     14.0 ms
+  [timing] frame_after:window_shown     11.5 ms
+  [timing] frame_after:home_fill      1.3 ms
   [timing] frame_after:book_page_rebuild      0.3 ms
   [timing] frame_after:route_open:book      0.3 ms
-  [timing] frame_after:service_book_detail      0.0 ms
+  [timing] frame_after:service_book_detail      0.1 ms
   [timing] frame_after:service_book_stats      0.0 ms
   [timing] frame_after:service_book_page      0.0 ms
   [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] book_page_rebuild       1.3 ms
   [timing] book_page_rebuild       1.8 ms
   [timing] covers_decoded            5
-  [timing] covers_thumb              4
-  [timing] covers_full               1
-  [timing] covers_decode          19.5 ms
-  [timing] covers_decode_max       8.7 ms
-  [timing] frame_after:covers_land      3.4 ms
-  [timing] frame_after:covers_gap      3.4 ms
-  [timing] frame_after:covers_land      3.3 ms
-  [timing] frame_after:book_page_rebuild      1.9 ms
-  [timing] frame_after:book_page_rebuild      0.0 ms
+  [timing] covers_thumb              3
+  [timing] covers_full               2
+  [timing] covers_decode          39.8 ms
+  [timing] covers_decode_max      16.4 ms
+  [timing] frame_after:covers_land      2.0 ms
+  [timing] frame_after:book_page_rebuild      0.1 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
   [timing] covers_land             0.1 ms
@@ -114,16 +108,22 @@ navigation: OK -- the images below are 'book-1'
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
-  [timing] frame_after:covers_land      0.7 ms
-  [timing] frame_after:covers_gap      0.7 ms
-  [timing] frame_after:covers_land      0.6 ms
-  [timing] frame_after:covers_gap      0.6 ms
-  [timing] frame_after:covers_land      0.5 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.1 ms
+  [timing] book_page_rebuild       3.0 ms
+  [timing] frame_after:covers_land      4.0 ms
+  [timing] frame_after:covers_gap      4.0 ms
+  [timing] frame_after:covers_land      3.8 ms
+  [timing] frame_after:covers_gap      3.8 ms
+  [timing] frame_after:covers_land      3.7 ms
+  [timing] frame_after:covers_gap      3.7 ms
+  [timing] frame_after:covers_land      3.5 ms
+  [timing] frame_after:book_page_rebuild      0.0 ms
   [timing] home_focus:resting        1
   [timing] thumbs_backfilled        18
   [timing] thumbs_backfill_done       18
-  [timing] startup_dicts        1597.9 ms
-  [timing] frame_after:startup_dicts    388.1 ms
+  [timing] startup_dicts        1973.2 ms
+  [timing] frame_after:startup_dicts      9.9 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
   (none -- no UI-loop block over ~100 ms was detected)
@@ -144,28 +144,28 @@ navigation: OK -- the images below are 'book-1'
 
 === app stderr (non-timing lines) ===
   
-  (process:18502): Gtk-WARNING **: 00:10:59.175: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:19681): Gtk-WARNING **: 00:31:45.129: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-dark — applying terracotta-dark for this run (not saved)
   kalam: KALAM_ROUTE=book-1 — navigating
 
 === peak memory ===
-books=20 peak_rss_kb=260824 peak_rss_mb=254
+books=20 peak_rss_kb=275700 peak_rss_mb=269
 
 === shutting down ===
 
 === artifacts ===
   total 392
-  drwxr-xr-x  3 runner runner  4096 Dec  2 00:11 .
-  drwxr-xr-x 46 runner runner  4096 Dec  2 00:10 ..
-  -rw-r--r--  1 runner runner 82419 Dec  2 00:10 01-book-1.png
-  -rw-r--r--  1 runner runner 82419 Dec  2 00:11 02-book-1-settling.png
-  -rw-r--r--  1 runner runner 82419 Dec  2 00:11 03-book-1-settled.png
-  -rw-r--r--  1 runner runner 95562 Dec  2 00:11 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner  4096 Dec  2 00:10 config-home
-  -rw-r--r--  1 runner runner     0 Dec  2 00:10 grim.log
-  -rw-r--r--  1 runner runner  4383 Dec  2 00:11 kalam-home.log
-  -rw-r--r--  1 runner runner  3850 Dec  2 00:11 kalam.log
-  -rw-r--r--  1 runner runner  6741 Dec  2 00:11 report.txt
-  -rw-r--r--  1 runner runner    88 Dec  2 00:10 sway.log
-  -rw-r--r--  1 runner runner  7185 Dec  2 00:10 tree.json
---- run 46774603129 ---
+  drwxr-xr-x  3 runner runner  4096 Dec  2 00:31 .
+  drwxr-xr-x 46 runner runner  4096 Dec  2 00:31 ..
+  -rw-r--r--  1 runner runner 82419 Dec  2 00:31 01-book-1.png
+  -rw-r--r--  1 runner runner 82419 Dec  2 00:31 02-book-1-settling.png
+  -rw-r--r--  1 runner runner 82419 Dec  2 00:31 03-book-1-settled.png
+  -rw-r--r--  1 runner runner 95562 Dec  2 00:31 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner  4096 Dec  2 00:31 config-home
+  -rw-r--r--  1 runner runner     0 Dec  2 00:31 grim.log
+  -rw-r--r--  1 runner runner  4383 Dec  2 00:31 kalam-home.log
+  -rw-r--r--  1 runner runner  3850 Dec  2 00:31 kalam.log
+  -rw-r--r--  1 runner runner  6741 Dec  2 00:31 report.txt
+  -rw-r--r--  1 runner runner    88 Dec  2 00:31 sway.log
+  -rw-r--r--  1 runner runner  7185 Dec  2 00:31 tree.json
+--- run 46774776618 ---

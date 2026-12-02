@@ -889,14 +889,21 @@ fn highlight_card(
     // the card allocates, never the cap. Hence a cap deliberately
     // far below any visible line. (CSS max-width is not a lever:
     // GTK's parser has no such property — guardrails, pitfalls §58.)
-    text.set_max_width_chars(22);
-    // width-chars, not max-width-chars: with wrap set it names the
-    // width the label asks for outright, instead of clipping a
-    // wrapped line the label already measured itself at. Twenty-two
-    // characters of this face land under the card's content box, so
-    // the card's own 340 request is what the row measures.
-    text.set_width_chars(22);
-    card.append(&text);
+    // Every label-side cap (max-width-chars, width-chars, ellipsize
+    // on or off) left the card measuring its own sentence: the row's
+    // allocation re-wraps the quote and the label then asks for the
+    // line it wrapped to. The one request GTK cannot argue with is a
+    // ScrolledWindow's content-width bounds, so the quote lives in a
+    // clipping window exactly as wide as the card's content box: the
+    // card asks for 340, the quote wraps at 306, and a quote longer
+    // than three lines stops at the third.
+    let clip = gtk::ScrolledWindow::new();
+    clip.set_hscrollbar_policy(gtk::PolicyType::Never);
+    clip.set_vscrollbar_policy(gtk::PolicyType::Never);
+    clip.set_min_content_width(HIGHLIGHT_W - 34);
+    clip.set_max_content_width(HIGHLIGHT_W - 34);
+    clip.set_child(Some(&text));
+    card.append(&clip);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");

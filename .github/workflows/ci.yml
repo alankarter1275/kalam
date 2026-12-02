@@ -1219,6 +1219,22 @@ jobs:
           BOOKS=20 OUT=ci-shots-library-tall-light SETTLE=20 ROUTE=library \
             THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=1900 \
             MY_LIBRARY_FIXTURE=1 docs/ci/screenshot.sh
+      # The All books page, which is the browsing spec's own page
+      # (§47-§55) and until now had no frame in CI at all: every
+      # capture asked for ROUTE=library, which is My Library. Both
+      # modes at the board's 1280 width (B64).
+      - name: open all books (light) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-allbooks-light SETTLE=20 ROUTE=all-books \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
+      - name: open all books (dark) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-allbooks-dark SETTLE=20 ROUTE=all-books \
+            THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
       # The §53 empty face: zeros in the masthead and one dashed
       # card. Seeding no books at all is the only honest way to ask
       # for it; if the seed script ever grows a one-book minimum this
@@ -2672,6 +2688,11 @@ jobs:
             "$CILOG_DIR/mylibrary-empty-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-library-tall-light/03-library-settled.png \
             "$CILOG_DIR/mylibrary-tall-terracotta-light.png" 2>/dev/null || true
+          # All books at 1280, both modes (B64).
+          cp ci-shots-allbooks-light/03-all-books-settled.png \
+            "$CILOG_DIR/allbooks-terracotta-light.png" 2>/dev/null || true
+          cp ci-shots-allbooks-dark/03-all-books-settled.png \
+            "$CILOG_DIR/allbooks-terracotta-dark.png" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

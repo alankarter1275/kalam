@@ -10022,7 +10022,7 @@ menubutton.kalam-title-btn > button:hover {
 }
 
 .kalam-title-row:hover {
-    background: @kalam_border;
+    background: @kalam_hover;
 }
 
 .kalam-chevron {
@@ -10105,7 +10105,7 @@ menubutton.kalam-help-btn > button {
 }
 
 menubutton.kalam-help-btn > button:hover {
-    background: @kalam_border;
+    background: @kalam_hover;
     color: @kalam_text;
 }
 
@@ -10135,7 +10135,23 @@ menubutton.kalam-ghost-btn {
 button.kalam-ghost-btn:hover,
 menubutton.kalam-ghost-btn > button:hover,
 menubutton.kalam-ghost-btn > button:checked {
-    background: @kalam_border;
+    background: @kalam_hover;
+}
+
+/* B67, one hover language: every unfilled control on the page —
+   ghosts, dropdown fields, segments, menu rows, the ? circle, the
+   title row — rises to this one token, and the recording's five
+   different hover tints become one. The Filter pill keeps a single
+   identity in both states: the same ghost pill always, wearing an
+   accent tint and its badge while any filter stands. */
+menubutton.kalam-filter-on > button {
+    background: alpha(@kalam_accent, 0.14);
+    color: @kalam_accent;
+}
+
+menubutton.kalam-filter-on > button:hover {
+    background: alpha(@kalam_accent, 0.22);
+    color: @kalam_accent;
 }
 
 /* Select standing in selection mode: accent text on a border fill. */
@@ -10148,10 +10164,6 @@ menubutton.kalam-ghost-btn.kalam-done > button {
 
 .kalam-toolbar {
     margin-top: 14px;
-}
-
-.kalam-chips-row {
-    margin-top: 10px;
 }
 
 .kalam-meta-count {

@@ -1,5 +1,5 @@
 use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
-use crate::db::{FormatFilter, ShelfFilter, ShelfKind, StatusFilter};
+use crate::db::{FormatFilter, ShelfKind, StatusFilter};
 use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
@@ -94,7 +94,6 @@ pub enum AllBooksMsg {
     /// appended to the typed query and a chip under the search bar.
     ToggleStatus(StatusFilter),
     ToggleFormat(FormatFilter),
-    ToggleShelf(ShelfFilter),
     ToggleTag(String),
     ClearFilters,
     PickFiles,
@@ -474,7 +473,6 @@ pub struct AllBooksModel {
     total_books: usize,
     filter_status: Vec<StatusFilter>,
     filter_format: Vec<FormatFilter>,
-    filter_shelves: Vec<ShelfFilter>,
     filter_tags: Vec<String>,
     content_results: Vec<crate::content_index::BookContentSearchResult>,
     content_total_matches: usize,
@@ -603,17 +601,6 @@ impl Component for AllBooksModel {
                 },
             },
 
-            // Active filters as chips with an ×, under the search bar
-            // (decision 168); the row stands out when nothing is set.
-            #[name = "chips_row"]
-            gtk::Box {
-                set_orientation: gtk::Orientation::Horizontal,
-                set_spacing: 8,
-                add_css_class: "kalam-chips-row",
-                #[watch]
-                set_visible: model.filter_count() > 0,
-            },
-
             // §47's toolbar row, 14 below: the ghost Filter button
             // with its count badge, then at the right the Meta count,
             // the Sort and Group dropdown fields (167, §43), the
@@ -637,6 +624,21 @@ impl Component for AllBooksModel {
                 gtk::Label {
                     add_css_class: "kalam-ui-count-badge",
                     set_visible: false,
+                },
+
+                // Active filters as chips with an ×, in this row
+                // itself (decision 168, B67): a row of their own
+                // above the toolbar jumped the whole page down by
+                // its height every time a filter appeared, which
+                // the recording caught at 0:04.
+                #[name = "chips_row"]
+                gtk::Box {
+                    set_orientation: gtk::Orientation::Horizontal,
+                    set_spacing: 8,
+                    add_css_class: "kalam-chips-row",
+                    set_valign: gtk::Align::Center,
+                    #[watch]
+                    set_visible: model.filter_count() > 0,
                 },
 
                 gtk::Box {
@@ -834,7 +836,6 @@ impl Component for AllBooksModel {
             total_books,
             filter_status: Vec::new(),
             filter_format: Vec::new(),
-            filter_shelves: Vec::new(),
             filter_tags: Vec::new(),
             content_results: Vec::new(),
             content_total_matches: 0,
@@ -1069,27 +1070,30 @@ impl Component for AllBooksModel {
             }
             AllBooksMsg::ToggleStatus(status) => {
                 toggle_in(&mut self.filter_status, status);
+                self.reload(&sender);
                 refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ToggleFormat(format) => {
                 toggle_in(&mut self.filter_format, format);
-                refresh_filter_menu(widgets, &sender, self);
-            }
-            AllBooksMsg::ToggleShelf(shelf) => {
-                toggle_in(&mut self.filter_shelves, shelf);
-                self.sync_shelf_view();
+                self.reload(&sender);
                 refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ToggleTag(tag) => {
                 toggle_in(&mut self.filter_tags, tag);
+                self.reload(&sender);
                 refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ClearFilters => {
+                // Filters only. Where the page stands — All books
+                // or a shelf — is a place, not a filter, and
+                // survives clearing. The recording's worst moment
+                // (0:10) was a clear that unhinged the label from
+                // the contents; with one source of truth and a
+                // reload on every change, neither can drift.
                 self.filter_status.clear();
                 self.filter_format.clear();
-                self.filter_shelves.clear();
                 self.filter_tags.clear();
-                self.sync_shelf_view();
+                self.reload(&sender);
                 refresh_filter_menu(widgets, &sender, self);
             }
             AllBooksMsg::ImportFolder => {
@@ -1134,14 +1138,14 @@ impl Component for AllBooksModel {
                 );
             }
             AllBooksMsg::SetShelfView(view) => {
-                // Decision 163: picking a shelf is this page filtered
-                // by that shelf, so the pick is the shelf filter and
-                // the page wears the shelf face over it.
+                // The owner's ruling on the recording: picking a
+                // shelf moves the page to that place. It is not a
+                // filter — no chip, no badge, and Clear filters
+                // leaves it standing. shelf_view is the single
+                // source every face reads: title, tick, meta and
+                // the query's shelf token all derive from it, so
+                // they cannot disagree (B67).
                 self.shelf_view = view.clone();
-                self.filter_shelves = match view {
-                    Some((_, name, _)) => vec![ShelfFilter::Named(name)],
-                    None => Vec::new(),
-                };
                 self.reload(&sender);
                 widgets
                     .title_btn
@@ -1162,6 +1166,16 @@ impl Component for AllBooksModel {
                 }
             }
             AllBooksMsg::ShelvesChanged => {
+                // The shelf the page stands in may have been
+                // renamed or deleted in the editor; the place then
+                // falls back to All books rather than querying a
+                // name that no longer exists.
+                if let Some((_, name, _)) = self.shelf_view.clone() {
+                    let gone = !self.service.shelves().shelves.iter().any(|s| s.name == name);
+                    if gone {
+                        self.shelf_view = None;
+                    }
+                }
                 self.reload(&sender);
                 widgets
                     .title_btn
@@ -1705,6 +1719,15 @@ impl Component for AllBooksModel {
         let count = self.filter_count();
         widgets.filter_badge.set_label(&count.to_string());
         widgets.filter_badge.set_visible(count > 0);
+        // One identity for the Filter pill in both states (B67):
+        // always the same ghost pill, wearing an accent tint while
+        // any filter stands, instead of the bare text the idle
+        // state used to be.
+        widgets.filter_btn.set_css_classes(if count > 0 {
+            &["kalam-ghost-btn", "kalam-filter-on"]
+        } else {
+            &["kalam-ghost-btn"]
+        });
         rebuild_chips(&widgets.chips_row, self, &sender);
         rebuild_list(
             &widgets.list,
@@ -1790,11 +1813,10 @@ impl AllBooksModel {
             };
             tokens.push(format!("format:{v}"));
         }
-        for shelf in &self.filter_shelves {
-            match shelf {
-                ShelfFilter::Named(name) => tokens.push(format!("shelf:{name}")),
-                ShelfFilter::NoneShelf => tokens.push("shelf:none".to_string()),
-            }
+        // The place the page stands, as the query's shelf token:
+        // a place, not a filter (B67).
+        if let Some((_, name, _)) = &self.shelf_view {
+            tokens.push(format!("shelf:{name}"));
         }
         for tag in &self.filter_tags {
             tokens.push(format!("tag:{tag}"));
@@ -1802,20 +1824,9 @@ impl AllBooksModel {
         tokens
     }
 
-    /// Drop the shelf face when the shelf it names is no longer the
-    /// shelf filter — a chip removed, or Clear filters.
-    fn sync_shelf_view(&mut self) {
-        if let Some((_, name, _)) = self.shelf_view.clone() {
-            if !self.filter_shelves.contains(&ShelfFilter::Named(name)) {
-                self.shelf_view = None;
-            }
-        }
-    }
-
     fn filter_count(&self) -> usize {
         self.filter_status.len()
             + self.filter_format.len()
-            + self.filter_shelves.len()
             + self.filter_tags.len()
     }
 
@@ -1974,7 +1985,8 @@ fn group_menu(sender: &ComponentSender<AllBooksModel>, current: GroupBy) -> Menu
 
 /// Decision 163's shelves menu off the title: All books with its
 /// count and a tick, the shelf rows with theirs and their kind, then
-/// the two housekeeping rows. Picking a row filters this same page.
+/// the two housekeeping rows. Picking a row moves this page to
+/// that place — not a filter, a place (B67, the owner's ruling).
 fn shelves_menu(
     sender: &ComponentSender<AllBooksModel>,
     model: &AllBooksModel,
@@ -1985,7 +1997,7 @@ fn shelves_menu(
     menu.add_check_item_with_count(
         "All books",
         model.total_books,
-        model.shelf_view.is_none() && model.filter_shelves.is_empty(),
+        model.shelf_view.is_none(),
         move |on| {
             if on {
                 s.input(AllBooksMsg::SetShelfView(None));
@@ -1995,8 +2007,10 @@ fn shelves_menu(
     menu.add_caption("Shelves");
     for shelf in model.service.shelves().shelves {
         let checked = model
-            .filter_shelves
-            .contains(&ShelfFilter::Named(shelf.name.clone()));
+            .shelf_view
+            .as_ref()
+            .map(|(_, n, _)| *n == shelf.name)
+            .unwrap_or(false);
         let label = format!("{} · {}", shelf.name, shelf.kind.label());
         let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
         let s = sender.clone();
@@ -2048,10 +2062,13 @@ fn add_books_menu(sender: &ComponentSender<AllBooksModel>) -> MenuPopover {
     menu
 }
 
-/// Decision 168's filter popover: two tick-circle groups, the Shelf
-/// and Tag submenus, and Clear filters with its count. Everything is
-/// multi-select and applies at once; the chips under the search bar
-/// are the same picks seen from the other side.
+/// Decision 168's filter popover, B67: two tick-circle groups, the
+/// Tag submenu, and Clear filters with its count. The Shelf submenu
+/// the board drew is gone on the owner's ruling — shelves are
+/// places the page stands, chosen off the title, never filters.
+/// Everything here is multi-select and applies at once; the chips
+/// beside the Filter pill are the same picks seen from the other
+/// side.
 fn filter_menu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -> MenuPopover {
     let menu = menu_popover(MenuWidth::Tools);
     menu.add_caption("Status");
@@ -2079,7 +2096,6 @@ fn filter_menu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
         });
     }
     menu.add_separator();
-    menu.add_submenu("Shelf", shelf_submenu(sender, model));
     menu.add_submenu("Tag", tag_submenu(sender, model));
     menu.add_separator();
     let s = sender.clone();
@@ -2087,26 +2103,6 @@ fn filter_menu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
         s.input(AllBooksMsg::ClearFilters);
     });
     menu
-}
-
-/// The Shelf submenu: No shelf first, then every shelf with its
-/// count, each a tick circle.
-fn shelf_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -> MenuPopover {
-    let sub = menu_popover(MenuWidth::Tools);
-    let checked = model.filter_shelves.contains(&ShelfFilter::NoneShelf);
-    let s = sender.clone();
-    sub.add_check_item("No shelf", checked, move |_| {
-        s.input(AllBooksMsg::ToggleShelf(ShelfFilter::NoneShelf));
-    });
-    for shelf in model.service.shelves().shelves {
-        let filter = ShelfFilter::Named(shelf.name.clone());
-        let checked = model.filter_shelves.contains(&filter);
-        let s = sender.clone();
-        sub.add_check_item_with_count(&shelf.name, shelf.book_count, checked, move |_| {
-            s.input(AllBooksMsg::ToggleShelf(filter.clone()));
-        });
-    }
-    sub
 }
 
 /// The Tag submenu: a find field over the tick-circle tag rows,
@@ -2285,8 +2281,10 @@ fn refresh_filter_menu(
         .set_popover(Some(&filter_menu(sender, model).popover()));
 }
 
-/// The active filters as chips with an × under the search bar, plus
-/// the accent Clear filters link (decision 168).
+/// The active filters as chips with an ×, in the toolbar row beside
+/// the Filter pill (decision 168, B67). Shelves never stand here —
+/// a place is not a filter — and clearing lives on each chip's own
+/// × and in the filter menu's Clear filters row.
 fn rebuild_chips(row: &gtk::Box, model: &AllBooksModel, sender: &ComponentSender<AllBooksModel>) {
     while let Some(child) = row.first_child() {
         row.remove(&child);
@@ -2330,23 +2328,6 @@ fn rebuild_chips(row: &gtk::Box, model: &AllBooksModel, sender: &ComponentSender
             },
         ));
     }
-    for shelf in model.filter_shelves.clone() {
-        let label = match &shelf {
-            ShelfFilter::Named(name) => name.clone(),
-            ShelfFilter::NoneShelf => "No shelf".to_string(),
-        };
-        let s = sender.clone();
-        row.append(&filter_chip(
-            &format!("{label} ×"),
-            true,
-            ChipSize::Standard,
-            move |on| {
-                if !on {
-                    s.input(AllBooksMsg::ToggleShelf(shelf.clone()));
-                }
-            },
-        ));
-    }
     for tag in model.filter_tags.clone() {
         let s = sender.clone();
         let t = tag.clone();
@@ -2361,11 +2342,6 @@ fn rebuild_chips(row: &gtk::Box, model: &AllBooksModel, sender: &ComponentSender
             },
         ));
     }
-    let s = sender.clone();
-    let clear = gtk::Button::with_label("Clear filters");
-    clear.add_css_class("kalam-accent-link");
-    clear.connect_clicked(move |_| s.input(AllBooksMsg::ClearFilters));
-    row.append(&clear);
 }
 
 /// Decision 169's indexing line: a quiet notice with the count and

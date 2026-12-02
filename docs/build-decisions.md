@@ -1564,7 +1564,20 @@ counted rather than an error, so it is now its own line under the
 list, rebuilt whenever the status lands. CI also learned to
 photograph this page: every capture asked for `ROUTE=library`, which
 is My Library, so the page the browsing spec is about had no frame
-to be judged by. It has two now, light and dark at 1280x900.
+to be judged by. It has two now, light and dark at 1280x900, and the
+first pair of them earned one more fix: a `MenuButton` keeps its own
+toggle node inside the node a class lands on, and that inner node
+paints the theme's button face over whatever the class drew — the
+filled Add books pill carried a pale block exactly the size of its
+content box, and the ghosts stood twice as solid as §47 wants. One
+descendant reset strips the inner face from the four §47 menu
+buttons. The line under the toolbar lost its count to the toolbar's
+Meta face at the same time; it carries the gestures and the empty
+states now, and nothing twice. The accent ring the frames show
+around the title button is the harness focusing the window, which
+lands GTK's default focus on the page's first focusable widget —
+the same ring My Library's frames have worn on their analytics link
+since B43.
 
 ## Still open
 

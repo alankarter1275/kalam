@@ -271,15 +271,6 @@ impl GridGeo {
     }
 }
 
-/// Cover width (px) at the standard geometry, for callers that only
-/// need a size (preloading, thumbnails).
-pub const COVER_W: i32 = 131;
-pub const COVER_H: i32 = 209;
-
-/// Full card width — locked; labels cannot grow past this.
-pub const CARD_W: i32 = COVER_W;
-pub const CARD_H: i32 = COVER_H + PROGRESS_AREA_H + TITLE_GAP + TITLE_AREA_H + AUTHOR_AREA_H;
-
 const COL_SPACING: u32 = 16;
 const ROW_SPACING: u32 = 16;
 

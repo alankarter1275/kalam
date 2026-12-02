@@ -26,10 +26,10 @@ glib-2.0: 2.88.0
 [1m[96mhelp[0m: consider removing the field `workspace.package.readme`
 [1m[33mwarning[0m: workspace (manifest) generated 2 warnings
 [1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m anstyle-query v1.1.6
+[1m[92m  Downloaded[0m anstyle-parse v1.0.1
 [1m[92m  Downloaded[0m anstream v1.0.1
 [1m[92m  Downloaded[0m anstyle v1.0.15
-[1m[92m  Downloaded[0m anstyle-parse v1.0.1
-[1m[92m  Downloaded[0m anstyle-query v1.1.6
 [1m[92m  Downloaded[0m colorchoice v1.0.6
 [1m[92m    Checking[0m chapbook-core v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-core)
 [1m[92m    Checking[0m anstyle-parse v1.0.1
@@ -37,19 +37,19 @@ glib-2.0: 2.88.0
 [1m[92m    Checking[0m anstyle v1.0.15
 [1m[92m    Checking[0m anstyle-query v1.1.6
 [1m[92m   Compiling[0m yeslogic-fontconfig-sys v6.0.2
-[1m[92m    Checking[0m anstream v1.0.1
 [1m[92m   Compiling[0m font-kit v0.14.3
+[1m[92m    Checking[0m anstream v1.0.1
+[1m[92m    Checking[0m clap_builder v4.6.10
 [1m[92m    Checking[0m chapbook-paint v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-paint)
 [1m[92m    Checking[0m chapbook-epub v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-epub)
-[1m[92m    Checking[0m clap_builder v4.6.10
-[1m[92m    Checking[0m env_logger v0.11.12
 [1m[92m    Checking[0m chapbook-layout v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-layout)
 [1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
 [1m[92m    Checking[0m mupdf v0.8.0
+[1m[92m    Checking[0m env_logger v0.11.12
 [1m[92m    Checking[0m chapbook-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-reader)
-[1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m clap v4.6.10
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
+[1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
 src/widgets/book_row.rs:367:49: [1m[91merror[E0599][0m: no associated function or constant named `HOVER` found for struct `gtk4::StateFlags` in the current scope: associated function or constant not found in `gtk4::StateFlags`
 src/widgets/book_row.rs:579:33: [1m[91merror[E0425][0m: cannot find function `visible_rows` in this scope: not found in this scope

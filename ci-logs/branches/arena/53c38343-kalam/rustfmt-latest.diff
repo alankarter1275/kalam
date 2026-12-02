@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index b970ca4..0f4a18c 100644
+index d7b2ddc..eba6659 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -26,20 +26,7 @@ index b970ca4..0f4a18c 100644
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
      build_book_grid, build_book_grid_selectable, invalidate_cover_cache,
-@@ -903,9 +903,9 @@ impl Component for AllBooksModel {
-             button.set_child(Some(&field));
-         }
-         // B65: the four popovers the boards draw (163, 164, 168, 169).
--        widgets
--            .title_btn
--            .set_popover(Some(&shelves_menu(&sender, &model, &widgets.root).popover()));
-+        widgets.title_btn.set_popover(Some(
-+            &shelves_menu(&sender, &model, &widgets.root).popover(),
-+        ));
-         widgets
-             .add_books
-             .set_popover(Some(&add_books_menu(&sender).popover()));
-@@ -1982,14 +1982,13 @@ fn shelves_menu(
+@@ -1983,14 +1983,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -61,7 +48,7 @@ index b970ca4..0f4a18c 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2118,9 +2117,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2119,9 +2118,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -79,7 +66,7 @@ index b970ca4..0f4a18c 100644
              }
          }
      };
-@@ -2217,10 +2221,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2218,10 +2222,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -376,4 +363,4 @@ index c432900..e5c50fe 100644
      let (accent, bg) = (pal.accent, pal.bg);
      let today = today_day();
      let y = map_date(anchors, today, pan);
---- run 46906601469 ---
+--- run 46907101501 ---

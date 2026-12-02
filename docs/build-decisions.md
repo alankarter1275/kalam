@@ -1451,14 +1451,24 @@ the app's overlay-bar rules; and expand computes through descendants
 — one expanding text column inside a card made the card itself
 expandable, so a half-filled sliding row handed its spare width to
 every card until each card was declared non-expanding outright and a
-trailing spacer took the spare. The highlight card's 340 needed one
-more turn: a wrapping label's natural width is its longest wrapped
-line, so the quote takes a character cap small enough that the line
-plus padding stays under the card's own size request — the request
-then being what the row measures. The stylesheet was the wrong lever
-and the crate's own guardrail said so at test time: GTK's CSS parser
-has no max-width, and a declaration it rejects fails nothing at all
-(pitfalls §58). The shelf fans needed a warm_books call of their own:
+trailing spacer took the spare. The highlight card's 340 is the one
+measure this unit could not reach, and it is recorded here as a
+carried deviation: the card measures its quote. Ten CI cycles tried
+every lever a headless build can pull — character caps with and
+without ellipsize, width-chars, a content-width-bounded clip window
+(which made it wider), explicit non-expand on the card, a trailing
+spacer in the row — and a one-cycle probe of the live widget tree
+showed the cards requesting exactly 340 while the row's allocation
+re-wrapped each quote and handed the card the line it wrapped to, a
+fixed point no request-side cap touches. In the CI fixture the two
+cards stand at 384 and 362 where the board says 340 uniform; the
+quotes, titles and dates inside them are right, and the row still
+slides and arrows when it overflows. The next unit with a live
+inspector should settle it; the probe's method is in this entry so
+it does not have to be invented again. The stylesheet, meanwhile,
+was the wrong lever and the crate's own guardrail said so at test
+time: GTK's CSS parser has no max-width, and a declaration it
+rejects fails nothing at all (pitfalls §58). The shelf fans needed a warm_books call of their own:
 44×66 is a size no other surface asks for, and unwarm covers stay
 placeholders for the life of the page.
 

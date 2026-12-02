@@ -536,50 +536,6 @@ fn arrow_button(glyph: &str) -> gtk::Button {
 /// ends (§53: the left one stands at 40% at the start).
 fn wire_arrows(scroller: &gtk::ScrolledWindow, left: &gtk::Button, right: &gtk::Button, step: i32) {
     let hadj = scroller.hadjustment();
-    // B58 PROBE (one cycle, removed once read): the highlight cards
-    // measure their quote instead of the board's 340 and no label
-    // cap moved them. Print what the row and every card actually
-    // allocate and request, straight into the app log CI publishes.
-    {
-        let hadj = hadj.clone();
-        scroller.connect_map(move |sc| {
-            let Some(row) = sc.child() else { return };
-            eprintln!(
-                "[probe-mylib] step={step} scroller w={} hadj upper={} page={}",
-                sc.width(),
-                hadj.upper(),
-                hadj.page_size()
-            );
-            let (rmin, rnat, _, _) = row.measure(gtk::Orientation::Horizontal, -1);
-            eprintln!("[probe-mylib] step={step} row w={} min={rmin} nat={rnat}", row.width());
-            let mut idx = 0;
-            let mut child = row.first_child();
-            while let Some(c) = child {
-                let (mn, nt, _, _) = c.measure(gtk::Orientation::Horizontal, -1);
-                eprintln!(
-                    "[probe-mylib] step={step} child[{idx}] w={} min={mn} nat={nt}",
-                    c.width()
-                );
-                let mut jdx = 0;
-                let mut grand = c.first_child();
-                while let Some(g) = grand {
-                    let (gmn, gnt, _, _) = g.measure(gtk::Orientation::Horizontal, -1);
-                    let txt = g
-                        .downcast_ref::<gtk::Label>()
-                        .map(|l| l.text().chars().take(18).collect::<String>())
-                        .unwrap_or_default();
-                    eprintln!(
-                        "[probe-mylib] step={step} child[{idx}].sub[{jdx}] w={} min={gmn} nat={gnt} text={txt}",
-                        g.width()
-                    );
-                    grand = g.next_sibling();
-                    jdx += 1;
-                }
-                child = c.next_sibling();
-                idx += 1;
-            }
-        });
-    }
     // One judge closure per hook: the sensitivity refresh needs the
     // adjustment and both arrows, and neither gtk hook can share a
     // single non-Clone closure.
@@ -873,11 +829,6 @@ fn highlight_card(
     text.add_css_class("kalam-mylibrary-highlight-text");
     text.set_wrap(true);
     text.set_lines(3);
-    // No ellipsize here: on a wrapping label it overrides the
-    // character cap and the label then asks the row for its whole
-    // quote in one line, which is how the card grew past 340. The
-    // cap plus three lines is the pair GTK honours; a quote longer
-    // than three lines simply stops at the third.
     text.set_halign(gtk::Align::Start);
     // A wrapping label answers "how wide do you want to be" with the
     // longest line of its last layout, clipped by this character cap
@@ -889,28 +840,16 @@ fn highlight_card(
     // the card allocates, never the cap. Hence a cap deliberately
     // far below any visible line. (CSS max-width is not a lever:
     // GTK's parser has no such property — guardrails, pitfalls §58.)
-    // Every label-side cap (max-width-chars, width-chars, ellipsize
-    // on or off) left the card measuring its own sentence: the row's
-    // allocation re-wraps the quote and the label then asks for the
-    // line it wrapped to. The one request GTK cannot argue with is a
-    // ScrolledWindow's content-width bounds, so the quote lives in a
-    // clipping window exactly as wide as the card's content box: the
-    // card asks for 340, the quote wraps at 306, and a quote longer
-    // than three lines stops at the third.
-    let clip = gtk::ScrolledWindow::new();
-    clip.set_hscrollbar_policy(gtk::PolicyType::Never);
-    clip.set_vscrollbar_policy(gtk::PolicyType::Never);
-    clip.set_min_content_width(HIGHLIGHT_W - 34);
-    clip.set_max_content_width(HIGHLIGHT_W - 34);
-    clip.set_child(Some(&text));
-    card.append(&clip);
+    card.append(&text);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    // One line, ellipsised: here the character cap does clip the
+    // request, and twenty-two characters of this face land under
+    // the card's content box.
     title.set_max_width_chars(22);
-    title.set_width_chars(22);
     card.append(&title);
 
     let day = pretty_day(

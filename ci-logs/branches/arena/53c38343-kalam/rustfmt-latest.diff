@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
      let bytes = s.trim_start_matches('#');
 -    let v = u32::from_str_radix(bytes.get(0..6).unwrap_or("888888"), 16)
 (truncated: 50 further diff lines not committed)
---- run 46978840097 ---
+--- run 46981470409 ---

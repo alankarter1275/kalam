@@ -588,18 +588,40 @@ impl Component for AllBooksModel {
                     set_label: &format!("{} books", model.books.len()),
                 },
 
+                // §43's dropdown field: the wrapper stays bare and
+                // the inner toggle carries the 36-high bordered
+                // face, so hover, open and the focus ring all draw
+                // the field's own shape.
                 #[name = "sort_btn"]
                 gtk::MenuButton {
-                    add_css_class: "kalam-ghost-btn",
-                    #[watch]
-                    set_label: &format!("Sort · {}", model.sort.label()),
+                    add_css_class: "kalam-ui-menu-trigger",
+                    add_css_class: "kalam-ui-dropdown",
+                    set_always_show_arrow: false,
+                    set_tooltip_text: Some("Sort"),
                 },
 
                 #[name = "group_btn"]
                 gtk::MenuButton {
-                    add_css_class: "kalam-ghost-btn",
+                    add_css_class: "kalam-ui-menu-trigger",
+                    add_css_class: "kalam-ui-dropdown",
+                    set_always_show_arrow: false,
+                    set_tooltip_text: Some("Group"),
+                },
+
+                // The fields' value labels, named here so the watch
+                // can reach them; init puts them in their fields.
+                #[name = "sort_value"]
+                gtk::Label {
+                    add_css_class: "kalam-ui-dropdown-value",
                     #[watch]
-                    set_label: &format!("Group · {}", model.group.label()),
+                    set_label: model.sort.label(),
+                },
+
+                #[name = "group_value"]
+                gtk::Label {
+                    add_css_class: "kalam-ui-dropdown-value",
+                    #[watch]
+                    set_label: model.group.label(),
                 },
 
                 #[name = "select_btn"]
@@ -794,6 +816,20 @@ impl Component for AllBooksModel {
         widgets
             .group_btn
             .set_popover(Some(&group_menu(&sender, model.group).popover()));
+        // The two fields: value label left, 12px chevron right, the
+        // way §43 builds every dropdown field.
+        for (button, value) in [
+            (&widgets.sort_btn, &widgets.sort_value),
+            (&widgets.group_btn, &widgets.group_value),
+        ] {
+            let chevron = gtk::Image::from_icon_name("pan-down-symbolic");
+            chevron.add_css_class("kalam-ui-dropdown-chevron");
+            chevron.set_pixel_size(12);
+            let field = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            field.append(value);
+            field.append(&chevron);
+            button.set_child(Some(&field));
+        }
         // The four popovers B65 fills; empty stands until then.
         widgets
             .title_btn

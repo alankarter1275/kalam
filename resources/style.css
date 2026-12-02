@@ -8723,6 +8723,13 @@ menubutton.kalam-ui-dropdown > button {
   box-shadow: none;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
+/* The §17 trigger base rule tints the wrapper on hover as well, and
+   the wrapper is a 40-high round pill around this 36-high field: a
+   halo of one shape around a face of another. The field's own hover
+   is the whole hover. */
+menubutton.kalam-ui-dropdown:hover {
+  background: transparent;
+}
 menubutton.kalam-ui-dropdown > button:hover {
   background: @kalam_hover;
 }
@@ -9966,15 +9973,34 @@ button.kalam-ed-palette-row:hover {
     color: @kalam_text;
 }
 
-/* The title is a button: no chrome of its own, chevron in text-2. */
-.kalam-title-btn {
+/* §47's faces, on the node that can carry them. A MenuButton is two
+   nodes: the `menubutton` wrapper and the real toggle `button` inside
+   it, and the inner one is what holds hover, checked and the focus
+   ring. A face on the wrapper with states on the inner node paints
+   two different boxes — a ring of one shape around a fill of another,
+   which is exactly what the owner's screenshot showed on every item
+   of the toolbar — and the inner node's own theme padding is what
+   stood the Add books pill near twice its 44px. So the wrapper stays
+   bare and every face, size and state sits on the inner button, the
+   rule §43's dropdown states in so many words. The title, the pill
+   and the ? are MenuButtons; Select is a plain Button, so its own
+   node carries its face and the ghost rule names both cases. */
+menubutton.kalam-title-btn {
     background: none;
     border: none;
     padding: 0;
+    box-shadow: none;
+}
+
+menubutton.kalam-title-btn > button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 2px 6px;
     border-radius: 10px;
 }
 
-.kalam-title-btn:hover {
+menubutton.kalam-title-btn > button:hover {
     background: @kalam_border;
 }
 
@@ -9984,10 +10010,19 @@ button.kalam-ed-palette-row:hover {
     margin-start: 6px;
 }
 
-/* The filled Add books pill (§47, states §55). */
-.kalam-addbooks-pill {
+menubutton.kalam-addbooks-pill {
+    background: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* The filled Add books pill (§47, states §55), 44 high exactly: the
+   height lives here on the inner node, with nothing above it. */
+menubutton.kalam-addbooks-pill > button {
     background: @kalam_accent;
     border: none;
+    box-shadow: none;
     border-radius: 999px;
     min-height: 44px;
     padding: 0 24px;
@@ -9996,8 +10031,8 @@ button.kalam-ed-palette-row:hover {
     font-weight: 500;
 }
 
-.kalam-addbooks-pill:hover {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+menubutton.kalam-addbooks-pill > button:hover {
+    background-image: linear-gradient(alpha(white, 0.10), alpha(white, 0.10));
 }
 
 .kalam-addbooks-pill label {
@@ -10009,19 +10044,6 @@ button.kalam-ed-palette-row:hover {
     color: white;
     font-size: 18px;
     font-weight: 600;
-}
-
-/* A MenuButton keeps its own toggle node inside the node that
-   carries these classes, and that inner node paints the theme's
-   button face over the one drawn here — a pale block inside the
-   filled pill, a ghost that stands too solid. Strip it (§47). */
-.kalam-title-btn button,
-.kalam-addbooks-pill button,
-.kalam-help-btn button,
-.kalam-ghost-btn button {
-    background: none;
-    border: none;
-    box-shadow: none;
 }
 
 /* The 44 search pill: card fill, one border, round ends. */
@@ -10048,24 +10070,38 @@ button.kalam-ed-palette-row:hover {
 }
 
 /* The 32 circle ? at the pill's right end. */
-.kalam-help-btn {
+menubutton.kalam-help-btn {
     background: none;
     border: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+menubutton.kalam-help-btn > button {
+    background: none;
+    border: none;
+    box-shadow: none;
     border-radius: 999px;
     min-width: 32px;
     min-height: 32px;
+    padding: 0;
     color: @kalam_text_dim;
 }
 
-.kalam-help-btn:hover {
+menubutton.kalam-help-btn > button:hover {
     background: @kalam_border;
     color: @kalam_text;
 }
 
-/* Ghost buttons: Filter, Select, Edit shelf (§47, states §55). */
-.kalam-ghost-btn {
+/* Ghost buttons: Filter, Select, Edit shelf (§47, states §55).
+   Select and the index notice's buttons are plain Buttons, so the
+   face sits on their own node; Filter is a MenuButton and carries
+   the same face on its inner toggle. */
+button.kalam-ghost-btn,
+menubutton.kalam-ghost-btn > button {
     background: none;
     border: none;
+    box-shadow: none;
     border-radius: 999px;
     min-height: 32px;
     padding: 0 12px;
@@ -10073,12 +10109,22 @@ button.kalam-ed-palette-row:hover {
     color: @kalam_text;
 }
 
-.kalam-ghost-btn:hover {
+menubutton.kalam-ghost-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+button.kalam-ghost-btn:hover,
+menubutton.kalam-ghost-btn > button:hover,
+menubutton.kalam-ghost-btn > button:checked {
     background: @kalam_border;
 }
 
 /* Select standing in selection mode: accent text on a border fill. */
-.kalam-ghost-btn.kalam-done {
+button.kalam-ghost-btn.kalam-done,
+menubutton.kalam-ghost-btn.kalam-done > button {
     background: @kalam_border;
     color: @kalam_accent;
     font-weight: 600;

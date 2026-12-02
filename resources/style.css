@@ -10007,7 +10007,7 @@ menubutton.kalam-title-btn > button:hover {
 .kalam-chevron {
     color: @kalam_text_dim;
     font-size: 20px;
-    margin-start: 6px;
+    margin-left: 6px;
 }
 
 menubutton.kalam-addbooks-pill {

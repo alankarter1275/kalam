@@ -805,6 +805,7 @@ impl Component for AllBooksModel {
         let filter_child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         filter_child.append(&gtk::Label::new(Some("Filter")));
         widgets.filter_btn.set_child(Some(&filter_child));
+        widgets.filter_badge.unparent();
         filter_child.append(&widgets.filter_badge);
 
         // The §43 dropdown fields: single-check lists, rebuilt onto
@@ -826,6 +827,11 @@ impl Component for AllBooksModel {
             chevron.add_css_class("kalam-ui-dropdown-chevron");
             chevron.set_pixel_size(12);
             let field = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            // The view macro named these labels into the toolbar so
+            // the widgets struct owns them; GTK refuses to append a
+            // child that still has a parent, so they leave the old
+            // parent first.
+            value.unparent();
             field.append(value);
             field.append(&chevron);
             button.set_child(Some(&field));

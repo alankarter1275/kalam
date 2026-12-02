@@ -831,16 +831,20 @@ fn highlight_card(
     text.set_lines(3);
     text.set_ellipsize(gtk::pango::EllipsizeMode::End);
     text.set_halign(gtk::Align::Start);
-    // A wrapping label's natural width is still its whole one line;
-    // the cap keeps the card's own natural width at the board's 340.
-    text.set_max_width_chars(38);
+    // A wrapping label's natural width is the longest line it wraps
+    // to, capped in characters. Thirty keeps that line, plus the
+    // card's padding, under the card's own 340 request, so the
+    // request is what the sliding row measures. (CSS max-width is
+    // not a lever: GTK's parser has no such property, guardrails
+    // and pitfalls §58.)
+    text.set_max_width_chars(30);
     card.append(&text);
 
     let title = gtk::Label::new(Some(&qref.title));
     title.add_css_class("kalam-mylibrary-series-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    title.set_max_width_chars(38);
+    title.set_max_width_chars(30);
     card.append(&title);
 
     let day = pretty_day(

@@ -1412,7 +1412,7 @@ drew, accepted by the owner's ruling in this unit's discussion; the
 greeting's one-line face and the caption's absence exist only on
 windows the boards were never composed for.
 
-## B42–B50. My Library becomes the §53 page, and the dashboard retires
+## B42–B53. My Library becomes the §53 page, and the dashboard retires
 
 The unit opened with four rulings: the rail's Library page rebuilds
 to §53 first and the browsing page waits; the dashboard's pieces
@@ -1447,13 +1447,25 @@ are 44×66, a size the 124-high card has room for.
 Two GTK laws this unit re-learned: a Never scrollbar policy in the
 sliding direction hands the row's natural width to the whole page
 (the B40 lesson, sideways), so the rows scroll automatically under
-the app's overlay-bar rules; and a box with no expanding child hands
-spare width to every child, so a half-filled sliding row stretched
-its cards across the glass until a trailing spacer took the spare.
+the app's overlay-bar rules; and expand computes through descendants
+— one expanding text column inside a card made the card itself
+expandable, so a half-filled sliding row handed its spare width to
+every card until each card was declared non-expanding outright and a
+trailing spacer took the spare. The highlight card's 340 needed one
+more turn: a wrapping label's natural width is its longest wrapped
+line, so the quote takes a character cap small enough that the line
+plus padding stays under the card's own size request — the request
+then being what the row measures. The stylesheet was the wrong lever
+and the crate's own guardrail said so at test time: GTK's CSS parser
+has no max-width, and a declaration it rejects fails nothing at all
+(pitfalls §58). The shelf fans needed a warm_books call of their own:
+44×66 is a size no other surface asks for, and unwarm covers stay
+placeholders for the life of the page.
 
 CI photographs the page at the board's own 1280×900 in both modes,
-empty (a zero-book seed), and once at 1900px tall to prove the
-sections below the fold. The seed grew a My Library fixture — two
+empty (a zero-book seed, its dashed card standing 48 clear of the
+analytics chip), and once at 1900px tall to prove the sections below
+the fold. The seed grew a My Library fixture — two
 manual shelves with members, a four-book queue, two highlights —
 because a bare catalog fills only Recently added and the authors
 row; the fixture brings its own schema, as the Settings fixture does,

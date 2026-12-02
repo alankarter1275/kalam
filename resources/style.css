@@ -10011,6 +10011,19 @@ button.kalam-ed-palette-row:hover {
     font-weight: 600;
 }
 
+/* A MenuButton keeps its own toggle node inside the node that
+   carries these classes, and that inner node paints the theme's
+   button face over the one drawn here — a pale block inside the
+   filled pill, a ghost that stands too solid. Strip it (§47). */
+.kalam-title-btn button,
+.kalam-addbooks-pill button,
+.kalam-help-btn button,
+.kalam-ghost-btn button {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
 /* The 44 search pill: card fill, one border, round ends. */
 .kalam-search-pill {
     background: @kalam_card;

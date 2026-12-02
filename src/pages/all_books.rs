@@ -1652,18 +1652,18 @@ impl AllBooksModel {
     }
 }
 
+/// The line under the toolbar. §47 puts the count in the toolbar's
+/// Meta face, so this line carries only what the count cannot: the
+/// gestures the grid answers, and the two empty states.
 fn status_line(n: usize, query: &str) -> String {
-    if query.trim().is_empty() {
-        if n == 0 {
+    if n == 0 {
+        if query.trim().is_empty() {
             "No books yet — import an EPUB to get started.".into()
         } else {
-            format!(
-                "{n} book{} · click cover for float · Ctrl+click for full page",
-                if n == 1 { "" } else { "s" }
-            )
+            "No matches — try fewer words, or an operator like tag:fantasy.".into()
         }
     } else {
-        format!("{n} result{}", if n == 1 { "" } else { "s" })
+        "Click cover for float · Ctrl+click for full page".into()
     }
 }
 

@@ -524,6 +524,7 @@ impl Component for AllBooksModel {
                 #[name = "edit_shelf"]
                 gtk::Button {
                     add_css_class: "kalam-ghost-btn",
+                    set_valign: gtk::Align::Center,
                     set_label: "Edit shelf",
                     #[watch]
                     set_visible: model.shelf_view.is_some(),
@@ -535,9 +536,14 @@ impl Component for AllBooksModel {
                 // the MenuButton's hidden toggle node kept inflating
                 // this one past its 44. The popover is popped by
                 // hand, which is all a MenuButton was adding.
+                // Centered, or the row's tallest child — the title
+                // block — stretches it to the masthead's height: a
+                // horizontal box fills its children by default, and
+                // a filled pill 71 high is what that made.
                 #[name = "add_books"]
                 gtk::Button {
                     add_css_class: "kalam-addbooks-pill",
+                    set_valign: gtk::Align::Center,
                 },
 
                 // The title's own two labels, named so their watches
@@ -621,6 +627,7 @@ impl Component for AllBooksModel {
                 gtk::MenuButton {
                     add_css_class: "kalam-ghost-btn",
                     set_always_show_arrow: false,
+                    set_valign: gtk::Align::Center,
                 },
 
                 // The badge is named here so the widgets struct owns
@@ -689,6 +696,7 @@ impl Component for AllBooksModel {
                 #[name = "select_btn"]
                 gtk::Button {
                     add_css_class: "kalam-ghost-btn",
+                    set_valign: gtk::Align::Center,
                     #[watch]
                     set_label: if model.selection_mode {
                         "Done"
@@ -701,6 +709,7 @@ impl Component for AllBooksModel {
                 #[name = "view_holder"]
                 gtk::Box {
                     set_orientation: gtk::Orientation::Horizontal,
+                    set_valign: gtk::Align::Center,
                 },
             },
 

@@ -530,10 +530,14 @@ impl Component for AllBooksModel {
                     connect_clicked => AllBooksMsg::EditShelfView,
                 },
 
+                // A plain Button, not a MenuButton: every real
+                // button on this page sizes exactly as asked, while
+                // the MenuButton's hidden toggle node kept inflating
+                // this one past its 44. The popover is popped by
+                // hand, which is all a MenuButton was adding.
                 #[name = "add_books"]
-                gtk::MenuButton {
+                gtk::Button {
                     add_css_class: "kalam-addbooks-pill",
-                    set_always_show_arrow: false,
                 },
 
                 // The title's own two labels, named so their watches
@@ -853,18 +857,24 @@ impl Component for AllBooksModel {
         title_child.append(&title_row);
         widgets.title_btn.set_child(Some(&title_child));
 
-        // The pill's 44 and its 24 side padding live on the child
-        // box, where a size request means exactly what it says; the
-        // inner toggle node keeps no padding of its own to inflate.
         let add_child = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        add_child.set_margin_start(24);
-        add_child.set_margin_end(24);
-        add_child.set_size_request(-1, 44);
         let plus = gtk::Label::new(Some("+"));
         plus.add_css_class("kalam-addbooks-plus");
         add_child.append(&plus);
         add_child.append(&gtk::Label::new(Some("Add books")));
         widgets.add_books.set_child(Some(&add_child));
+        {
+            let pop = add_books_menu(&sender).popover();
+            pop.set_parent(&widgets.add_books);
+            pop.set_halign(gtk::Align::End);
+            widgets.add_books.connect_clicked(move |_| {
+                if pop.is_visible() {
+                    pop.popdown();
+                } else {
+                    pop.popup();
+                }
+            });
+        }
 
         let help_label = gtk::Label::new(Some("?"));
         widgets.help_btn.set_child(Some(&help_label));
@@ -907,9 +917,6 @@ impl Component for AllBooksModel {
         widgets
             .title_btn
             .set_popover(Some(&shelves_menu(&sender, &model, &root).popover()));
-        widgets
-            .add_books
-            .set_popover(Some(&add_books_menu(&sender).popover()));
         widgets.help_btn.set_popover(Some(&help_popover()));
         widgets
             .filter_btn

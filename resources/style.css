@@ -10023,27 +10023,23 @@ menubutton.kalam-title-btn > button:hover {
     margin-left: 6px;
 }
 
-menubutton.kalam-addbooks-pill {
-    background: none;
-    border: none;
-    padding: 0;
-    box-shadow: none;
-}
-
-/* The filled Add books pill (§47, states §55), 44 high exactly: the
-   height lives here on the inner node, with nothing above it. */
-menubutton.kalam-addbooks-pill > button {
+/* The filled Add books pill (§47, states §55), 44 high exactly. A
+   plain Button carries it: one node, so the face, the hover veil
+   and the focus ring are one shape, and a min-height here means
+   what it says. */
+button.kalam-addbooks-pill {
     background: @kalam_accent;
     border: none;
     box-shadow: none;
     border-radius: 999px;
-    padding: 0;
+    min-height: 44px;
+    padding: 0 24px;
     color: white;
     font-size: 14px;
     font-weight: 500;
 }
 
-menubutton.kalam-addbooks-pill > button:hover {
+button.kalam-addbooks-pill:hover {
     background-image: linear-gradient(alpha(white, 0.10), alpha(white, 0.10));
 }
 

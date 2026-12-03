@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index f6d83dd..0fa2028 100644
+index 193163b..a5ed03f 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -26,7 +26,23 @@ index f6d83dd..0fa2028 100644
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
      build_book_grid, build_book_grid_selectable, build_skeleton_grid, columns_glyph,
-@@ -1384,7 +1384,12 @@ impl Component for AllBooksModel {
+@@ -992,9 +992,12 @@ impl Component for AllBooksModel {
+                     // can join it, and screenshot.sh holds this
+                     // route's stability window open past the popup.
+                     let sin2 = sin.clone();
+-                    gtk::glib::timeout_add_once(std::time::Duration::from_millis(4000), move || {
+-                        let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
+-                    });
++                    gtk::glib::timeout_add_once(
++                        std::time::Duration::from_millis(4000),
++                        move || {
++                            let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
++                        },
++                    );
+                 }
+             });
+             let bar = model.bulk_bar.clone();
+@@ -1389,7 +1392,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -40,7 +56,7 @@ index f6d83dd..0fa2028 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -2122,9 +2127,7 @@ impl AllBooksModel {
+@@ -2127,9 +2135,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -51,7 +67,7 @@ index f6d83dd..0fa2028 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2278,7 +2281,14 @@ fn list_header(
+@@ -2283,7 +2289,14 @@ fn list_header(
      let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
      thumb.set_size_request(LIST_THUMB_W, -1);
      head.append(&thumb);
@@ -67,7 +83,7 @@ index f6d83dd..0fa2028 100644
      for col in ListCol::ALL {
          if !cols.get(col) {
              continue;
-@@ -2791,14 +2801,13 @@ fn shelves_menu(
+@@ -2796,14 +2809,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -89,7 +105,7 @@ index f6d83dd..0fa2028 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2905,9 +2914,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2910,9 +2922,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -107,7 +123,7 @@ index f6d83dd..0fa2028 100644
              }
          }
      };
-@@ -2997,10 +3011,7 @@ fn help_popover() -> gtk::Popover {
+@@ -3002,10 +3019,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -382,21 +398,5 @@ index c432900..e5c50fe 100644
 -    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
 +    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
 +        .map_err(|_| ())
-         .and_then(|v| v.parse::<usize>().map_err(|_| ()))
-     {
-         let h_state = state.clone();
-@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
-     } else {
-         area.connect_map(move |_| {
-             let beat = beat.clone();
--            gtk::glib::timeout_add_local_once(
--                std::time::Duration::from_millis(300),
--                move || beat(),
--            );
-+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-+                beat()
-+            });
-         });
-     }
-(truncated: 80 further diff lines not committed)
---- run 47011460513 ---
+(truncated: 96 further diff lines not committed)
+--- run 47012148841 ---

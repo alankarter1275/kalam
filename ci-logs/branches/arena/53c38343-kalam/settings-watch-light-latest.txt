@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-settings-watch-light settle=10 output=1600x1200
 config home: /home/runner/work/kalam/kalam/ci-shots-settings-watch-light/config-home
-binary: 75237040 bytes
+binary: 75206448 bytes
 
 === seeding 20 books ===
 seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.6165.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.5475.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -31,4 +31,4 @@ settings fixture: 1 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=20s stable_max_changed=0.5%
 FATAL: kalam exited during startup. Its output:
---- run 46996742628 ---
+--- run 47001675825 ---

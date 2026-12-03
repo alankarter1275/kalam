@@ -1,7 +1,7 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-pdf-contents-dark settle=20 output=1600x1000
 config home: /home/runner/work/kalam/kalam/ci-shots-pdf-contents-dark/config-home
-binary: 75237040 bytes
+binary: 75206448 bytes
 
 === seeding 20 books ===
 pdf fixture: book 21 (route pdf-read-21, normal)
@@ -9,7 +9,7 @@ seed-library: 21 books, 19 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.4774.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.4747.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -32,4 +32,4 @@ settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=5s max=30s stable_max_changed=0.5%
 FATAL: kalam exited during startup. Its output:
---- run 46996742628 ---
+--- run 47001675825 ---

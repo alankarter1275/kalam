@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 7faf3cb..f84d212 100644
+index 4ff83bb..f87579b 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -25,8 +25,8 @@ index 7faf3cb..f84d212 100644
 +use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
-     build_book_grid, build_book_grid_selectable, build_skeleton_grid, cover_widget_deferred,
-@@ -1358,7 +1358,12 @@ impl Component for AllBooksModel {
+     build_book_grid, build_book_grid_selectable, build_skeleton_grid, columns_glyph,
+@@ -1361,7 +1361,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -40,7 +40,7 @@ index 7faf3cb..f84d212 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -2096,9 +2101,7 @@ impl AllBooksModel {
+@@ -2099,9 +2104,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -51,20 +51,7 @@ index 7faf3cb..f84d212 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2176,7 +2179,11 @@ fn fmt_day(stamp: &str) -> String {
-     const MONTHS: [&str; 12] = [
-         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-     ];
--    let date = stamp.trim().split(' ').next().unwrap_or_else(|| stamp.trim());
-+    let date = stamp
-+        .trim()
-+        .split(' ')
-+        .next()
-+        .unwrap_or_else(|| stamp.trim());
-     let mut parts = date.split('-');
-     match (parts.next(), parts.next(), parts.next()) {
-         (Some(y), Some(m), Some(d)) if y.len() == 4 => {
-@@ -2232,7 +2239,14 @@ fn list_header(
+@@ -2255,7 +2258,14 @@ fn list_header(
      let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
      thumb.set_size_request(LIST_THUMB_W, -1);
      head.append(&thumb);
@@ -80,7 +67,7 @@ index 7faf3cb..f84d212 100644
      for col in ListCol::ALL {
          if !cols.get(col) {
              continue;
-@@ -2736,14 +2750,13 @@ fn shelves_menu(
+@@ -2761,14 +2771,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -102,7 +89,7 @@ index 7faf3cb..f84d212 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2850,9 +2863,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2875,9 +2884,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -120,7 +107,7 @@ index 7faf3cb..f84d212 100644
              }
          }
      };
-@@ -2942,10 +2960,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2967,10 +2981,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -133,7 +120,7 @@ index 7faf3cb..f84d212 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
-index 6bd538c..659d9b4 100644
+index 6088fc6..c12bf87 100644
 --- a/src/widgets/book_row.rs
 +++ b/src/widgets/book_row.rs
 @@ -218,7 +218,13 @@ pub struct GridGeo {
@@ -151,7 +138,7 @@ index 6bd538c..659d9b4 100644
          let cover_w = ((w - (cols - 1) * COL_SPACING as i32) / cols).clamp(96, 220);
          let cover_h = (cover_w as f64 * COVER_ASPECT) as i32;
          GridGeo {
-@@ -648,7 +654,8 @@ fn build_windowed_grid_selectable(
+@@ -695,7 +701,8 @@ fn build_windowed_grid_selectable(
                  let f1 = on_full.clone();
                  let f2 = on_float.clone();
                  let sel = is_selected(id);
@@ -161,7 +148,7 @@ index 6bd538c..659d9b4 100644
  
                  let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
                  cell.set_size_request(geo.card_w, geo.card_h);
-@@ -1568,7 +1575,12 @@ mod tests {
+@@ -1615,7 +1622,12 @@ mod tests {
          assert_eq!(visible_rows(-500.0, 1000.0, total, geo.row_pitch()).0, 0);
  
          // At the bottom, never past the last row.
@@ -175,7 +162,7 @@ index 6bd538c..659d9b4 100644
          assert!(last < total, "built row {last}, past the end at {total}");
  
          // Scrolled far past the end: no rows, and crucially no panic and no
-@@ -1749,7 +1761,11 @@ mod tests {
+@@ -1796,7 +1808,11 @@ mod tests {
          assert_eq!(geo.card_position(geo.cols as usize), (0, geo.row_pitch()));
          // Last column, then wrap.
          let last_col = (geo.cols - 1) as usize;
@@ -398,5 +385,18 @@ index c432900..e5c50fe 100644
          .and_then(|v| v.parse::<usize>().map_err(|_| ()))
      {
          let h_state = state.clone();
-(truncated: 93 further diff lines not committed)
---- run 46996742628 ---
+@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
+     } else {
+         area.connect_map(move |_| {
+             let beat = beat.clone();
+-            gtk::glib::timeout_add_local_once(
+-                std::time::Duration::from_millis(300),
+-                move || beat(),
+-            );
++            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
++                beat()
++            });
+         });
+     }
+(truncated: 80 further diff lines not committed)
+--- run 47001675825 ---

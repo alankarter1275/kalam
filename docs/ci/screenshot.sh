@@ -1455,7 +1455,8 @@ fi
 #    are -- a blanket check would cry wolf on ROUTE=settings.
 case "$ROUTE" in
   all-books|allbooks|reading-list|history|tags|shelves)
-    if [ "$ROUTE" = "all-books" ] && [ "$ALLBOOKS_ACTION" = "list" ]; then
+    if [ "$ROUTE" = "all-books" ] \
+       && [ "$ALLBOOKS_ACTION" = "list" -o "$ALLBOOKS_ACTION" = "list-menu" ]; then
       # §50's face builds rows, not a grid: its own proof line stands
       # where grid_build stands for the card face (B71).
       if grep -q "list_build" "$OUT/kalam.log" 2>/dev/null; then

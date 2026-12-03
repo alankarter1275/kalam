@@ -1253,6 +1253,17 @@ jobs:
         run: |
           BOOKS=20 OUT=ci-shots-allbooks-list SETTLE=20 ROUTE=all-books \
             THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 ALLBOOKS_ACTION=list \
+            SEED_LIST_FACES=1 \
+            docs/ci/screenshot.sh
+      # §50's columns menu standing over the face it edits (B71): the
+      # same twenty books, the menu raised at map so the frame catches
+      # its ticks, its locked row, its fade and its accent reset.
+      - name: open all books as a list with the columns menu (light) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-allbooks-listmenu SETTLE=20 ROUTE=all-books \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 ALLBOOKS_ACTION=list-menu \
+            SEED_LIST_FACES=1 \
             docs/ci/screenshot.sh
       # The §53 empty face: zeros in the masthead and one dashed
       # card. Seeding no books at all is the only honest way to ask
@@ -2716,6 +2727,8 @@ jobs:
             "$CILOG_DIR/allbooks-select-terracotta-dark.png" 2>/dev/null || true
           cp ci-shots-allbooks-list/03-all-books-settled.png \
             "$CILOG_DIR/allbooks-list-terracotta-light.png" 2>/dev/null || true
+          cp ci-shots-allbooks-listmenu/03-all-books-settled.png \
+            "$CILOG_DIR/allbooks-listmenu-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

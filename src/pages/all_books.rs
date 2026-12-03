@@ -584,6 +584,8 @@ pub struct AllBooksModel {
     cols: ListCols,
     columns_btn: gtk::Button,
     columns_menu: MenuPopover,
+    /// CI-only: raise the columns menu once, when the page maps.
+    open_columns_on_map: bool,
     /// Monotonic counter for book-list queries. Each request stamps the value
     /// it was started with, and a reply that no longer matches has been
     /// superseded and is dropped.
@@ -922,6 +924,7 @@ impl Component for AllBooksModel {
             cols: ListCols::default(),
             columns_btn: gtk::Button::new(),
             columns_menu,
+            open_columns_on_map: false,
             reload_gen: 0,
             group: GroupBy::None,
             shelf_view: None,
@@ -953,6 +956,13 @@ impl Component for AllBooksModel {
                 }
             }
             Ok("list") => model.view = ViewMode::List,
+            // The list with §50's columns menu raised over it, for the
+            // frame that judges the menu: ticks, locked row, fade and
+            // the accent reset, over the face they edit.
+            Ok("list-menu") => {
+                model.view = ViewMode::List;
+                model.open_columns_on_map = true;
+            }
             _ => {}
         }
 
@@ -966,8 +976,12 @@ impl Component for AllBooksModel {
         // live the page that owns it.
         {
             let sin = sender.input_sender().clone();
+            let columns_on_map = std::rc::Rc::new(std::cell::Cell::new(model.open_columns_on_map));
             root.connect_map(move |_| {
                 let _ = sin.send(AllBooksMsg::SyncBulkBar);
+                if columns_on_map.take() {
+                    let _ = sin.send(AllBooksMsg::OpenColumnsMenu);
+                }
             });
             let bar = model.bulk_bar.clone();
             root.connect_unmap(move |_| {

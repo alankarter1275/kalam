@@ -2236,6 +2236,41 @@ def main() -> int:
                 (book_id, i % 12, ((i * 7) % 101) / 100.0, added),
             )
 
+    # §50's list face has to photograph every cell it owns: the accent
+    # star and its value, the finished double tick with "Read", and a
+    # Last read date. The plain seed rates nothing, finishes nothing
+    # and opens nothing, so with SEED_LIST_FACES the last three books
+    # carry a rating, the last of them is finished, and all three have
+    # been opened — which also sorts them to the top of "Recently
+    # read", where the frame looks. Off by default: every other face
+    # keeps the seed it was measured against (B71).
+    if os.environ.get("SEED_LIST_FACES") == "1" and args.books >= 3:
+        for column, declaration in (
+            ("rating", "INTEGER NOT NULL DEFAULT 0"),
+            ("last_opened_at", "TEXT"),
+            ("finished_at", "TEXT"),
+        ):
+            _add_column_if_missing(conn, "books", column, declaration)
+        ids = [r[0] for r in conn.execute("SELECT id FROM books ORDER BY id")]
+        for book_id, rating, progress, days in (
+            (ids[-1], 9, 100, 1),
+            (ids[-2], 7, 64, 2),
+            (ids[-3], 5, 0, 5),
+        ):
+            opened = (now - timedelta(days=days)).isoformat()
+            if progress >= 100:
+                conn.execute(
+                    "UPDATE books SET rating = ?, progress = ?, finished_at = ?,"
+                    " last_opened_at = ? WHERE id = ?",
+                    (rating, progress, opened, opened, book_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE books SET rating = ?, progress = ?, last_opened_at = ?"
+                    " WHERE id = ?",
+                    (rating, progress, opened, book_id),
+                )
+
     total_books = args.books
     if args.series_fixture:
         covers_written += seed_series_fixture(conn, library, now, args.books)

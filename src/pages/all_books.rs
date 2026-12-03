@@ -989,11 +989,16 @@ impl Component for AllBooksModel {
                     // headless sway needs the window fully settled
                     // before a popover surface can join it, and
                     // screenshot.sh holds this route's stability
-                    // window open past the popup. send_after, not a
-                    // glib timeout: the message sender is not Send.
-                    sin.send_after(
-                        AllBooksMsg::OpenColumnsMenu,
+                    // window open past the popup. The local timeout
+                    // is the reader's own scheduling shape for its
+                    // proof popovers: no Send bound on the closure,
+                    // so the sender can ride along.
+                    let sin2 = sin.clone();
+                    gtk::glib::timeout_add_local_once(
                         std::time::Duration::from_millis(4000),
+                        move || {
+                            let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
+                        },
                     );
                 }
             });

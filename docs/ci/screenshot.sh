@@ -1455,7 +1455,17 @@ fi
 #    are -- a blanket check would cry wolf on ROUTE=settings.
 case "$ROUTE" in
   all-books|allbooks|reading-list|history|tags|shelves)
-    if grep -q "grid_build" "$OUT/kalam.log" 2>/dev/null; then
+    if [ "$ROUTE" = "all-books" ] && [ "$ALLBOOKS_ACTION" = "list" ]; then
+      # §50's face builds rows, not a grid: its own proof line stands
+      # where grid_build stands for the card face (B71).
+      if grep -q "list_build" "$OUT/kalam.log" 2>/dev/null; then
+        ROWS="$(grep "list_build" "$OUT/kalam.log" | tail -1 | awk '{print $NF}')"
+        say "navigation: list rendered (list_build seen, list_rows=${ROWS:-?})"
+      else
+        say "navigation: FAILED -- the list face built but left no list_build line"
+        NAV_OK=0
+      fi
+    elif grep -q "grid_build" "$OUT/kalam.log" 2>/dev/null; then
       CARDS="$(grep "grid_cards" "$OUT/kalam.log" | tail -1 | awk '{print $NF}')"
       say "navigation: grid rendered (grid_build seen, grid_cards=${CARDS:-?})"
     else

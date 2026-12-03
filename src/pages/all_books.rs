@@ -2321,12 +2321,19 @@ fn head_cap(
             btn.upcast::<gtk::Widget>()
         }
         None => {
+            // A bare label ignores set_size_request inside a box —
+            // measured in §50's second frame, where the Series and
+            // Format captions sat 50px left of their own columns
+            // while every boxed cell held its width. A slot box of
+            // the column's width holds it the way the row's cells do.
+            let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            if width >= 0 {
+                slot.set_size_request(width, -1);
+            }
             let label = list_meta(label);
             label.add_css_class("kalam-book-cap");
-            if width >= 0 {
-                label.set_size_request(width, -1);
-            }
-            label.upcast::<gtk::Widget>()
+            slot.append(&label);
+            slot.upcast::<gtk::Widget>()
         }
     }
 }
@@ -3181,6 +3188,10 @@ fn rebuild_list(
     // headings stand over their own runs of rows exactly as they
     // stand over their grids.
     if view == ViewMode::List {
+        // The list face's own proof line for CI's navigation check:
+        // grid_build belongs to build_book_grid, so a list-only frame
+        // had nothing to show the page really rendered (§50, B71).
+        crate::timing::note("list_build", books.len());
         list.append(&list_header(cols, sort, asc, selection_mode, sender));
         if group != GroupBy::None {
             for (key, items) in group_books(books, group) {

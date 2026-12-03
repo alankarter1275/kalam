@@ -1,0 +1,163 @@
+=== kalam screenshot run ===
+books=20 out=ci-shots-allbooks-listmenu settle=20 output=1280x900
+config home: /home/runner/work/kalam/kalam/ci-shots-allbooks-listmenu/config-home
+binary: 75207920 bytes
+
+=== seeding 20 books ===
+seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
+
+=== starting headless sway ===
+sway binary: /usr/bin/sway sway version 1.11
+SWAYSOCK=/run/user/1001/sway-ipc.1001.7669.sock
+sway up: {
+  "human_readable": "1.11",
+  "variant": "sway",
+  "major": 1,
+  "minor": 11,
+  "patch": 0,
+  "loaded_config_file_name
+WAYLAND_DISPLAY=wayland-1
+
+=== launching kalam ===
+requested route: all-books
+requested theme: terracotta-light
+requested dialog: <none>
+requested series view: <remembered>
+requested settings pane: <default>
+requested reader action: <none>
+requested comic action: <none>
+requested PDF action: <none>
+settings fixture: 0 empty-dicts=0
+windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
+readiness: min=2s max=30s stable_max_changed=0.5%
+readiness: route/window signal not seen within 20s; photographing anyway
+toplevel windows seen: 0
+  shot: 01-all-books (3429 bytes)
+focused: 1
+  shot: 02-all-books-settling (3429 bytes)
+  shot: 03-all-books-settled (stable after 21s)
+navigation: app accepted route 'all-books'
+navigation: list rendered (list_build seen, list_rows=20)
+readiness: Home seen after 0s
+  shot: 04-home-for-comparison (91320 bytes)
+readiness: Home stable after 3s
+navigation: 'all-books' differs from Home -- the page really did change
+navigation: OK -- the images below are 'all-books'
+
+=== timing lines from the app ===
+  [timing] startup_fonts           2.7 ms
+  [timing] startup_gtk_init       49.3 ms
+  [timing] startup_splash_show      1.2 ms
+  [timing] icons_write             0.2 ms
+  [timing] icons_theme             0.0 ms
+  [timing] icons_init              0.3 ms
+  [timing] startup_splash_pump    122.5 ms
+  [timing] startup_libraries       0.2 ms
+  [timing] startup_db_open         8.5 ms
+  [timing] startup_theme          28.4 ms
+  [timing] pre_run               212.9 ms
+  [timing] route_open:home        26.8 ms
+  [timing] startup_first_page     26.8 ms
+  [timing] service_home            0.6 ms
+  [timing] init_done             258.8 ms
+  [timing] window_shown          260.8 ms
+  [timing] covers_queued             5
+  [timing] home_fill              11.5 ms
+  [timing] page_cache_miss           1
+  [timing] service_all_books       0.3 ms
+  [timing] service_shelves         0.1 ms
+  [timing] service_tags            0.1 ms
+  [timing] list_build               20
+  [timing] covers_queued            18
+  [timing] route_open:all_books      9.8 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] list_build               20
+  [timing] covers_queued            16
+  [timing] covers_decoded            5
+  [timing] covers_thumb              3
+  [timing] covers_full               2
+  [timing] covers_decode          30.8 ms
+  [timing] covers_decode_max      12.7 ms
+  [timing] covers_decoded           18
+  [timing] covers_thumb             16
+  [timing] covers_full               2
+  [timing] covers_decode          16.0 ms
+  [timing] covers_decode_max       4.4 ms
+  [timing] covers_decoded           16
+  [timing] covers_thumb             16
+  [timing] covers_full               0
+  [timing] covers_decode           8.6 ms
+  [timing] covers_decode_max       0.8 ms
+  [timing] startup_dicts        1822.7 ms
+
+=== main-thread stalls (roadmap 7.1 watchdog) ===
+  [stall] UI thread blocked for at least 150 ms (still blocked) — after task_item:Preloading covers (took 0 ms, ended 257 ms ago) — catalogue lock: held by "Checking dictionary packs" for 0 ms
+  [stall] UI thread still blocked — at least 2151 ms now — after task_item:Preloading covers (took 0 ms, ended 2259 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 4153 ms now — after task_item:Preloading covers (took 0 ms, ended 4260 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 6154 ms now — after task_item:Preloading covers (took 0 ms, ended 6261 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 8156 ms now — after task_item:Preloading covers (took 0 ms, ended 8263 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 10157 ms now — after task_item:Preloading covers (took 0 ms, ended 10264 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 12159 ms now — after task_item:Preloading covers (took 0 ms, ended 12266 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 14160 ms now — after task_item:Preloading covers (took 0 ms, ended 14267 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 16161 ms now — after task_item:Preloading covers (took 0 ms, ended 16269 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 18163 ms now — after task_item:Preloading covers (took 0 ms, ended 18270 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 20165 ms now — after task_item:Preloading covers (took 0 ms, ended 20272 ms ago) — catalogue lock: free
+  stalls seen -- name the screen and fix it before it spreads
+
+=== screenshot pixel sample ===
+  low colour is a cover warning only on a seeded library-grid route.
+  01-all-books.png: 1280x900  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
+  02-all-books-settling.png: 1280x900  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
+  03-all-books-settled.png: 1280x900  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
+  04-home-for-comparison.png: 1280x900  coloured=7.7%  lit=100.0%
+  (numbers only -- no threshold is enforced yet; see the docstring)
+
+=== screenshot fingerprints ===
+  7a54d672068242fc37276f335af44b9a  ci-shots-allbooks-listmenu/01-all-books.png
+  7a54d672068242fc37276f335af44b9a  ci-shots-allbooks-listmenu/02-all-books-settling.png
+  7a54d672068242fc37276f335af44b9a  ci-shots-allbooks-listmenu/03-all-books-settled.png
+  39b380abcaa95d99b7639da476c6e9fe  ci-shots-allbooks-listmenu/04-home-for-comparison.png
+
+=== app stderr (non-timing lines) ===
+  
+  (process:7725): Gtk-WARNING **: 01:22:10.730: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  kalam: KALAM_THEME=terracotta-light — applying terracotta-light for this run (not saved)
+  kalam: KALAM_ROUTE=all-books — navigating
+  [stall] UI thread blocked for at least 150 ms (still blocked) — after task_item:Preloading covers (took 0 ms, ended 257 ms ago) — catalogue lock: held by "Checking dictionary packs" for 0 ms
+  [stall] UI thread still blocked — at least 2151 ms now — after task_item:Preloading covers (took 0 ms, ended 2259 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 4153 ms now — after task_item:Preloading covers (took 0 ms, ended 4260 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 6154 ms now — after task_item:Preloading covers (took 0 ms, ended 6261 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 8156 ms now — after task_item:Preloading covers (took 0 ms, ended 8263 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 10157 ms now — after task_item:Preloading covers (took 0 ms, ended 10264 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 12159 ms now — after task_item:Preloading covers (took 0 ms, ended 12266 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 14160 ms now — after task_item:Preloading covers (took 0 ms, ended 14267 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 16161 ms now — after task_item:Preloading covers (took 0 ms, ended 16269 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 18163 ms now — after task_item:Preloading covers (took 0 ms, ended 18270 ms ago) — catalogue lock: free
+  [stall] UI thread still blocked — at least 20165 ms now — after task_item:Preloading covers (took 0 ms, ended 20272 ms ago) — catalogue lock: free
+
+=== peak memory ===
+books=20 peak_rss_kb=282012 peak_rss_mb=275
+
+=== shutting down ===
+
+=== artifacts ===
+  total 152
+  drwxr-xr-x  3 runner runner  4096 Dec  3 01:22 .
+  drwxr-xr-x 39 runner runner  4096 Dec  3 01:22 ..
+  -rw-r--r--  1 runner runner  3429 Dec  3 01:22 01-all-books.png
+  -rw-r--r--  1 runner runner  3429 Dec  3 01:22 02-all-books-settling.png
+  -rw-r--r--  1 runner runner  3429 Dec  3 01:22 03-all-books-settled.png
+  -rw-r--r--  1 runner runner 91320 Dec  3 01:22 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner  4096 Dec  3 01:22 config-home
+  -rw-r--r--  1 runner runner     0 Dec  3 01:22 grim.log
+  -rw-r--r--  1 runner runner  4384 Dec  3 01:22 kalam-home.log
+  -rw-r--r--  1 runner runner  4080 Dec  3 01:22 kalam.log
+  -rw-r--r--  1 runner runner  8737 Dec  3 01:22 report.txt
+  -rw-r--r--  1 runner runner    88 Dec  3 01:22 sway.log
+  -rw-r--r--  1 runner runner  5305 Dec  3 01:22 tree.json
+--- run 47009516896 ---

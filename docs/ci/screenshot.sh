@@ -514,6 +514,12 @@ if [ -z "$MIN_SETTLE" ]; then
       MIN_SETTLE=11
       ;;
   esac
+  # §50's columns menu rises four seconds after the list maps (B71),
+  # so stability accepted before then would photograph the bare face
+  # and call it the menu frame.
+  case "$ALLBOOKS_ACTION" in
+    list-menu) MIN_SETTLE=7 ;;
+  esac
 fi
 MAX_SETTLE=$((SETTLE + 10))
 if [ "$MAX_SETTLE" -lt $((MIN_SETTLE + 2)) ]; then

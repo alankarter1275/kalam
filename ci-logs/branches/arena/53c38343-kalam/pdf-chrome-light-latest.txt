@@ -9,7 +9,7 @@ seed-library: 21 books, 19 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.4850.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.4750.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",

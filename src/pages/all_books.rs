@@ -978,7 +978,6 @@ impl Component for AllBooksModel {
             let sin = sender.input_sender().clone();
             let columns_on_map = std::rc::Rc::new(std::cell::Cell::new(model.open_columns_on_map));
             root.connect_map(move |_| {
-                crate::timing::note("ab_map", 1);
                 let _ = sin.send(AllBooksMsg::SyncBulkBar);
                 if columns_on_map.take() {
                     // Not here: popping a popover inside the page's
@@ -994,12 +993,10 @@ impl Component for AllBooksModel {
                     // is the reader's own scheduling shape for its
                     // proof popovers: no Send bound on the closure,
                     // so the sender can ride along.
-                    crate::timing::note("ab_menu_scheduled", 1);
                     let sin2 = sin.clone();
                     gtk::glib::timeout_add_local_once(
                         std::time::Duration::from_millis(4000),
                         move || {
-                            crate::timing::note("ab_menu_due", 1);
                             let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
                         },
                     );
@@ -1560,16 +1557,13 @@ impl Component for AllBooksModel {
                 self.reload(&sender);
             }
             AllBooksMsg::OpenColumnsMenu => {
-                crate::timing::note("ab_menu_arm", 1);
                 rebuild_columns_menu(&self.columns_menu, &self.cols, &sender);
-                crate::timing::note("ab_menu_rebuilt", 1);
                 let pop = self.columns_menu.popover();
                 if pop.is_visible() {
                     pop.popdown();
                 } else {
                     pop.popup();
                 }
-                crate::timing::note("ab_menu_popped", 1);
             }
             AllBooksMsg::OpenBulkEditDialog(anchor) => {
                 let content = gtk::Box::new(gtk::Orientation::Vertical, 12);

@@ -327,6 +327,53 @@ pub fn finished_tick(box_px: i32) -> gtk::Box {
     root
 }
 
+/// §50's columns glyph, drawn: a table outline with two dividers, in
+/// `text-dim` at `box_px` square. Drawn rather than named because the
+/// symbolic name for it did not survive CI's icon theme — the first
+/// §50 frame showed the trigger standing with an invisible icon and
+/// a caption beside nothing (§0: an icon is a symbolic 16 or drawn).
+pub fn columns_glyph(box_px: i32) -> gtk::Box {
+    use super::paint::{color_probe, probe_color, set_source};
+
+    let dim_probe = color_probe("kalam-ui-token-text-dim");
+    let probe_in_tree = dim_probe.clone();
+    let area = gtk::DrawingArea::new();
+    area.set_content_width(box_px);
+    area.set_content_height(box_px);
+    area.set_size_request(box_px, box_px);
+    area.set_can_target(false);
+    area.set_draw_func(move |_area, cr, width, height| {
+        if width <= 0 || height <= 0 {
+            return;
+        }
+        let dim = probe_color(&dim_probe);
+        set_source(cr, dim, 1.0);
+        cr.set_line_width(1.5);
+        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        cr.set_line_join(gtk::cairo::LineJoin::Round);
+        let (w, h) = (width as f64, height as f64);
+        // The outline: 2 in from each edge so the stroke stays inside.
+        let (x0, y0) = (2.0, 3.0);
+        let (x1, y1) = (w - 2.0, h - 3.0);
+        cr.rectangle(x0, y0, x1 - x0, y1 - y0);
+        let _ = cr.stroke();
+        // Two dividers, splitting the table into three columns.
+        for t in [1.0 / 3.0, 2.0 / 3.0] {
+            let x = x0 + (x1 - x0) * t;
+            cr.move_to(x, y0);
+            cr.line_to(x, y1);
+            let _ = cr.stroke();
+        }
+    });
+
+    let root = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    root.set_size_request(box_px, box_px);
+    root.set_can_target(false);
+    root.append(&area);
+    root.append(&probe_in_tree);
+    root
+}
+
 /// §48's selection circle: a white ring with no fill; selected, the
 /// accent fill with a drawn white tick. Shared by the cover card and
 /// the §50 list row so one selection wears one circle.

@@ -10239,11 +10239,11 @@ button.kalam-addbooks-pill:hover {
    The row hover is §50's own border fill at radius 10 — a content
    surface rather than a control, so §0's hover veil stays the one
    hover for controls and this is the one for rows. */
-.kalam-list-head {
+.kalam-book-head {
     margin-bottom: 8px;
 }
 
-.kalam-list-cap {
+.kalam-book-cap {
     background: none;
     border: none;
     padding: 0;
@@ -10252,68 +10252,67 @@ button.kalam-addbooks-pill:hover {
     font-weight: 600;
 }
 
-button.kalam-list-cap:hover {
+button.kalam-book-cap:hover {
     background: @kalam_hover;
     border-radius: 6px;
 }
 
-button.kalam-list-cap:active {
+button.kalam-book-cap:active {
     background: @kalam_pressed;
 }
 
-.kalam-list-cap.sorted {
+.kalam-book-cap.sorted {
     color: @kalam_accent;
 }
 
-.kalam-list-row {
-    min-height: 64px;
+.kalam-book-row {
+    /* 63 + the 1px hairline = §50's 64. min-height is the content box,
+       so the border rides on top of it (measured in B70). */
+    min-height: 63px;
     border-top: 1px solid @kalam_border;
+    padding: 0;
 }
 
-.kalam-list-row:hover {
+.kalam-book-row:hover {
     background: @kalam_border;
     border-radius: 10px;
 }
 
-.kalam-list-thumb {
+.kalam-book-thumb {
     border-radius: 4px;
 }
 
-.kalam-list-text {
+.kalam-book-text {
     font-size: 14px;
     color: @kalam_text;
 }
 
-.kalam-list-title {
+.kalam-book-title {
     font-size: 14px;
     font-weight: 500;
     color: @kalam_text;
 }
 
-.kalam-list-more {
+.kalam-book-more {
     background: none;
     border: none;
     border-radius: 999px;
+    /* B70 measured a 32 circle coming out 42 on the default 5px button
+       padding; §50's row ⋯ is 32, so the padding goes. */
+    padding: 0;
     color: @kalam_text_dim;
 }
 
-.kalam-list-more:hover {
+.kalam-book-more:hover {
     background: @kalam_hover;
 }
 
-.kalam-list-more:active {
+.kalam-book-more:active {
     background: @kalam_pressed;
 }
 
-.kalam-list-star {
+.kalam-book-star {
     color: @kalam_accent;
-}
-
-/* The columns menu's 48 bottom fade (§50): the column list fades
-   into the surface before the divider — the menu's own fold cue. */
-.kalam-menu-fade {
-    min-height: 48px;
-    background: linear-gradient(to bottom, alpha(@kalam_surface, 0), @kalam_surface);
 }
 
 /* The 44 search pill: card fill, one border, round ends. */

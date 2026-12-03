@@ -4,8 +4,8 @@ use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
 use crate::models::Book;
 use crate::service::{AllBooksSnapshot, LibraryService};
 use crate::widgets::book_row::{
-    build_book_grid, build_book_grid_selectable, build_skeleton_grid, cover_widget_deferred,
-    finished_tick, invalidate_cover_cache, select_circle, GridGeo,
+    build_book_grid, build_book_grid_selectable, build_skeleton_grid, columns_glyph,
+    cover_widget_deferred, finished_tick, invalidate_cover_cache, select_circle, GridGeo,
 };
 use crate::widgets::chip::{filter_chip, ChipSize};
 use crate::widgets::in_app_dialog;
@@ -1070,13 +1070,18 @@ impl Component for AllBooksModel {
         // §22's small segmented switch, now with both faces built:
         // the grid of §48 and the list of §50.
         let s = sender.input_sender().clone();
-        let view_switch = segmented_control(&["Grid", "List"], 0, SegmentedSize::Small, move |i| {
-            let _ = s.send(AllBooksMsg::SetView(if i == 0 {
-                ViewMode::Grid
-            } else {
-                ViewMode::List
-            }));
-        });
+        let view_switch = segmented_control(
+            &["Grid", "List"],
+            if model.view == ViewMode::List { 1 } else { 0 },
+            SegmentedSize::Small,
+            move |i| {
+                let _ = s.send(AllBooksMsg::SetView(if i == 0 {
+                    ViewMode::Grid
+                } else {
+                    ViewMode::List
+                }));
+            },
+        );
         widgets.view_holder.append(&view_switch.widget());
 
         // §50's columns menu, the list face's own: a ghost trigger
@@ -1087,12 +1092,10 @@ impl Component for AllBooksModel {
         let cols_btn = gtk::Button::new();
         cols_btn.add_css_class("kalam-ghost-btn");
         cols_btn.set_valign(gtk::Align::Center);
-        cols_btn.set_child(Some(&crate::icons::labelled(
-            "view-column-symbolic",
-            16,
-            "Columns",
-            6,
-        )));
+        let cols_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        cols_row.append(&columns_glyph(16));
+        cols_row.append(&gtk::Label::new(Some("Columns")));
+        cols_btn.set_child(Some(&cols_row));
         cols_btn.set_visible(false);
         cols_btn.set_tooltip_text(Some("Show or hide columns"));
         model.columns_menu.popover().set_parent(&cols_btn);
@@ -2176,7 +2179,13 @@ fn fmt_day(stamp: &str) -> String {
     const MONTHS: [&str; 12] = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ];
-    let date = stamp.trim().split(' ').next().unwrap_or_else(|| stamp.trim());
+    // Space or 'T': the seed and the database both write ISO stamps
+    // ("2026-12-03T00:03:50+00:00"); older rows carry a plain date.
+    let date = stamp
+        .trim()
+        .split([' ', 'T'])
+        .next()
+        .unwrap_or_else(|| stamp.trim());
     let mut parts = date.split('-');
     match (parts.next(), parts.next(), parts.next()) {
         (Some(y), Some(m), Some(d)) if y.len() == 4 => {
@@ -2205,9 +2214,23 @@ fn list_meta(text: &str) -> gtk::Label {
 /// than measurements.
 fn list_text(text: &str) -> gtk::Label {
     let label = gtk::Label::new(Some(text));
-    label.add_css_class("kalam-list-text");
+    label.add_css_class("kalam-book-text");
     label.set_halign(gtk::Align::Start);
     label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label
+}
+
+/// A fixed column's value: ellipsised at the column's own width, so
+/// a long series name — or a raw ISO stamp, which is exactly what
+/// pushed the Added column 200px off its caption in §50's first CI
+/// frame — can never move the columns standing behind it.
+fn cell_value(text: &str, width: i32, body: bool) -> gtk::Label {
+    let label = if body {
+        list_text(text)
+    } else {
+        list_meta(text)
+    };
+    label.set_max_width_chars((width / 7).max(4));
     label
 }
 
@@ -2223,7 +2246,7 @@ fn list_header(
     sender: &ComponentSender<AllBooksModel>,
 ) -> gtk::Box {
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    head.add_css_class("kalam-list-head");
+    head.add_css_class("kalam-book-head");
     if selection_mode {
         let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         slot.set_size_request(18, -1);
@@ -2267,7 +2290,7 @@ fn head_cap(
         Some(key) => {
             let sorted = key == sort;
             let btn = gtk::Button::new();
-            btn.add_css_class("kalam-list-cap");
+            btn.add_css_class("kalam-book-cap");
             if sorted {
                 btn.add_css_class("sorted");
             }
@@ -2299,7 +2322,7 @@ fn head_cap(
         }
         None => {
             let label = list_meta(label);
-            label.add_css_class("kalam-list-cap");
+            label.add_css_class("kalam-book-cap");
             if width >= 0 {
                 label.set_size_request(width, -1);
             }
@@ -2351,7 +2374,7 @@ fn list_row(
     sender: &ComponentSender<AllBooksModel>,
 ) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    row.add_css_class("kalam-list-row");
+    row.add_css_class("kalam-book-row");
 
     if selection_mode {
         let circle = select_circle(is_selected);
@@ -2360,7 +2383,7 @@ fn list_row(
     }
 
     let cover = cover_widget_deferred(book.cover_path.as_deref(), LIST_THUMB_W, LIST_THUMB_H);
-    cover.add_css_class("kalam-list-thumb");
+    cover.add_css_class("kalam-book-thumb");
     cover.set_valign(gtk::Align::Center);
     row.append(&cover);
 
@@ -2368,7 +2391,7 @@ fn list_row(
     title_col.set_hexpand(true);
     title_col.set_valign(gtk::Align::Center);
     let title = gtk::Label::new(Some(&book.title));
-    title.add_css_class("kalam-list-title");
+    title.add_css_class("kalam-book-title");
     title.set_halign(gtk::Align::Start);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     title_col.append(&title);
@@ -2389,12 +2412,14 @@ fn list_row(
         cell.set_valign(gtk::Align::Center);
         match col {
             ListCol::Series => {
-                cell.append(&list_text(
+                cell.append(&cell_value(
                     &book.series_display().unwrap_or_else(|| "—".to_string()),
+                    col.width(),
+                    true,
                 ));
             }
             ListCol::Format => {
-                cell.append(&list_text(book.format.as_str()));
+                cell.append(&cell_value(book.format.as_str(), col.width(), true));
             }
             ListCol::Progress => {
                 if book.progress >= 100 {
@@ -2420,7 +2445,7 @@ fn list_row(
             ListCol::Rating => match book.rating_stars() {
                 Some(stars) => {
                     let star = gtk::Image::from_icon_name("starred-symbolic");
-                    star.add_css_class("kalam-list-star");
+                    star.add_css_class("kalam-book-star");
                     star.set_pixel_size(12);
                     star.set_valign(gtk::Align::Center);
                     cell.append(&star);
@@ -2431,14 +2456,14 @@ fn list_row(
                 }
             },
             ListCol::Added => {
-                cell.append(&list_meta(&fmt_day(&book.added_at)));
+                cell.append(&cell_value(&fmt_day(&book.added_at), col.width(), false));
             }
             ListCol::LastRead => match book.last_opened_at.as_deref() {
                 Some(stamp) => {
-                    cell.append(&list_meta(&fmt_day(stamp)));
+                    cell.append(&cell_value(&fmt_day(stamp), col.width(), false));
                 }
                 None => {
-                    cell.append(&list_meta("—"));
+                    cell.append(&cell_value("—", col.width(), false));
                 }
             },
         }
@@ -2446,7 +2471,7 @@ fn list_row(
     }
 
     let more = gtk::Button::new();
-    more.add_css_class("kalam-list-more");
+    more.add_css_class("kalam-book-more");
     more.set_icon_name("view-more-symbolic");
     more.set_size_request(32, 32);
     more.set_valign(gtk::Align::Center);

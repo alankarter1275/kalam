@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 4ff83bb..f87579b 100644
+index eb29f18..5928586 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -67,7 +67,7 @@ index 4ff83bb..f87579b 100644
      for col in ListCol::ALL {
          if !cols.get(col) {
              continue;
-@@ -2761,14 +2771,13 @@ fn shelves_menu(
+@@ -2768,14 +2778,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -89,7 +89,7 @@ index 4ff83bb..f87579b 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2875,9 +2884,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2882,9 +2891,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -107,7 +107,7 @@ index 4ff83bb..f87579b 100644
              }
          }
      };
-@@ -2967,10 +2981,7 @@ fn help_popover() -> gtk::Popover {
+@@ -2974,10 +2988,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
          });
      }
 (truncated: 80 further diff lines not committed)
---- run 47001778067 ---
+--- run 47007333488 ---

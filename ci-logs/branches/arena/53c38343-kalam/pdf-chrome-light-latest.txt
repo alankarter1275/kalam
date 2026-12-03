@@ -1,7 +1,7 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-pdf-chrome-light settle=20 output=1600x1000
 config home: /home/runner/work/kalam/kalam/ci-shots-pdf-chrome-light/config-home
-binary: 75253168 bytes
+binary: 75258352 bytes
 
 === seeding 20 books ===
 pdf fixture: book 21 (route pdf-read-21, normal)
@@ -9,7 +9,7 @@ seed-library: 21 books, 19 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.4565.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.4850.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -30,4 +30,4 @@ requested comic action: <none>
 requested PDF action: chrome
 settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
---- run 47012975671 ---
+--- run 47014714269 ---

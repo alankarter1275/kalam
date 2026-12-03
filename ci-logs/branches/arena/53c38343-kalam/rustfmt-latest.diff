@@ -14,7 +14,7 @@ index df3cdb8..3fce736 100644
      let mut files = Vec::new();
  
 diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 49c5c0d..dea5bb2 100644
+index 45d75dd..6490ca1 100644
 --- a/src/pages/all_books.rs
 +++ b/src/pages/all_books.rs
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index 49c5c0d..dea5bb2 100644
  use crate::service::{AllBooksSnapshot, LibraryService};
  use crate::widgets::book_row::{
      build_book_grid, build_book_grid_selectable, build_skeleton_grid, columns_glyph,
-@@ -1394,7 +1394,12 @@ impl Component for AllBooksModel {
+@@ -1397,7 +1397,12 @@ impl Component for AllBooksModel {
                  // falls back to All books rather than querying a
                  // name that no longer exists.
                  if let Some((_, name, _)) = self.shelf_view.clone() {
@@ -40,7 +40,7 @@ index 49c5c0d..dea5bb2 100644
                      if gone {
                          self.shelf_view = None;
                      }
-@@ -2132,9 +2137,7 @@ impl AllBooksModel {
+@@ -2138,9 +2143,7 @@ impl AllBooksModel {
      }
  
      fn filter_count(&self) -> usize {
@@ -51,7 +51,7 @@ index 49c5c0d..dea5bb2 100644
      }
  
      fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2288,7 +2291,14 @@ fn list_header(
+@@ -2294,7 +2297,14 @@ fn list_header(
      let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
      thumb.set_size_request(LIST_THUMB_W, -1);
      head.append(&thumb);
@@ -67,7 +67,7 @@ index 49c5c0d..dea5bb2 100644
      for col in ListCol::ALL {
          if !cols.get(col) {
              continue;
-@@ -2801,14 +2811,13 @@ fn shelves_menu(
+@@ -2807,14 +2817,13 @@ fn shelves_menu(
          let label = format!("{} · {}", shelf.name, shelf.kind.label());
          let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
          let s = sender.clone();
@@ -89,7 +89,7 @@ index 49c5c0d..dea5bb2 100644
      }
      menu.add_separator();
      let s = sender.output_sender().clone();
-@@ -2915,9 +2924,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
+@@ -2921,9 +2930,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
                  let checked = picked.contains(tag);
                  let s = sender.clone();
                  let t = tag.clone();
@@ -107,7 +107,7 @@ index 49c5c0d..dea5bb2 100644
              }
          }
      };
-@@ -3007,10 +3021,7 @@ fn help_popover() -> gtk::Popover {
+@@ -3013,10 +3027,7 @@ fn help_popover() -> gtk::Popover {
      for (op, desc) in [
          ("tag:fantasy", "books carrying the tag"),
          ("author:herbert", "by author, any part of the name"),
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
          });
      }
 (truncated: 80 further diff lines not committed)
---- run 47012975671 ---
+--- run 47014714269 ---

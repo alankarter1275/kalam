@@ -1951,3 +1951,86 @@ photographs; §54/§55's search states; and the narrow ~640 face with
 its own 640 frame. The pressed step now has a token but only the
 bar's two flat surfaces wear it; the sweep across every control is
 its own small unit when the next page lands.
+## B71. §50's list view: the wall's other face, measured into place
+
+The segmented switch's List side stood dimmed with a tooltip promising
+the next unit; this is that unit, minus the two halves the owner split
+off — drag-reorder and column resize keep their own unit and their own
+photographs. What shipped is §50's base face: 64px rows with a hairline
+above, a 36×50 thumbnail at radius 4, the flexible title over its author
+in Meta, then the six fixed columns at their widths (Series 140, Format
+64, Progress 120, Rating 70, Added 90, Last read 96) on the grid's own
+16 gap, and the 32 ⋯ that raises the float. The header carries Label
+captions in text-2 with 8 below; the caption of the sort in force wears
+accent and an arrow, and clicking a sortable caption sorts by it, the
+same key again turning the arrow. Series and Format captions are labels
+rather than buttons because those columns group rather than order, and
+a caption that cannot order should not dress as one.
+
+Four decisions the spec left open. "Last read" reads
+`books.last_opened_at`, the stamp the database already kept for sorting;
+a book never opened shows an em dash, never a guess. Title is not a
+toggleable column — the columns menu's locked row says "Always shown"
+at 40%, because a list with no title column is a spreadsheet pretending
+to be a library. The progress cell's three faces are §50's own: the 72×3
+bar with its Meta percentage, the drawn accent double tick at 18 with
+"Read" (the cover card's Cairo mark, now public and sized, so one
+drawing serves both faces), or "Unread". And the columns menu is §17's
+menu at 300, rebuilt from the model on every opening so its ticks can
+never disagree with the columns on screen; a ghost Columns trigger with
+a drawn glyph stands only while the list stands.
+
+The unit's first frame caught four bugs, each measured before it was
+touched. Row pitch was 86, not 64: `.kalam-list-row` already belonged to
+the shelf-management strip — 10px of padding and a full border a side —
+and §50's rows were wearing it, so the family is renamed `kalam-book-*`
+and the row is 63 of content plus its 1px hairline, GTK's content-box
+arithmetic again. The Added column printed
+`2026-12-03T00:03:50.368350+00:00` verbatim because the date splitter
+cut on spaces and ISO joins with a T; and that same 34-character stamp
+was why the columns sat 200px off their captions, since a box gives a
+non-expanding child its natural width — fixed cells now cap their label
+at the column's own width, so long content ellipsises instead of moving
+the wall. The switch opened on Grid over a list face because it was
+built with a hardcoded 0 while the env hook had already set the view.
+And `view-column-symbolic` did not survive CI's icon theme: the trigger
+stood with a caption beside nothing, so the glyph is drawn — a table
+outline with two dividers in text-dim, the house answer when a symbolic
+name fails (§0 allows a drawn mark, and the double tick set the
+precedent). A second frame caught the header's two label captions
+sitting 50 and 11px left of their columns: a bare GtkLabel inside a
+horizontal box does not hold a size request where boxes and buttons do,
+so each caption stands in a slot box of its column's width.
+
+The final frames measure what §50 draws: hairlines at a 64 pitch, the
+thumbnail at exactly 36×50, row cells at 140/64/120/70/90/96 under their
+captions, the star and its value, the tick and "Read", dates as
+"2 Dec 26", and the menu at 300 wide with 40px tick rows, the locked
+Title row and its chip, the 48 fade, the divider and the accent reset
+with its Meta hint. Two things the frames cannot carry are recorded
+instead: the row hover (`border` fill at radius 10) is CSS with no
+headless pointer to prove it, and the menu frame's first row wears the
+keyboard ring because a popover raised without a pointer takes
+focus-visible — in mouse use GTK's heuristic withholds it, which is the
+standing ruling from the recording.
+
+CI gained two camera switches and one lesson. `SEED_LIST_FACES=1` gives
+the last three seeded books a rating, finishes one and opens all three,
+so the star, the tick and a Last read date stand in the frame instead of
+dashes; `KALAM_ALLBOOKS_ACTION=list-menu` raises the menu four seconds
+after map — the reader's proof popovers wait nine for the same reason,
+because headless sway cannot take a popover surface before the toplevel's
+first commit, and an earlier 900ms attempt parked the UI thread for
+twenty seconds and photographed black — and the route holds MIN_SETTLE
+at seven so stability is judged after the menu stands. The lesson:
+screenshot.sh runs `set -u`, and ALLBOOKS_ACTION was the one harness
+variable without a declared default; the first case arm that read it
+aborted every step that never sets it, which spent four runs failing
+smoke jobs at their first step while I re-measured a stale black PNG.
+The variable now gets its default like every other, and the navigation
+check gained `list_build`, the list face's own proof line, where
+grid_build stands for the card face.
+
+Still open after B71, in the owner's order: drag-reorder and column
+resize as §50's second unit with their own photographs; §54/§55's search
+states; and the narrow ~640 face with its own 640 frame.

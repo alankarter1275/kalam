@@ -984,17 +984,17 @@ impl Component for AllBooksModel {
                     // own map raced the window's first commit and
                     // parked the UI thread for twenty seconds in
                     // §50's first menu frame — a black photograph
-                    // and "toplevel windows seen: 0". The window
-                    // gets a beat to draw before the menu stands.
-                    // Four seconds, the way the reader's proof
-                    // popovers wait nine: headless sway needs the
-                    // window fully settled before a popover surface
-                    // can join it, and screenshot.sh holds this
-                    // route's stability window open past the popup.
-                    let sin2 = sin.clone();
-                    gtk::glib::timeout_add_once(std::time::Duration::from_millis(4000), move || {
-                        let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
-                    });
+                    // and "toplevel windows seen: 0". Four seconds,
+                    // the way the reader's proof popovers wait nine:
+                    // headless sway needs the window fully settled
+                    // before a popover surface can join it, and
+                    // screenshot.sh holds this route's stability
+                    // window open past the popup. send_after, not a
+                    // glib timeout: the message sender is not Send.
+                    sin.send_after(
+                        AllBooksMsg::OpenColumnsMenu,
+                        std::time::Duration::from_millis(4000),
+                    );
                 }
             });
             let bar = model.bulk_bar.clone();

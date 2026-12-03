@@ -980,7 +980,16 @@ impl Component for AllBooksModel {
             root.connect_map(move |_| {
                 let _ = sin.send(AllBooksMsg::SyncBulkBar);
                 if columns_on_map.take() {
-                    let _ = sin.send(AllBooksMsg::OpenColumnsMenu);
+                    // Not here: popping a popover inside the page's
+                    // own map raced the window's first commit and
+                    // parked the UI thread for twenty seconds in
+                    // §50's first menu frame — a black photograph
+                    // and "toplevel windows seen: 0". The window
+                    // gets a beat to draw before the menu stands.
+                    let sin2 = sin.clone();
+                    gtk::glib::timeout_add_once(std::time::Duration::from_millis(900), move || {
+                        let _ = sin2.send(AllBooksMsg::OpenColumnsMenu);
+                    });
                 }
             });
             let bar = model.bulk_bar.clone();

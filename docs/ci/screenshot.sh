@@ -27,6 +27,12 @@ BOOKS="${BOOKS:-139}"
 # exactly like a bug, so timing out still photographs the latest frame.
 SETTLE="${SETTLE:-25}"
 MIN_SETTLE="${MIN_SETTLE:-}"
+# B70's env hook reads this in the app; B71's settle window and the
+# navigation check read it here. Under set -u an undeclared variable
+# is a fatal one, and the first case arm that asked for it aborted
+# every step that never sets it -- four runs of silent black frames
+# that were really no frames at all.
+ALLBOOKS_ACTION="${ALLBOOKS_ACTION:-}"
 STABLE_MAX_CHANGED_PCT="${STABLE_MAX_CHANGED_PCT:-0.5}"
 # Headless output size. The default matches a laptop-ish window. A tall
 # route (the component gallery is ~3,000 px of stacked sections) can ask

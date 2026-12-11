@@ -53,6 +53,12 @@ when they change.
   by the design chats and arrives as uploads, so appending to it here would
   clash with the next upload. Record rulings given during build work in
   `docs/build-decisions.md`, numbered `B1`, `B2` and so on.
+- The CI pipeline costs the better part of an hour per run, so it is spent
+  only on changes that can break: app code, tests, resources, build files or
+  the CI scripts themselves. A commit that touches nothing but documentation
+  or generated reports carries `[skip ci]` in its message so the push costs
+  nothing; a commit mixing docs with app code runs CI normally. Polling a
+  docs-only push to green is itself the mistake this rule prevents.
 
 ## Guardrails
 

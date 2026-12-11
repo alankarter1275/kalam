@@ -547,14 +547,13 @@ fn set_stock_scheme(dark: bool) {
 /// GNOME schema's changed notify both arrive on the connection's main
 /// context — the GTK thread — so the re-apply needs no hop, only a
 /// dedupe against the last value seen.
-pub fn watch_system_pref(catalog: &crate::db::Catalog) {
+pub fn watch_system_pref(catalog: &std::sync::Arc<crate::db::Catalog>) {
     use std::sync::atomic::{AtomicBool, Ordering};
     let last = std::sync::Arc::new(AtomicBool::new(system_is_dark()));
     if let Some(conn) = portal_conn() {
-        // Clone the pointee, not the reference: `catalog` arrives as a
-        // borrow and `.clone()` on a borrow would hand the closure a
-        // borrow of this function's stack.
-        let catalog = (*catalog).clone();
+        // Clone the Arc, not the borrow: Catalog itself is not Clone,
+        // and the closure needs an owned handle that outlives this fn.
+        let catalog = catalog.clone();
         let last = last.clone();
         let subscription = conn.subscribe_to_signal(
             Some("org.freedesktop.portal.Desktop"),
@@ -587,7 +586,7 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
         std::mem::forget(subscription);
     }
     if let Some(settings) = gnome_iface_settings() {
-        let catalog = (*catalog).clone();
+        let catalog = catalog.clone();
         let last = last.clone();
         // gio 0.22 keeps the typed SettingsExt crate-internal; the public
         // roads are SettingsExtManual::get for values and the object's

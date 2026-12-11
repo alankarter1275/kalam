@@ -558,20 +558,25 @@ fn gnome_dark() -> Option<bool> {
 /// deprecation warning on every call and merely forwards to the new
 /// colour-scheme property — so speak the new name when the running GTK
 /// knows it, and the old one on the few desktops still behind 4.20.
+/// The new name is set by transformed value, not through the typed
+/// binding: the binding sits behind the v4_20 feature, and enabling
+/// that feature turns every "deprecated since 4.20" attribute in the
+/// codebase into a deny-level error (B73). glib's set_property accepts
+/// only the exact property type, so the number crosses through
+/// GObject's int-to-enum transform first. The guard doubles as the
+/// pre-4.20 check; the panicking setters are never reached blind.
 fn set_stock_scheme(dark: bool) {
     let Some(settings) = gtk::Settings::default() else {
         return;
     };
-    if settings
-        .find_property("gtk-interface-color-scheme")
-        .is_some()
-    {
-        let scheme = if dark {
-            gtk::InterfaceColorScheme::Dark
-        } else {
-            gtk::InterfaceColorScheme::Light
-        };
-        settings.set_property("gtk-interface-color-scheme", scheme);
+    if let Some(pspec) = settings.find_property("gtk-interface-color-scheme") {
+        // GtkInterfaceColorScheme, GTK 4.20: unsupported 0, default 1,
+        // dark 2, light 3.
+        let wanted = if dark { 2 } else { 3 };
+        match gtk::glib::ToValue::to_value(&wanted).transform_with_type(pspec.value_type()) {
+            Ok(value) => settings.set_property_from_value("gtk-interface-color-scheme", &value),
+            Err(err) => eprintln!("kalam theme: stock scheme set failed: {err}"),
+        }
     } else {
         settings.set_gtk_application_prefer_dark_theme(dark);
     }

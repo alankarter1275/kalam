@@ -109,10 +109,12 @@ bundled-dictionaries = []
 
 [dependencies]
 relm4 = "0.11"
-# v4_20: GTK 4.20's gtk-interface-color-scheme replaced the deprecated
-# dark-theme switch (B73); both known runtimes — CI's 4.22 and the
-# owner's desktop — are past 4.20, so the floor moves with the property.
-gtk = { version = "0.11", package = "gtk4", features = ["v4_20"] }
+# Stays v4_12 on purpose (B73): the new gtk-interface-color-scheme is
+# set at runtime by name, because enabling v4_20 at compile time turns
+# every "deprecated since 4.20" attribute in the codebase — including
+# three long-settled Texture::for_pixbuf sites — into a deny-level
+# error. The floor moves the day those call sites move.
+gtk = { version = "0.11", package = "gtk4", features = ["v4_12"] }
 # Deep EPUB editor source view (editor-spec §6); pairs with gtk4 0.11.
 sourceview5 = "0.11"
 # Font specimen tabs (decision 126): a private Pango/Cairo font

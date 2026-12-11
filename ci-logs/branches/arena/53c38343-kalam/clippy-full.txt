@@ -28,34 +28,23 @@ glib-2.0: 2.88.0
 [1m[92m Downloading[0m crates ...
 [1m[92m  Downloaded[0m tokio v1.54.2
 [1m[92m    Checking[0m chapbook-core v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-core)
-[1m[92m   Compiling[0m gdk4-sys v0.11.5
-[1m[92m   Compiling[0m gsk4-sys v0.11.5
-[1m[92m   Compiling[0m gtk4-sys v0.11.5
 [1m[92m   Compiling[0m yeslogic-fontconfig-sys v6.0.2
-[1m[92m   Compiling[0m sourceview5-sys v0.11.3
-[1m[92m   Compiling[0m font-kit v0.14.3
 [1m[92m    Checking[0m tokio v1.54.2
+[1m[92m   Compiling[0m font-kit v0.14.3
+[1m[92m    Checking[0m mupdf v0.8.0
 [1m[92m    Checking[0m chapbook-paint v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-paint)
 [1m[92m    Checking[0m chapbook-epub v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-epub)
 [1m[92m    Checking[0m chapbook-layout v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-layout)
 [1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
-[1m[92m    Checking[0m gdk4 v0.11.5
+[1m[92m    Checking[0m relm4 v0.11.0
 [1m[92m    Checking[0m chapbook-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-reader)
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
-[1m[92m    Checking[0m mupdf v0.8.0
-[1m[92m    Checking[0m gsk4 v0.11.5
-[1m[92m    Checking[0m gtk4 v0.11.5
-[1m[92m    Checking[0m sourceview5 v0.11.3
-[1m[92m    Checking[0m relm4 v0.11.0
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/bubbles.rs:104:50: [1m[91merror[0m: use of deprecated associated function `gtk4::gdk4::Texture::for_pixbuf`: Since 4.20
-src/pages/reader/mod.rs:3263:42: [1m[91merror[0m: use of deprecated associated function `gtk4::gdk4::Texture::for_pixbuf`: Since 4.20
-src/theme.rs:576:18: [1m[91merror[0m: use of deprecated method `gtk4::Settings::set_gtk_application_prefer_dark_theme`: Since 4.20
-src/widgets/book_row.rs:1394:29: [1m[91merror[0m: use of deprecated associated function `gtk4::gdk4::Texture::for_pixbuf`: Since 4.20
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 4 previous errors
+src/theme.rs:576:26: [1m[91merror[E0433][0m: cannot find `ToValue` in `glib`: could not find `ToValue` in `glib`
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 1 previous error
 [1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 4 previous errors
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 1 previous error
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m

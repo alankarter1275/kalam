@@ -1,41 +1,41 @@
 [1m[92m   Compiling[0m thiserror-impl v2.0.21
 [1m[92m    Checking[0m thiserror v2.0.21
-src/theme.rs:494:31: [1m[91merror[E0599][0m: no associated function or constant named `get_sync` found for struct `gio::DBusConnection` in the current scope: associated function or constant not found in `gio::DBusConnection`
-src/theme.rs:502:23: [1m[91merror[E0599][0m: no method named `variant` found for struct `glib::Variant` in the current scope
-src/theme.rs:513:66: [1m[91merror[E0599][0m: no method named `to_variant` found for tuple `(&str, &str)` in the current scope: method not found in `(&str, &str)`
-src/theme.rs:531:38: [1m[91merror[E0599][0m: no method named `string` found for struct `gio::Settings` in the current scope
-src/theme.rs:538:18: [1m[91merror[E0599][0m: no method named `set_gtk_application_preferred_dark` found for struct `gtk4::Settings` in the current scope
-src/theme.rs:548:48: [1m[91merror[E0599][0m: no associated function or constant named `channel` found for struct `glib::MainContext` in the current scope: associated function or constant not found in `glib::MainContext`
-src/theme.rs:565:14: [1m[91merror[0m: use of deprecated method `gio::dbus_connection::<impl gio::DBusConnection>::signal_subscribe`: Prefer subscribe_to_signal
-src/theme.rs:585:18: [1m[91merror[E0599][0m: no method named `connect_changed` found for struct `gio::Settings` in the current scope
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 8 previous errors
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 8 previous errors
+src/theme.rs:12:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:13:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:14:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:15:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:16:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:17:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:18:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:19:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:20:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:21:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:22:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:23:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:24:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:25:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:26:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:27:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:28:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:29:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:30:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:31:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:32:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:33:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:34:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:35:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:36:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:37:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:38:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:39:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:10:5: [1m[91merror[E0432][0m: unresolved import `gtk::gio::SettingsExt`
+src/theme.rs:39:1: [1m[91merror[0m: empty line after doc comment
+src/theme.rs:533:38: [1m[91merror[E0599][0m: no method named `string` found for struct `gio::Settings` in the current scope
+src/theme.rs:583:18: [1m[91merror[E0599][0m: no method named `connect_changed` found for struct `gio::Settings` in the current scope
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 32 previous errors
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 32 previous errors
 
 === last 80 lines of the raw log ===
-[1m[92m    Checking[0m rbook v0.7.13
-[1m[92m    Checking[0m chapbook-paint v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-paint)
-[1m[92m    Checking[0m harfrust v0.12.0
-[1m[92m   Compiling[0m hyphenation v0.8.4
-[1m[92m    Checking[0m icu_locale_fallback v2.4.0
-[1m[92m    Checking[0m stylo_atoms v0.20.0
-[1m[92m    Checking[0m image v0.25.10
-[1m[92m    Checking[0m stylo_traits v0.20.0
-[1m[92m    Checking[0m icu_segmenter v2.4.0
-[1m[92m    Checking[0m stylo_dom v0.20.0
-[1m[92m    Checking[0m rustybuzz v0.20.1
-[1m[92m    Checking[0m rgb v0.8.53
-[1m[92m    Checking[0m stylo v0.20.0
-[1m[92m    Checking[0m chapbook-epub v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-epub)
-[1m[92m    Checking[0m html5ever v0.39.0
-[1m[92m    Checking[0m usvg v0.48.1
-[1m[92m    Checking[0m xml5ever v0.39.0
-[1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
-[1m[92m   Compiling[0m futures-macro v0.3.34
-[1m[92m    Checking[0m formulary v0.2.0
-[1m[92m    Checking[0m resvg v0.48.1
-[1m[92m   Compiling[0m glib-macros v0.22.11
-[1m[92m   Compiling[0m clap_derive v4.6.9
-[1m[92m    Checking[0m futures-util v0.3.34
 [1m[92m    Checking[0m futures-executor v0.3.34
 [1m[92m   Compiling[0m gtk4-macros v0.11.5
 [1m[92m    Checking[0m clap v4.6.10
@@ -63,17 +63,41 @@ src/theme.rs:585:18: [1m[91merror[E0599][0m: no method named `connect_changed
 [1m[92m    Checking[0m relm4 v0.11.0
 [1m[92m    Checking[0m sourceview5 v0.11.3
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-src/theme.rs:494:31: [1m[91merror[E0599][0m: no associated function or constant named `get_sync` found for struct `gio::DBusConnection` in the current scope: associated function or constant not found in `gio::DBusConnection`
-src/theme.rs:502:23: [1m[91merror[E0599][0m: no method named `variant` found for struct `glib::Variant` in the current scope
-src/theme.rs:513:66: [1m[91merror[E0599][0m: no method named `to_variant` found for tuple `(&str, &str)` in the current scope: method not found in `(&str, &str)`
-src/theme.rs:531:38: [1m[91merror[E0599][0m: no method named `string` found for struct `gio::Settings` in the current scope
-src/theme.rs:538:18: [1m[91merror[E0599][0m: no method named `set_gtk_application_preferred_dark` found for struct `gtk4::Settings` in the current scope
-src/theme.rs:548:48: [1m[91merror[E0599][0m: no associated function or constant named `channel` found for struct `glib::MainContext` in the current scope: associated function or constant not found in `glib::MainContext`
-src/theme.rs:565:14: [1m[91merror[0m: use of deprecated method `gio::dbus_connection::<impl gio::DBusConnection>::signal_subscribe`: Prefer subscribe_to_signal
-src/theme.rs:585:18: [1m[91merror[E0599][0m: no method named `connect_changed` found for struct `gio::Settings` in the current scope
-[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 8 previous errors
+src/theme.rs:12:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:13:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:14:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:15:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:16:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:17:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:18:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:19:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:20:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:21:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:22:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:23:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:24:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:25:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:26:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:27:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:28:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:29:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:30:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:31:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:32:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:33:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:34:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:35:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:36:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:37:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:38:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:39:1: [1m[91merror[E0753][0m: expected outer doc comment
+src/theme.rs:10:5: [1m[91merror[E0432][0m: unresolved import `gtk::gio::SettingsExt`
+src/theme.rs:39:1: [1m[91merror[0m: empty line after doc comment
+src/theme.rs:533:38: [1m[91merror[E0599][0m: no method named `string` found for struct `gio::Settings` in the current scope
+src/theme.rs:583:18: [1m[91merror[E0599][0m: no method named `connect_changed` found for struct `gio::Settings` in the current scope
+[1m[91merror[0m: could not compile `kalam` (bin "kalam") due to 32 previous errors
 [1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 8 previous errors
+[1m[91merror[0m: could not compile `kalam` (bin "kalam" test) due to 32 previous errors
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
    [1m[94m|[0m
@@ -92,4 +116,4 @@ src/theme.rs:585:18: [1m[91merror[E0599][0m: no method named `connect_changed
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
---- run 48845866185 ---
+--- run 48847234932 ---

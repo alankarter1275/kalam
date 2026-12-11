@@ -8,6 +8,8 @@
 > afar**, with the triggers that reopen the question listed at the end. This
 > file exists so future-us re-litigates from evidence, not from memory or from
 > gossip, which around gpui runs about a year stale in both directions.
+> Re-checked against gpui 0.3.0 in the addendum at the foot: two of the five
+> reopen triggers have moved, and the verdict stands on narrower ground.
 
 ## What our pains actually were
 
@@ -100,6 +102,77 @@ One thread left open from the conversation: which itch started the question —
 the widget fights or editor plans — was never answered. If it is the editor,
 that evaluation is its own unit (gtksource5 against a custom Pango layout) and
 not a toolkit migration.
+
+## Addendum: gpui 0.3.0, checked at the tag (published 2026-12-09)
+
+The owner pointed at the December release and asked whether the verdict
+moves. It was checked at the tag and at the crates.io record, not at the
+landing page, because the landing page and the tag disagree in two places
+worth knowing about. What landed is real: gpui now has its own home at
+zed-industries/gpui with its own `v0.3.0` tag; crates.io shows 0.3.0 published
+2026-12-09, Apache-2.0, edition 2024; the crate family is split (gpui,
+gpui_platform, per-OS platform crates, gpui_renderer_wgpu and _d3d11,
+gpui_scheduler and friends); there is a docs site at gpui.rs with per-platform
+pages and an accessibility page; there is a RELEASE_NOTES.md with a written
+entry discipline in which breaking changes must say how to migrate; and the
+awesome-gpui list now carries a spread of real applications — Cap, Quiet.md,
+Sonora, DBDelve, GitComet, Delta, OpenLogi — beside Zed itself, so the October
+line about single-vendor evidence is superseded and should be read as of its
+date.
+
+Two of the five reopen triggers moved. The release train outside the monorepo
+now exists in form, with two honest caveats: one tag has left the new home so
+a train still needs a second departure, and the 0.3.0 cut left its entries
+standing under "Unreleased" instead of a renamed version section, with no
+GitHub release object beside the tag — the notes file is, for now, the whole
+changelog. The README at the tag still says pre-1.0, breaking changes
+expected, no MSRV guarantee; that is the same honesty relm4 offers, except
+that under relm4 sits GTK's stable C ABI and under gpui sits gpui. And
+accessibility now ships as plumbing: at the tag, accesskit is a dependency of
+gpui core and accesskit_unix rides behind the Linux wayland and x11 features,
+with the element-level API (role, aria_label, tab_stop) documented. What does
+not ship is coverage — Zed itself was opting out in October and component aria
+work lay ahead — so a kalam on gpui would author its own roles exactly as a
+kalam on GTK authors its own labels; the difference is that GTK hands over the
+bus and its own widgets' coverage for free, while gpui hands over the bus
+plumbing only.
+
+Three triggers did not move, and they are the ones that carry the decision.
+Linux text still shapes through cosmic-text — 0.19, sitting inside
+gpui_renderer_wgpu at the tag, because the extraction into a standalone text
+crate that would give headless Linux text without a GPU renderer had not
+landed by 0.3.0 — so the no-op-text-system trap and the standing Linux
+text-quality complaint are both released reality, and nothing in the tag's
+fixed-entries touches the reordered-run BiDi caret geometry. The editor and
+the widget kit remain GPL inside the Zed monorepo, unpublished. And our proof
+pipeline still has no counterpart here: sway plus cairo plus grim pixel frames
+against a stack whose headless story wants wgpu or their test harness, on the
+least-proven ground we have ever surveyed, for the price of seventy cycles of
+measured GTK knowledge dying with the migration.
+
+So the verdict stands, on narrower ground: stay on relm4/GTK4 this cycle. Of
+the five triggers, two moved in form and plumbing, three did not, and the two
+that decide it for a reading app — shaping parity for Indic and BiDi text, and
+the proof-pipeline rebuild — are precisely the two the release did not touch.
+Two consequences for the watch itself. Re-checking gpui is now an hour of
+reading a tag, a notes file and a docs page rather than a research project, so
+this addendum is the shape future re-checks should take; and if either
+product-side trigger trips — the editor-grade turn or a 120 fps need — the
+spike, one kalam page in a scratch crate on 0.3.0, graduates from curiosity to
+first step.
+
+### Sources for the addendum
+
+- The standalone repository and the v0.3.0 tag:
+  https://github.com/zed-industries/gpui
+- The crates.io record for 0.3.0 (published 2026-12-09, Apache-2.0):
+  https://crates.io/crates/gpui
+- The docs site, including the accessibility page:
+  https://gpui.rs/ and https://gpui.rs/docs/app/accessibility/
+- The release-notes discipline, read at the tag:
+  https://github.com/zed-industries/gpui/blob/v0.3.0/RELEASE_NOTES.md
+- The application list:
+  https://github.com/zed-industries/awesome-gpui
 
 ## Sources, checked 2026-10-29
 

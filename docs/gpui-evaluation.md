@@ -10,6 +10,8 @@
 > gossip, which around gpui runs about a year stale in both directions.
 > Re-checked against gpui 0.3.0 in the addendum at the foot: two of the five
 > reopen triggers have moved, and the verdict stands on narrower ground.
+> The standing re-check plan agreed with the owner lives in "The watch
+> contract" below it.
 
 ## What our pains actually were
 
@@ -173,6 +175,65 @@ first step.
   https://github.com/zed-industries/gpui/blob/v0.3.0/RELEASE_NOTES.md
 - The application list:
   https://github.com/zed-industries/awesome-gpui
+- The flagship widget kit's record (0.13.0 of 2026-12-07, defaulting to the
+  gpui-pre snapshot rather than the official crate):
+  https://crates.io/crates/gpui-component
+- gpui's reverse dependencies (=0.3.0 pins appearing within days of the cut,
+  beside a long tail still on ^0.2.x):
+  https://crates.io/crates/gpui/reverse_dependencies
+
+## The watch contract
+
+The owner's standing instruction after the 0.3.0 addendum: once gpui becomes
+stable — months or a year out — check again whether migrating is the better
+call then. This section turns "stable" into observable tests so the re-check
+is a measurement rather than a mood, and "check again" into a cadence rather
+than a memory.
+
+**Skim, per tag.** Every new tag on zed-industries/gpui earns one hour of
+reading: whether the release-notes section was renamed at the cut and what it
+carries; how many crates on crates.io have republished against the new major,
+which the reverse-dependencies page shows at a glance; and whether
+gpui-component and the icon and bridge crates followed on the official crate
+rather than on a snapshot republication. Findings land as a dated paragraph in
+the addendum above. Nothing about gpui lives in chat memory.
+
+**Re-evaluate, at the first of these.** A 1.0 tag, or a written stability
+promise short of one — a semver guarantee, an MSRV policy, an LTS branch. Or
+twelve months from the 0.3.0 cut, around December 2027, provided at least
+three releases have left the standalone home by then; a train that has
+departed once in a year is not yet a train.
+
+**What "stable" must carry for the answer to be migrate-then.** The proven
+cadence above. The ecosystem on the then-current major — at 0.3.0 the flagship
+kit's newest release predates the official crate by two days and defaults to
+the gpui-pre snapshot, and a kit riding a snapshot is a churn tax wearing an
+ecosystem's coat. The standalone text crate released, so headless Linux has
+text without the GPU renderer, plus our own probe measuring Indic and BiDi
+shaping against Pango on identical strings, because for this app shaping is
+the product and parity is a measurement, not a reputation. Accessibility grown
+past plumbing: Zed no longer opting out, and the kits' own components carrying
+roles and labels. And no product-side trigger fired meanwhile in a way that
+would make migration urgent rather than chosen — urgency is how rewrites get
+written at night.
+
+**First step when any of it trips.** The spike: kalam's all-books list with
+its columns menu — the face with the most measured knowledge behind it — in a
+scratch crate outside this repository, on the then-current tag, ending in one
+sway frame through our own grim-and-pixel-probe harness, so the new stack is
+judged by the old stack's standards. If the frame measures and the ledger
+still says migrate, the migration enters the backlog as scoped B-numbered
+units with their own photographs, never as a rewrite.
+
+**What the ecosystem changes meanwhile, honestly recorded.** It lowers the
+floor of any future migration: commodity controls — inputs, tables, docks,
+charts — now have an Apache-2.0 kit past a million downloads, and 0.3.0 drew
+exact-pin adopters within days of publication. It does not shrink the ledger,
+because the seventy cycles live in the bespoke faces — cover cards, progress
+cells, the columns menu, the bulk bar — which no kit on any toolkit writes for
+us. And the kit's own look is not §0: theming someone else's sixty components
+into Playfair and terracotta is its own project, and belongs in the spike's
+estimate if the spike ever runs.
 
 ## Sources, checked 2026-10-29
 

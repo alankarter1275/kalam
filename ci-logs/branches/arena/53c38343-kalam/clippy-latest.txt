@@ -1,67 +1,44 @@
-[1m[92m   Compiling[0m thiserror-impl v2.0.21
-[1m[92m    Checking[0m thiserror v2.0.21
+(no lines matched; last 100 lines of output)
 
 === last 80 lines of the raw log ===
-[1m[92m    Checking[0m cosmic-text v0.19.0
-[1m[92m    Checking[0m app_units v0.7.8
-[1m[92m    Checking[0m euclid v0.22.14
-[1m[92m    Checking[0m tiny-skia v0.12.0
-[1m[92m    Checking[0m thiserror v2.0.21
+--- system libraries (the agent cannot read Actions logs, and
+--- kalam-reader's gtk4 v4_16 feature needs system GTK >= 4.16) ---
+gtk4: 4.22.4
+gdk4: Package gdk4 was not found in the pkg-config search path.
+Perhaps you should add the directory containing `gdk4.pc'
+to the PKG_CONFIG_PATH environment variable
+Package 'gdk4' not found
+not found
+libadwaita-1: 1.9.1
+glib-2.0: 2.88.0
+[1m[33mwarning[0m[1m: unused workspace dependency `style_atoms`[0m
+  [1m[94m--> [0mCargo.toml:36:1
+   [1m[94m|[0m
+[1m[94m36[0m [1m[94m|[0m style_atoms = { version = "=0.20.0", package = "stylo_atoms" }
+   [1m[94m|[0m [1m[33m^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[1m[96mhelp[0m: consider removing the workspace dependency `style_atoms`
+[1m[33mwarning[0m[1m: unused field `readme` in `workspace.package`[0m
+  [1m[94m--> [0mCargo.toml:21:1
+   [1m[94m|[0m
+[1m[94m21[0m [1m[94m|[0m readme = "README.md"
+   [1m[94m|[0m [1m[33m^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_package_fields` is set to `warn` by default
+[1m[96mhelp[0m: consider removing the field `workspace.package.readme`
+[1m[33mwarning[0m: workspace (manifest) generated 2 warnings
 [1m[92m    Checking[0m chapbook-core v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-core)
-[1m[92m    Checking[0m stylo_malloc_size_of v0.20.0
-[1m[92m   Compiling[0m hyphenation_commons v0.8.4
-[1m[92m   Compiling[0m bincode v1.3.3
-[1m[92m    Checking[0m rbook v0.7.13
-[1m[92m    Checking[0m markup5ever v0.39.0
-[1m[92m    Checking[0m harfrust v0.12.0
+[1m[92m   Compiling[0m yeslogic-fontconfig-sys v6.0.2
+[1m[92m   Compiling[0m font-kit v0.14.3
 [1m[92m    Checking[0m chapbook-paint v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-paint)
-[1m[92m   Compiling[0m hyphenation v0.8.4
-[1m[92m    Checking[0m icu_locale_fallback v2.4.0
-[1m[92m    Checking[0m stylo_atoms v0.20.0
-[1m[92m    Checking[0m image v0.25.10
-[1m[92m    Checking[0m stylo_traits v0.20.0
-[1m[92m    Checking[0m icu_segmenter v2.4.0
-[1m[92m    Checking[0m stylo_dom v0.20.0
-[1m[92m    Checking[0m rgb v0.8.53
-[1m[92m    Checking[0m rustybuzz v0.20.1
-[1m[92m    Checking[0m stylo v0.20.0
 [1m[92m    Checking[0m chapbook-epub v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-epub)
-[1m[92m    Checking[0m html5ever v0.39.0
-[1m[92m    Checking[0m usvg v0.48.1
-[1m[92m    Checking[0m xml5ever v0.39.0
-[1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
-[1m[92m   Compiling[0m futures-macro v0.3.34
-[1m[92m    Checking[0m resvg v0.48.1
-[1m[92m    Checking[0m formulary v0.2.0
-[1m[92m   Compiling[0m glib-macros v0.22.11
-[1m[92m   Compiling[0m clap_derive v4.6.9
-[1m[92m    Checking[0m futures-util v0.3.34
-[1m[92m    Checking[0m futures-executor v0.3.34
-[1m[92m   Compiling[0m gtk4-macros v0.11.5
-[1m[92m    Checking[0m clap v4.6.10
-[1m[92m   Compiling[0m tracing-attributes v0.1.32
-[1m[92m    Checking[0m futures v0.3.34
-[1m[92m    Checking[0m upon v0.10.0
-[1m[92m    Checking[0m epub-builder v0.8.3
-[1m[92m    Checking[0m ocrs v0.13.1
-[1m[92m    Checking[0m ureq v2.12.1
-[1m[92m    Checking[0m glib v0.22.11
-[1m[92m    Checking[0m tracing v0.1.44
+[1m[92m    Checking[0m mupdf v0.8.0
 [1m[92m    Checking[0m chapbook-layout v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-layout)
-[1m[92m    Checking[0m gio v0.22.11
-[1m[92m    Checking[0m cairo-rs v0.22.11
-[1m[92m    Checking[0m graphene-rs v0.22.8
+[1m[92m    Checking[0m chapbook-render-tinyskia v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-render-tinyskia)
 [1m[92m    Checking[0m chapbook-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/chapbook-reader)
 [1m[92m    Checking[0m chapbook-cli v0.1.0 (/home/runner/work/kalam/kalam/tools/chapbook-cli)
-[1m[92m    Checking[0m pango v0.22.9
-[1m[92m    Checking[0m gdk-pixbuf v0.22.11
-[1m[92m    Checking[0m gdk4 v0.11.5
-[1m[92m    Checking[0m pangocairo v0.22.9
-[1m[92m    Checking[0m gsk4 v0.11.5
-[1m[92m    Checking[0m gtk4 v0.11.5
-[1m[92m    Checking[0m relm4 v0.11.0
 [1m[92m    Checking[0m kalam-reader v0.1.0 (/home/runner/work/kalam/kalam/crates/kalam-reader)
-[1m[92m    Checking[0m sourceview5 v0.11.3
 [1m[92m    Checking[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
 [1m[33mwarning[0m[1m: unused dependency `url`[0m
   [1m[94m--> [0mcrates/chapbook-epub/Cargo.toml:13:1
@@ -81,5 +58,5 @@
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
-[1m[92m    Finished[0m `dev` profile [optimized + debuginfo] target(s) in 2m 23s
---- run 48850565866 ---
+[1m[92m    Finished[0m `dev` profile [optimized + debuginfo] target(s) in 20.30s
+--- run 48857366053 ---

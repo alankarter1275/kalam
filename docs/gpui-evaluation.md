@@ -235,6 +235,43 @@ us. And the kit's own look is not §0: theming someone else's sixty components
 into Playfair and terracotta is its own project, and belongs in the spike's
 estimate if the spike ever runs.
 
+## Addendum 2: the question behind the question — look and motion
+
+After the watch contract the owner said the plain thing: they never chose GTK
+knowingly. The project began vibe-coded, the stack was whatever was suggested
+when they said "Linux only", and what they actually dislike is the GNOME look.
+That separates two things this file had been blurring. The GNOME feel is
+libadwaita's house style, not GTK4's: GTK4 is the toolbox of controls and
+drawing, libadwaita is GNOME's own look laid over it, and relm4 is only the
+wiring between buttons and code, silent on appearance. The seventy cycles were
+not a fight with GTK; they were surgery removing a house style we never
+wanted, worn over §0 from day one. The measured frames — terracotta wall,
+Playfair header, the 300-wide columns menu — are the proof the surgery worked:
+kalam on GTK4 does not look like GNOME.
+
+What gpui genuinely owns on this axis is two things. It carries no house style
+at all, so nothing must be removed and every app's design stands alone, which
+is most of what reads as "clean" in the applications the owner admired. And it
+draws every frame on the GPU the way a game does, so motion is cheap and
+everywhere; the fluidity is architectural, not decorative. GTK4 can move — its
+frame clock and CSS transitions are real — but every motion is hand-made, and
+§0's frozen 120/180 ms durations have never been given a unit of their own.
+The honest reading: the remaining distance between kalam and the apps the
+owner envies is a motion pass, not a toolkit.
+
+The counterfactual, answered frankly: at the project's start gpui was further
+from ready than it is today — Linux support younger, no crates.io release
+until October 2025, no accessibility at all — so for a Linux-only reading app
+the suggested stack was the defensible default, and the one early misfit was
+pairing a bespoke design system with somebody else's house style. gpui would
+not clearly have been better then. It is better at exactly the two things
+named above, and the first of those we have already paid for and won.
+
+Recorded candidate unit, for the owner to order: a motion pass on GTK4 —
+view-switch and menu transitions, hover and press response at §0's durations —
+priced against the watch contract's spike and preferred until the contract's
+triggers trip.
+
 ## Sources, checked 2026-10-29
 
 - Ecosystem state report on gpui (release stall, license split, AccessKit,

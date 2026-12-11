@@ -1,402 +1,366 @@
-diff --git a/src/app.rs b/src/app.rs
-index df3cdb8..3fce736 100644
---- a/src/app.rs
-+++ b/src/app.rs
-@@ -2524,9 +2524,7 @@ fn start_shortcut_import(
-     );
- }
- 
--pub(crate) fn collect_shortcut_import_files(
--    root: std::path::PathBuf,
--) -> Vec<std::path::PathBuf> {
-+pub(crate) fn collect_shortcut_import_files(root: std::path::PathBuf) -> Vec<std::path::PathBuf> {
-     let mut pending = vec![root];
-     let mut files = Vec::new();
- 
-diff --git a/src/pages/all_books.rs b/src/pages/all_books.rs
-index 49c5c0d..dea5bb2 100644
---- a/src/pages/all_books.rs
-+++ b/src/pages/all_books.rs
-@@ -1,7 +1,7 @@
- use crate::db::{BulkMetadataEdit, Catalog, LibrarySort, ReadingKinds};
- use crate::db::{FormatFilter, ShelfKind, StatusFilter};
--use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
- use crate::models::Book;
-+use crate::pages::shelf_editor::{open_shelf_editor, ShelfEditorMode};
- use crate::service::{AllBooksSnapshot, LibraryService};
- use crate::widgets::book_row::{
-     build_book_grid, build_book_grid_selectable, build_skeleton_grid, columns_glyph,
-@@ -1394,7 +1394,12 @@ impl Component for AllBooksModel {
-                 // falls back to All books rather than querying a
-                 // name that no longer exists.
-                 if let Some((_, name, _)) = self.shelf_view.clone() {
--                    let gone = !self.service.shelves().shelves.iter().any(|s| s.name == name);
-+                    let gone = !self
-+                        .service
-+                        .shelves()
-+                        .shelves
-+                        .iter()
-+                        .any(|s| s.name == name);
-                     if gone {
-                         self.shelf_view = None;
-                     }
-@@ -2132,9 +2137,7 @@ impl AllBooksModel {
-     }
- 
-     fn filter_count(&self) -> usize {
--        self.filter_status.len()
--            + self.filter_format.len()
--            + self.filter_tags.len()
-+        self.filter_status.len() + self.filter_format.len() + self.filter_tags.len()
-     }
- 
-     fn check_index_status(&mut self, sender: &ComponentSender<Self>) {
-@@ -2288,7 +2291,14 @@ fn list_header(
-     let thumb = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-     thumb.set_size_request(LIST_THUMB_W, -1);
-     head.append(&thumb);
--    head.append(&head_cap("Title", Some(LibrarySort::Title), sort, asc, -1, sender));
-+    head.append(&head_cap(
-+        "Title",
-+        Some(LibrarySort::Title),
-+        sort,
-+        asc,
-+        -1,
-+        sender,
-+    ));
-     for col in ListCol::ALL {
-         if !cols.get(col) {
-             continue;
-@@ -2801,14 +2811,13 @@ fn shelves_menu(
-         let label = format!("{} · {}", shelf.name, shelf.kind.label());
-         let view = Some((shelf.id, shelf.name.clone(), shelf.kind));
-         let s = sender.clone();
--        menu.add_check_item_with_count(
--            &label,
--            shelf.book_count,
--            checked,
--            move |on| {
--                s.input(AllBooksMsg::SetShelfView(if on { view.clone() } else { None }));
--            },
--        );
-+        menu.add_check_item_with_count(&label, shelf.book_count, checked, move |on| {
-+            s.input(AllBooksMsg::SetShelfView(if on {
-+                view.clone()
-+            } else {
-+                None
-+            }));
-+        });
-     }
-     menu.add_separator();
-     let s = sender.output_sender().clone();
-@@ -2915,9 +2924,14 @@ fn tag_submenu(sender: &ComponentSender<AllBooksModel>, model: &AllBooksModel) -
-                 let checked = picked.contains(tag);
-                 let s = sender.clone();
-                 let t = tag.clone();
--                rows.append(&check_row_with_count(tag, *count as usize, checked, move |_| {
--                    s.input(AllBooksMsg::ToggleTag(t.clone()));
--                }));
-+                rows.append(&check_row_with_count(
-+                    tag,
-+                    *count as usize,
-+                    checked,
-+                    move |_| {
-+                        s.input(AllBooksMsg::ToggleTag(t.clone()));
-+                    },
-+                ));
-             }
-         }
-     };
-@@ -3007,10 +3021,7 @@ fn help_popover() -> gtk::Popover {
-     for (op, desc) in [
-         ("tag:fantasy", "books carrying the tag"),
-         ("author:herbert", "by author, any part of the name"),
--        (
--            "status:unread",
--            "unread, reading or finished",
--        ),
-+        ("status:unread", "unread, reading or finished"),
-         ("rating:>=4", "your rating, in stars out of five"),
-         ("\"the night\"", "that exact phrase"),
-     ] {
-diff --git a/src/theme.rs b/src/theme.rs
-index 2a60cd8..2f6b0dc 100644
---- a/src/theme.rs
-+++ b/src/theme.rs
-@@ -491,8 +491,7 @@ fn system_is_dark() -> bool {
- }
- 
- fn portal_conn() -> Option<gtk::gio::DBusConnection> {
--    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE)
--        .ok()
-+    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE).ok()
- }
- 
- /// A portal value arrives as a variant inside a variant; accept either
-diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
-index 6088fc6..c12bf87 100644
---- a/src/widgets/book_row.rs
-+++ b/src/widgets/book_row.rs
-@@ -218,7 +218,13 @@ pub struct GridGeo {
- 
- impl GridGeo {
-     pub fn for_width(w: i32) -> Self {
--        let cols = if w < 700 { 4 } else if w < 1500 { 8 } else { 12 };
-+        let cols = if w < 700 {
-+            4
-+        } else if w < 1500 {
-+            8
-+        } else {
-+            12
-+        };
-         let cover_w = ((w - (cols - 1) * COL_SPACING as i32) / cols).clamp(96, 220);
-         let cover_h = (cover_w as f64 * COVER_ASPECT) as i32;
-         GridGeo {
-@@ -695,7 +701,8 @@ fn build_windowed_grid_selectable(
-                 let f1 = on_full.clone();
-                 let f2 = on_float.clone();
-                 let sel = is_selected(id);
--                let card = build_book_card_selectable(book, geo, sel, move || f1(id), move || f2(id));
-+                let card =
-+                    build_book_card_selectable(book, geo, sel, move || f1(id), move || f2(id));
- 
-                 let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                 cell.set_size_request(geo.card_w, geo.card_h);
-@@ -1615,7 +1622,12 @@ mod tests {
-         assert_eq!(visible_rows(-500.0, 1000.0, total, geo.row_pitch()).0, 0);
- 
-         // At the bottom, never past the last row.
--        let (_, last) = visible_rows((total * geo.row_pitch()) as f64, 1000.0, total, geo.row_pitch());
-+        let (_, last) = visible_rows(
-+            (total * geo.row_pitch()) as f64,
-+            1000.0,
-+            total,
-+            geo.row_pitch(),
-+        );
-         assert!(last < total, "built row {last}, past the end at {total}");
- 
-         // Scrolled far past the end: no rows, and crucially no panic and no
-@@ -1796,7 +1808,11 @@ mod tests {
-         assert_eq!(geo.card_position(geo.cols as usize), (0, geo.row_pitch()));
-         // Last column, then wrap.
-         let last_col = (geo.cols - 1) as usize;
--        assert_eq!(geo.card_position(last_col).1, 0, "row 0 must not wrap early");
-+        assert_eq!(
-+            geo.card_position(last_col).1,
-+            0,
-+            "row 0 must not wrap early"
-+        );
-         assert_eq!(
-             geo.card_position(last_col + 1).0,
-             0,
-diff --git a/src/widgets/menu.rs b/src/widgets/menu.rs
-index 971a999..dd0255d 100644
---- a/src/widgets/menu.rs
-+++ b/src/widgets/menu.rs
-@@ -112,7 +112,12 @@ impl MenuPopover {
-         hint_label.add_css_class("kalam-ui-menu-hint");
-         hint_label.set_halign(gtk::Align::End);
-         hint_label.set_valign(gtk::Align::Center);
--        self.add_action_item(label, Some(hint_label.upcast::<gtk::Widget>()), true, on_select);
-+        self.add_action_item(
-+            label,
-+            Some(hint_label.upcast::<gtk::Widget>()),
-+            true,
-+            on_select,
-+        );
-     }
- 
-     /// Add an action row with a §13 key chip at the right edge
-diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
-index c432900..e5c50fe 100644
---- a/src/widgets/shelf.rs
-+++ b/src/widgets/shelf.rs
-@@ -262,8 +262,18 @@ const MIN_GAP_YEARS: f64 = 6.0;
- const READOUT_MS: u64 = 900;
- 
- const MONTHS: [&str; 12] = [
--    "January", "February", "March", "April", "May", "June", "July",
--    "August", "September", "October", "November", "December",
-+    "January",
-+    "February",
-+    "March",
-+    "April",
-+    "May",
-+    "June",
-+    "July",
-+    "August",
-+    "September",
-+    "October",
-+    "November",
-+    "December",
- ];
- 
- /// Day number (unix days) of a date; the ruler's only clock.
-@@ -521,8 +531,7 @@ pub fn shelf_ruler(
-             cr.set_source_rgba(pal.accent.0, pal.accent.1, pal.accent.2, 1.0);
-             cr.arc(AXIS_X, y, 5.0, 0.0, std::f64::consts::TAU);
-             cr.stroke().ok();
--            let layout =
--                widget.create_pango_layout(Some("Your first finished book stands here."));
-+            let layout = widget.create_pango_layout(Some("Your first finished book stands here."));
-             set_font(&layout, "Playfair Display", 18.0, false);
-             let (w, _) = layout.size();
-             cr.move_to(
-@@ -536,7 +545,12 @@ pub fn shelf_ruler(
-             return;
-         }
- 
--        let view = View { anchors: &anchors, pan, zoom: st.zoom, height };
-+        let view = View {
-+            anchors: &anchors,
-+            pan,
-+            zoom: st.zoom,
-+            height,
-+        };
-         let mut geom = draw_geom.borrow_mut();
-         geom.bars.clear();
-         geom.labels.clear();
-@@ -591,11 +605,13 @@ pub fn shelf_ruler(
-     // pill below keeps the original.
-     let readout_label = readout_label();
-     let scroll_label = readout_label.clone();
--    let controller =
--        gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-+    let controller = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-     controller.connect_scroll(move |ctrl, _dx, dy| {
-         let mut st = scroll_state.borrow_mut();
--        if ctrl.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
-+        if ctrl
-+            .current_event_state()
-+            .contains(gdk::ModifierType::CONTROL_MASK)
-+        {
-             let next = match st.zoom {
-                 Zoom::Weeks if dy > 0.0 => Zoom::Months,
-                 Zoom::Months if dy < 0.0 => Zoom::Weeks,
-@@ -712,8 +728,13 @@ pub fn shelf_ruler(
-     popover.set_child(Some(&card_box));
- 
-     let fill_card: std::rc::Rc<dyn Fn(usize)> = {
--        let (title_l, author_l, stars_l, date_l, note_l) =
--            (title_l.clone(), author_l.clone(), stars_l.clone(), date_l.clone(), note_l.clone());
-+        let (title_l, author_l, stars_l, date_l, note_l) = (
-+            title_l.clone(),
-+            author_l.clone(),
-+            stars_l.clone(),
-+            date_l.clone(),
-+            note_l.clone(),
-+        );
-         let (took_l, pages_l) = (took_l.clone(), pages_l.clone());
-         let cc = cover_colour.clone();
-         let cover = cover.clone();
-@@ -755,10 +776,7 @@ pub fn shelf_ruler(
-             }
-             let rect = {
-                 let g = geom.borrow();
--                g.bars
--                    .iter()
--                    .copied()
--                    .find(|r| r.4 == i && r.2 > 0.0)
-+                g.bars.iter().copied().find(|r| r.4 == i && r.2 > 0.0)
-             };
-             let Some((x, y, len, thick, _)) = rect else {
-                 return;
-@@ -859,7 +877,11 @@ pub fn shelf_ruler(
-         if let Some((yy, mm)) = label {
-             let next = {
-                 let mut st = c_state.borrow_mut();
--                st.filter = if st.filter == Some((yy, mm)) { None } else { Some((yy, mm)) };
-+                st.filter = if st.filter == Some((yy, mm)) {
-+                    None
-+                } else {
-+                    Some((yy, mm))
-+                };
-                 st.filter
-             };
-             apply_filter(next, &c_pill, &c_caption);
-@@ -913,44 +935,43 @@ pub fn shelf_ruler(
-         let k_cancel = k_cancel.clone();
-         let k_pop = k_pop.clone();
-         keys.connect_key_pressed(move |_c, key, _code, _mod| {
--        use gtk::gdk::Key;
--        match key {
--            Key::Right | Key::Down | Key::Left | Key::Up => {
--                let mut st = k_state.borrow_mut();
--                st.selected = Some(match (st.selected, key) {
--                    (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
--                    (Some(i), _) => i.saturating_sub(1),
--                    (None, _) => 0,
--                });
--                // The shelf opens at Today; walking toward older
--                // books pans them into the window.
--                if let Some(sel) = st.selected {
--                    scroll_to_show(&mut st, &k_dates, sel, band);
-+            use gtk::gdk::Key;
-+            match key {
-+                Key::Right | Key::Down | Key::Left | Key::Up => {
-+                    let mut st = k_state.borrow_mut();
-+                    st.selected = Some(match (st.selected, key) {
-+                        (Some(i), Key::Right) | (Some(i), Key::Down) => (i + 1).min(book_len - 1),
-+                        (Some(i), _) => i.saturating_sub(1),
-+                        (None, _) => 0,
-+                    });
-+                    // The shelf opens at Today; walking toward older
-+                    // books pans them into the window.
-+                    if let Some(sel) = st.selected {
-+                        scroll_to_show(&mut st, &k_dates, sel, band);
-+                    }
-+                    drop(st);
-+                    k_area.queue_draw();
-+                    gtk::glib::Propagation::Stop
-                 }
--                drop(st);
--                k_area.queue_draw();
--                gtk::glib::Propagation::Stop
--            }
--            Key::Return | Key::KP_Enter => {
--                let sel = k_state.borrow().selected;
--                if let Some(i) = sel {
--                    k_cancel();
--                    k_fill(i);
--                    k_show(i);
-+                Key::Return | Key::KP_Enter => {
-+                    let sel = k_state.borrow().selected;
-+                    if let Some(i) = sel {
-+                        k_cancel();
-+                        k_fill(i);
-+                        k_show(i);
-+                    }
-+                    gtk::glib::Propagation::Stop
-                 }
--                gtk::glib::Propagation::Stop
--            }
--            Key::Escape => {
--                k_pop.popdown();
--                gtk::glib::Propagation::Stop
-+                Key::Escape => {
-+                    k_pop.popdown();
-+                    gtk::glib::Propagation::Stop
-+                }
-+                _ => gtk::glib::Propagation::Proceed,
-             }
--            _ => gtk::glib::Propagation::Proceed,
--        }
-         });
-         root.add_controller(keys);
-     });
- 
--
-     // CI's photograph of the keyboard path (B38): the lever does
-     // what three Downs and an Enter would -- select a bar and open
-     // its card -- because the harness sends no arrows of its own.
-@@ -975,7 +996,8 @@ pub fn shelf_ruler(
-     // book, the way a resting pointer would -- but only once the
-     // widget is inside a mapped window, or the popover has no
-     // surface to open onto.
--    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
-+    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
-+        .map_err(|_| ())
-         .and_then(|v| v.parse::<usize>().map_err(|_| ()))
-     {
-(truncated: 94 further diff lines not committed)
---- run 48845866185 ---
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:12:1
+   |
+12 | //! Four palettes (Terracotta, Forest, Plum, Teal), each in light and dark,
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+12 - //! Four palettes (Terracotta, Forest, Plum, Teal), each in light and dark,
+12 + // Four palettes (Terracotta, Forest, Plum, Teal), each in light and dark,
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:13:1
+   |
+13 | //! replace the previous thirteen dark-only themes. A stored id from the old
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+13 - //! replace the previous thirteen dark-only themes. A stored id from the old
+13 + // replace the previous thirteen dark-only themes. A stored id from the old
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:14:1
+   |
+14 | //! system is unrecognised and quietly falls back to Terracotta Dark — every
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+14 - //! system is unrecognised and quietly falls back to Terracotta Dark — every
+14 + // system is unrecognised and quietly falls back to Terracotta Dark — every
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:15:1
+   |
+15 | //! old theme was dark, so nobody is surprised by a light window after
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+15 - //! old theme was dark, so nobody is surprised by a light window after
+15 + // old theme was dark, so nobody is surprised by a light window after
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:16:1
+   |
+16 | //! upgrading.
+   | ^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+16 - //! upgrading.
+16 + // upgrading.
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:17:1
+   |
+17 | //!
+   | ^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+17 - //!
+17 + //
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:18:1
+   |
+18 | //! Stored form is a *choice* — palette plus Light / Dark / System — under the
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+18 - //! Stored form is a *choice* — palette plus Light / Dark / System — under the
+18 + // Stored form is a *choice* — palette plus Light / Dark / System — under the
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:19:1
+   |
+19 | //! same `ui.theme` pref (`"terracotta-dark"`, `"forest-system"`, …). A
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+19 - //! same `ui.theme` pref (`"terracotta-dark"`, `"forest-system"`, …). A
+19 + // same `ui.theme` pref (`"terracotta-dark"`, `"forest-system"`, …). A
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:20:1
+   |
+20 | //! [`Theme`] is one resolved palette/mode combination with concrete colours.
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+20 - //! [`Theme`] is one resolved palette/mode combination with concrete colours.
+20 + // [`Theme`] is one resolved palette/mode combination with concrete colours.
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:21:1
+   |
+21 | //!
+   | ^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+21 - //!
+21 + //
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:22:1
+   |
+22 | //! Two deliberate deviations from a literal reading of the design tokens,
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+22 - //! Two deliberate deviations from a literal reading of the design tokens,
+22 + // Two deliberate deviations from a literal reading of the design tokens,
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:23:1
+   |
+23 | //! both so the existing stylesheet keeps working while pages are rebuilt:
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+23 - //! both so the existing stylesheet keeps working while pages are rebuilt:
+23 + // both so the existing stylesheet keeps working while pages are rebuilt:
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:24:1
+   |
+24 | //!
+   | ^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+24 - //!
+24 + //
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:25:1
+   |
+25 | //! - `border` is stored as the *solid equivalent* of the design's
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+25 - //! - `border` is stored as the *solid equivalent* of the design's
+25 + // - `border` is stored as the *solid equivalent* of the design's
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:26:1
+   |
+26 | //!   "text at 10% alpha" composited over `bg`, because the stylesheet applies
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+26 - //!   "text at 10% alpha" composited over `bg`, because the stylesheet applies
+26 + //   "text at 10% alpha" composited over `bg`, because the stylesheet applies
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:27:1
+   |
+27 | //!   `alpha(@kalam_border, …)` in dozens of places and GTK cannot nest
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+27 - //!   `alpha(@kalam_border, …)` in dozens of places and GTK cannot nest
+27 + //   `alpha(@kalam_border, …)` in dozens of places and GTK cannot nest
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:28:1
+   |
+28 | //!   `alpha()` inside `alpha()`. New components should use
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+28 - //!   `alpha()` inside `alpha()`. New components should use
+28 + //   `alpha()` inside `alpha()`. New components should use
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:29:1
+   |
+29 | //!   `alpha(@kalam_text, 0.10)` directly where the design asks for it.
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+29 - //!   `alpha(@kalam_text, 0.10)` directly where the design asks for it.
+29 + //   `alpha(@kalam_text, 0.10)` directly where the design asks for it.
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:30:1
+   |
+30 | //! - `danger` / `success` / `warning` / `info` are internal builder tokens
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+30 - //! - `danger` / `success` / `warning` / `info` are internal builder tokens
+30 + // - `danger` / `success` / `warning` / `info` are internal builder tokens
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:31:1
+   |
+31 | //!   for toasts, badges and charts. The design system leaves status colours
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+31 - //!   for toasts, badges and charts. The design system leaves status colours
+31 + //   for toasts, badges and charts. The design system leaves status colours
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:32:1
+   |
+32 | //!   TBD and uses the accent for destructive items in components; these stay
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+32 - //!   TBD and uses the accent for destructive items in components; these stay
+32 + //   TBD and uses the accent for destructive items in components; these stay
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:33:1
+   |
+33 | //!   defined per mode (not per palette) so existing chrome keeps working.
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+33 - //!   defined per mode (not per palette) so existing chrome keeps working.
+33 + //   defined per mode (not per palette) so existing chrome keeps working.
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:34:1
+   |
+34 | //!
+   | ^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+34 - //!
+34 + //
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:35:1
+   |
+35 | //! The reading pane still keeps its own separate themes for now
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+35 - //! The reading pane still keeps its own separate themes for now
+35 + // The reading pane still keeps its own separate themes for now
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:36:1
+   |
+36 | //! (`KalamTheme` in `kalam-reader`); decision 19 re-bases them on these
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+36 - //! (`KalamTheme` in `kalam-reader`); decision 19 re-bases them on these
+36 + // (`KalamTheme` in `kalam-reader`); decision 19 re-bases them on these
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:37:1
+   |
+37 | //! palettes as part of the EPUB reader phase, not here. `paper` /
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+37 - //! palettes as part of the EPUB reader phase, not here. `paper` /
+37 + // palettes as part of the EPUB reader phase, not here. `paper` /
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:38:1
+   |
+38 | //! `paper_ink` below are the design's PDF page tokens, defined now so the
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+38 - //! `paper_ink` below are the design's PDF page tokens, defined now so the
+38 + // `paper_ink` below are the design's PDF page tokens, defined now so the
+   |
+
+error[E0753]: expected outer doc comment
+  --> /home/runner/work/kalam/kalam/src/theme.rs:39:1
+   |
+39 | //! PDF chrome phase consumes tokens instead of inventing values.
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+   |
+39 - //! PDF chrome phase consumes tokens instead of inventing values.
+39 + // PDF chrome phase consumes tokens instead of inventing values.
+   |
+
+Error writing files: failed to resolve mod `theme`: cannot parse /home/runner/work/kalam/kalam/src/theme.rs
+--- run 48847234932 ---

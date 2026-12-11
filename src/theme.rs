@@ -6,9 +6,6 @@
 //! mean for each palette, so adding a palette means adding one entry and
 //! nothing else.
 //!
-
-use gtk::gio::SettingsExt;
-use gtk::glib::variant::ToVariant;
 //! Four palettes (Terracotta, Forest, Plum, Teal), each in light and dark,
 //! replace the previous thirteen dark-only themes. A stored id from the old
 //! system is unrecognised and quietly falls back to Terracotta Dark — every
@@ -37,6 +34,10 @@ use gtk::glib::variant::ToVariant;
 //! palettes as part of the EPUB reader phase, not here. `paper` /
 //! `paper_ink` below are the design's PDF page tokens, defined now so the
 //! PDF chrome phase consumes tokens instead of inventing values.
+
+use gtk::gio::prelude::SettingsExtManual;
+use gtk::glib::object::ObjectExt;
+use gtk::glib::variant::ToVariant;
 
 /// One resolved palette/mode combination. Every field is a CSS colour
 /// literal (or a GTK colour function over one, for the alpha tokens).
@@ -530,7 +531,7 @@ fn gnome_iface_settings() -> Option<gtk::gio::Settings> {
 }
 
 fn gnome_dark() -> Option<bool> {
-    gnome_iface_settings().map(|s| s.string("color-scheme").as_str() == "prefer-dark")
+    gnome_iface_settings().map(|s| s.get::<String>("color-scheme") == "prefer-dark")
 }
 
 /// Ask GTK's stock theme for the matching variant so the few widgets
@@ -547,7 +548,8 @@ fn set_stock_scheme(dark: bool) {
 /// context — the GTK thread — so the re-apply needs no hop, only a
 /// dedupe against the last value seen.
 pub fn watch_system_pref(catalog: &crate::db::Catalog) {
-    let last = std::rc::Rc::new(std::cell::Cell::new(system_is_dark()));
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let last = std::sync::Arc::new(AtomicBool::new(system_is_dark()));
     if let Some(conn) = portal_conn() {
         let catalog = catalog.clone();
         let last = last.clone();
@@ -564,8 +566,8 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
                 if ns == "org.freedesktop.appearance" && key == "color-scheme" {
                     if let Some(code) = unwrap_u32(sig.parameters.child_value(2)) {
                         let dark = code == 2;
-                        if last.get() != dark {
-                            last.set(dark);
+                        if last.load(Ordering::Relaxed) != dark {
+                            last.store(dark, Ordering::Relaxed);
                             refresh_for_system_change(&catalog);
                         }
                     }
@@ -580,13 +582,23 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
     if let Some(settings) = gnome_iface_settings() {
         let catalog = catalog.clone();
         let last = last.clone();
-        settings.connect_changed(Some("color-scheme"), move |settings, _key| {
-            let dark = settings.string("color-scheme").as_str() == "prefer-dark";
-            if last.get() != dark {
-                last.set(dark);
-                refresh_for_system_change(&catalog);
-            }
-        });
+        let settings_for_closure = settings.clone();
+        // gio 0.22 keeps the typed SettingsExt crate-internal; the public
+        // roads are SettingsExtManual::get for values and the object's
+        // raw changed:: signal for notice. The raw connect wants a
+        // Send+Sync closure, hence the atomic above.
+        settings.connect(
+            "changed::color-scheme",
+            false,
+            move |_args: &[gtk::glib::Value]| {
+                let dark = settings_for_closure.get::<String>("color-scheme") == "prefer-dark";
+                if last.load(Ordering::Relaxed) != dark {
+                    last.store(dark, Ordering::Relaxed);
+                    refresh_for_system_change(&catalog);
+                }
+                None
+            },
+        );
     }
 }
 

@@ -120,7 +120,7 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 4dbf6d7..654a7ff 100644
+index 685bc86..f94bf8c 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -501,8 +501,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
 -    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
 +    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
 (truncated: 97 further diff lines not committed)
---- run 48848187544 ---
+--- run 48849079723 ---

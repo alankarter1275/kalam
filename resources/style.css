@@ -13,6 +13,14 @@
                  sans-serif;
 }
 
+/* Coat-off normalisation (B72): with libadwaita gone, GTK's built-in
+ * sheet lends stock buttons a one-pixel shadow row under their border.
+ * §0 gives shadows to floats alone — a button wears card fill and one
+ * border, nothing hovering beneath it. */
+button {
+    box-shadow: none;
+}
+
 /* ── window ─────────────────────────────────────────── */
 window.kalam-window {
     background: @kalam_bg;

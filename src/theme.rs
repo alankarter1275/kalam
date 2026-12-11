@@ -582,19 +582,23 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
     if let Some(settings) = gnome_iface_settings() {
         let catalog = catalog.clone();
         let last = last.clone();
-        let settings_for_closure = settings.clone();
         // gio 0.22 keeps the typed SettingsExt crate-internal; the public
         // roads are SettingsExtManual::get for values and the object's
         // raw changed:: signal for notice. The raw connect wants a
-        // Send+Sync closure, hence the atomic above.
+        // Send+Sync closure and a gio::Settings is neither (its wrapper
+        // holds a raw pointer), so the closure re-opens the handle per
+        // event instead of capturing one — it runs on the main thread,
+        // where a desktop change is a rare guest.
         settings.connect(
             "changed::color-scheme",
             false,
             move |_args: &[gtk::glib::Value]| {
-                let dark = settings_for_closure.get::<String>("color-scheme") == "prefer-dark";
-                if last.load(Ordering::Relaxed) != dark {
-                    last.store(dark, Ordering::Relaxed);
-                    refresh_for_system_change(&catalog);
+                if let Some(fresh) = gnome_iface_settings() {
+                    let dark = fresh.get::<String>("color-scheme") == "prefer-dark";
+                    if last.load(Ordering::Relaxed) != dark {
+                        last.store(dark, Ordering::Relaxed);
+                        refresh_for_system_change(&catalog);
+                    }
                 }
                 None
             },

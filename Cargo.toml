@@ -108,8 +108,7 @@ default = ["bundled-dictionaries"]
 bundled-dictionaries = []
 
 [dependencies]
-relm4 = { version = "0.11", features = ["libadwaita", "gnome_45"] }
-libadwaita = { version = "0.9", features = ["v1_4"] }
+relm4 = "0.11"
 gtk = { version = "0.11", package = "gtk4", features = ["v4_12"] }
 # Deep EPUB editor source view (editor-spec §6); pairs with gtk4 0.11.
 sourceview5 = "0.11"

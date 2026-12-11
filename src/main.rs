@@ -89,7 +89,7 @@ fn main() {
     fonts::init_ui_fonts();
     timing::span_end("startup_fonts");
 
-    // RelmApp::new initializes GTK; only touch Adwaita/GTK after that.
+    // RelmApp::new initializes GTK; only touch GTK settings after that.
     timing::span("startup_gtk_init");
     let app = RelmApp::new("app.kalam.Kalam");
     timing::span_end("startup_gtk_init");
@@ -272,12 +272,9 @@ fn main() {
         appearance::init(&catalog);
         theme::apply_choice(&choice);
         // A "System" choice must track the desktop while the app runs,
-        // not just at startup. The handler re-reads the saved choice and
+        // not just at startup. The watcher re-reads the saved choice and
         // no-ops for explicit Light/Dark picks.
-        let system_catalog = catalog.clone();
-        adw::StyleManager::default().connect_dark_notify(move |_| {
-            theme::refresh_for_system_change(&system_catalog);
-        });
+        theme::watch_system_pref(&catalog);
     } else {
         eprintln!("kalam: KALAM_NO_CSS set — running with stock GTK styling");
     }
@@ -292,6 +289,3 @@ fn main() {
 
     app.run::<AppModel>(catalog);
 }
-
-// Re-export adw for StyleManager (relm4 enables libadwaita).
-use relm4::adw;

@@ -477,19 +477,114 @@ pub fn by_id(id: &str) -> Theme {
     choice_by_id(id).resolve()
 }
 
-/// Whether the system currently prefers dark, via Adwaita. Outside a
-/// running GTK application (unit tests) there is no display to ask;
-/// answer dark, which matches the default choice.
+/// Whether the system currently prefers dark. Asked of the desktop
+/// itself, not of a toolkit house style: the XDG settings portal first
+/// (the cross-desktop answer, GNOME and KDE and sway alike), then the
+/// GNOME schema for desktops without a portal, then the house default.
+/// Outside a running GTK application (unit tests) there is no display
+/// to ask; answer dark, which matches the default choice.
 fn system_is_dark() -> bool {
     if gtk::gdk::Display::default().is_none() {
         return true;
     }
-    relm4::adw::StyleManager::default().is_dark()
+    portal_dark().or_else(gnome_dark).unwrap_or(true)
 }
 
-fn set_color_scheme(scheme: relm4::adw::ColorScheme) {
-    if gtk::gdk::Display::default().is_some() {
-        relm4::adw::StyleManager::default().set_color_scheme(scheme);
+fn portal_conn() -> Option<gtk::gio::DBusConnection> {
+    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE)
+        .ok()
+}
+
+/// A portal value arrives as a variant inside a variant; accept either
+/// depth rather than betting on the wrapper's mood.
+fn unwrap_u32(v: gtk::glib::Variant) -> Option<u32> {
+    v.get::<u32>()
+        .or_else(|| v.variant().and_then(|inner| inner.get::<u32>()))
+}
+
+fn portal_dark() -> Option<bool> {
+    let conn = portal_conn()?;
+    let reply = conn
+        .call_sync(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Settings",
+            "Read",
+            Some(&("org.freedesktop.appearance", "color-scheme").to_variant()),
+            None,
+            gtk::gio::DBusCallFlags::NONE,
+            300,
+            gtk::gio::Cancellable::NONE,
+        )
+        .ok()?;
+    unwrap_u32(reply.child_value(0)).map(|code| code == 2)
+}
+
+fn gnome_iface_settings() -> Option<gtk::gio::Settings> {
+    let source = gtk::gio::SettingsSchemaSource::default()?;
+    source
+        .lookup("org.gnome.desktop.interface", false)
+        .map(|_| gtk::gio::Settings::new("org.gnome.desktop.interface"))
+}
+
+fn gnome_dark() -> Option<bool> {
+    gnome_iface_settings().map(|s| s.string("color-scheme").as_str() == "prefer-dark")
+}
+
+/// Ask GTK's stock theme for the matching variant so the few widgets
+/// the stylesheet does not paint still agree with the house colours.
+fn set_stock_scheme(dark: bool) {
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_application_preferred_dark(dark);
+    }
+}
+
+/// Track the desktop's light/dark preference while the app runs, so a
+/// stored System choice follows it. The portal's signal and the GNOME
+/// schema's changed signal both funnel into one main-context channel:
+/// the hop keeps the D-Bus callback's thread bounds honest and puts the
+/// re-apply on the GTK thread, where widget work belongs.
+pub fn watch_system_pref(catalog: &crate::db::Catalog) {
+    let (tx, source) = gtk::glib::MainContext::channel(gtk::glib::Priority::DEFAULT, {
+        let catalog = catalog.clone();
+        let last = std::cell::Cell::new(system_is_dark());
+        move |dark: bool| {
+            if last.get() != dark {
+                last.set(dark);
+                refresh_for_system_change(&catalog);
+            }
+            gtk::glib::ControlFlow::Continue
+        }
+    });
+    // The channel lives as long as the app does; dropping the source
+    // would close it, so hand the source to the leak that already owns
+    // the whole process.
+    std::mem::forget(source);
+    if let Some(conn) = portal_conn() {
+        let tx = tx.clone();
+        conn.signal_subscribe(
+            Some("org.freedesktop.portal.Desktop"),
+            Some("org.freedesktop.portal.Settings"),
+            Some("SignalChanged"),
+            Some("/org/freedesktop/portal/desktop"),
+            None,
+            gtk::gio::DBusSignalFlags::NONE,
+            move |_conn, _sender, _path, _iface, _signal, params| {
+                let ns = params.child_value(0).str().unwrap_or_default();
+                let key = params.child_value(1).str().unwrap_or_default();
+                if ns == "org.freedesktop.appearance" && key == "color-scheme" {
+                    if let Some(code) = unwrap_u32(params.child_value(2)) {
+                        let _ = tx.send(code == 2);
+                    }
+                }
+            },
+        );
+    }
+    if let Some(settings) = gnome_iface_settings() {
+        let tx = tx.clone();
+        settings.connect_changed(Some("color-scheme"), move |settings, _key| {
+            let _ = tx.send(settings.string("color-scheme").as_str() == "prefer-dark");
+        });
     }
 }
 
@@ -639,32 +734,26 @@ fn notify_theme_applied(theme: &Theme) {
 }
 
 /// Parse and install `theme` + the stylesheet as the application's CSS,
-/// forcing Adwaita's colour scheme to agree so stock widgets match.
+/// asking GTK's stock theme for the matching variant so stock widgets
+/// agree.
 ///
 /// Safe to call repeatedly: `set_global_css` replaces the previous sheet,
 /// and GTK re-resolves `@name` references on every parse, so switching
 /// themes is just another call. Widgets restyle in place.
 pub fn apply(theme: &Theme) {
-    set_color_scheme(if theme.dark {
-        relm4::adw::ColorScheme::ForceDark
-    } else {
-        relm4::adw::ColorScheme::ForceLight
-    });
+    set_stock_scheme(theme.dark);
     install_css(theme);
 }
 
-/// Apply a stored choice. `System` hands Adwaita back its default
-/// (follow-the-desktop) behaviour *before* resolving, so the resolved
-/// colours are the ones the desktop is actually asking for.
+/// Apply a stored choice. `System` resolves against what the desktop is
+/// asking for right now, so the installed colours and the stock variant
+/// both follow the desktop until it changes again.
 pub fn apply_choice(choice: &ThemeChoice) {
     remember_applied_choice(choice);
     match choice.mode {
         ModePref::Light => apply(&choice.palette.light()),
         ModePref::Dark => apply(&choice.palette.dark()),
-        ModePref::System => {
-            set_color_scheme(relm4::adw::ColorScheme::Default);
-            install_css(&choice.resolve());
-        }
+        ModePref::System => apply(&choice.resolve()),
     }
 }
 

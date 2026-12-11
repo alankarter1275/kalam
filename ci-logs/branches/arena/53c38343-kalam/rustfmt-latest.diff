@@ -120,10 +120,10 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 42ff299..d440257 100644
+index ab2b04a..bf3a082 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
-@@ -501,8 +501,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
+@@ -505,8 +505,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
  /// A portal value arrives as a variant inside a variant; accept either
  /// depth rather than betting on the wrapper's mood.
  fn unwrap_u32(v: gtk::glib::Variant) -> Option<u32> {
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
 -    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER").map_err(|_| ())
 +    if let Ok(i) = std::env::var("KALAM_SHELF_HOVER")
 (truncated: 97 further diff lines not committed)
---- run 48857366053 ---
+--- run 48895779765 ---

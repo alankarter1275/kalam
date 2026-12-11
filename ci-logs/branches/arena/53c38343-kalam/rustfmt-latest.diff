@@ -120,7 +120,7 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 9396e07..0865292 100644
+index d8674e6..06de0ea 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -519,8 +519,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
@@ -136,7 +136,7 @@ index 9396e07..0865292 100644
  }
  
  fn portal_dark() -> Option<bool> {
-@@ -830,7 +832,10 @@ pub fn apply_choice(choice: &ThemeChoice) {
+@@ -835,7 +837,10 @@ pub fn apply_choice(choice: &ThemeChoice) {
      // the terminal already holds who answered and what it produced.
      let variant = if theme.dark { "dark" } else { "light" };
      match source {
@@ -399,4 +399,4 @@ index c432900..e5c50fe 100644
          });
          root.add_controller(keys);
 (truncated: 109 further diff lines not committed)
---- run 48896944108 ---
+--- run 48901193006 ---

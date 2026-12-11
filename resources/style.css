@@ -18,7 +18,17 @@
  * §0 gives shadows to floats alone — a button wears card fill and one
  * border, nothing hovering beneath it. */
 button {
-    box-shadow: none;
+  box-shadow: none;
+}
+
+/* B73: GTK's stock progressbar CSS tucks the fill node under the
+   trough's rounded ends with a negative horizontal margin; measured
+   bare, that reads -2px and GTK logs a gizmo warning for every bar on
+   the page. The house bars define their own geometry — 3 to 6px tall,
+   radius 999, fill flush — so the fill keeps margin 0 and the
+   terminal stays quiet. */
+progressbar progress {
+  margin: 0;
 }
 
 /* ── window ─────────────────────────────────────────── */

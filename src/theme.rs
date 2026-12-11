@@ -492,10 +492,24 @@ pub fn by_id(id: &str) -> Theme {
 /// Outside a running GTK application (unit tests) there is no display
 /// to ask; answer dark, which matches the default choice.
 fn system_is_dark() -> bool {
+    system_preference().0
+}
+
+/// As [`system_is_dark`], but naming who answered, for the trace line
+/// [`apply_choice`] prints: the portal, the GNOME schema, or nobody at
+/// all — in which case light, the freedesktop convention for no
+/// preference anywhere and Adwaita's old answer on such a desktop.
+fn system_preference() -> (bool, &'static str) {
     if gtk::gdk::Display::default().is_none() {
-        return true;
+        return (true, "no display; house default");
     }
-    portal_dark().or_else(gnome_dark).unwrap_or(false)
+    if let Some(dark) = portal_dark() {
+        return (dark, "xdg desktop portal");
+    }
+    if let Some(dark) = gnome_dark() {
+        return (dark, "GNOME schema");
+    }
+    (false, "no desktop preference")
 }
 
 fn portal_conn() -> Option<gtk::gio::DBusConnection> {
@@ -540,8 +554,25 @@ fn gnome_dark() -> Option<bool> {
 
 /// Ask GTK's stock theme for the matching variant so the few widgets
 /// the stylesheet does not paint still agree with the house colours.
+/// GTK 4.20 retired the old dark-theme switch — setting it now logs a
+/// deprecation warning on every call and merely forwards to the new
+/// colour-scheme property — so speak the new name when the running GTK
+/// knows it, and the old one on the few desktops still behind 4.20.
 fn set_stock_scheme(dark: bool) {
-    if let Some(settings) = gtk::Settings::default() {
+    let Some(settings) = gtk::Settings::default() else {
+        return;
+    };
+    if settings
+        .find_property("gtk-interface-color-scheme")
+        .is_some()
+    {
+        let scheme = if dark {
+            gtk::InterfaceColorScheme::Dark
+        } else {
+            gtk::InterfaceColorScheme::Light
+        };
+        settings.set_property("gtk-interface-color-scheme", scheme);
+    } else {
         settings.set_gtk_application_prefer_dark_theme(dark);
     }
 }
@@ -778,11 +809,31 @@ pub fn apply(theme: &Theme) {
 /// both follow the desktop until it changes again.
 pub fn apply_choice(choice: &ThemeChoice) {
     remember_applied_choice(choice);
-    match choice.mode {
-        ModePref::Light => apply(&choice.palette.light()),
-        ModePref::Dark => apply(&choice.palette.dark()),
-        ModePref::System => apply(&choice.resolve()),
+    let (theme, source) = match choice.mode {
+        ModePref::Light => (choice.palette.light(), None),
+        ModePref::Dark => (choice.palette.dark(), None),
+        ModePref::System => {
+            // One question, one answer: resolve and report from the
+            // same read, so the trace line cannot disagree with the
+            // colours being installed.
+            let (dark, who) = system_preference();
+            let theme = if dark {
+                choice.palette.dark()
+            } else {
+                choice.palette.light()
+            };
+            (theme, Some(who))
+        }
+    };
+    // One plain line per install, on the terminal the app runs from:
+    // when a desktop's light/dark answer ever surprises someone again,
+    // the terminal already holds who answered and what it produced.
+    let variant = if theme.dark { "dark" } else { "light" };
+    match source {
+        Some(who) => eprintln!("kalam theme: {} -> {variant} (system, asked: {who})", choice.id()),
+        None => eprintln!("kalam theme: {} -> {variant}", choice.id()),
     }
+    apply(&theme);
 }
 
 /// Re-apply the saved choice after the system flips light/dark. A no-op

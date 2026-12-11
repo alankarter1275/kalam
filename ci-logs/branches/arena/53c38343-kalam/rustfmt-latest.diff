@@ -119,6 +119,20 @@ index 49c5c0d..dea5bb2 100644
          ("rating:>=4", "your rating, in stars out of five"),
          ("\"the night\"", "that exact phrase"),
      ] {
+diff --git a/src/theme.rs b/src/theme.rs
+index 2a60cd8..2f6b0dc 100644
+--- a/src/theme.rs
++++ b/src/theme.rs
+@@ -491,8 +491,7 @@ fn system_is_dark() -> bool {
+ }
+ 
+ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
+-    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE)
+-        .ok()
++    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE).ok()
+ }
+ 
+ /// A portal value arrives as a variant inside a variant; accept either
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
 index 6088fc6..c12bf87 100644
 --- a/src/widgets/book_row.rs
@@ -384,19 +398,5 @@ index c432900..e5c50fe 100644
 +        .map_err(|_| ())
          .and_then(|v| v.parse::<usize>().map_err(|_| ()))
      {
-         let h_state = state.clone();
-@@ -1025,10 +1047,9 @@ fn when_mapped(area: &gtk::DrawingArea, beat: std::rc::Rc<dyn Fn()>) {
-     } else {
-         area.connect_map(move |_| {
-             let beat = beat.clone();
--            gtk::glib::timeout_add_local_once(
--                std::time::Duration::from_millis(300),
--                move || beat(),
--            );
-+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-+                beat()
-+            });
-         });
-     }
-(truncated: 80 further diff lines not committed)
---- run 48788220780 ---
+(truncated: 94 further diff lines not committed)
+--- run 48845866185 ---

@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-home-error-light settle=20 output=1280x800
 config home: /home/runner/work/kalam/kalam/ci-shots-home-error-light/config-home
-binary: 75258352 bytes
+binary: 75292336 bytes
 
 === seeding 20 books ===
 seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.14306.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.13946.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -32,108 +32,107 @@ windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
 readiness: route and window seen after 1s
 toplevel windows seen: 1
-  shot: 01-home (87692 bytes)
+  shot: 01-home (91206 bytes)
 focused: 1
-  shot: 02-home-settling (87692 bytes)
+  shot: 02-home-settling (91206 bytes)
   shot: 03-home-settled (stable after 3s)
 navigation: app accepted route 'home'
 navigation: 'home' is not a grid page; no grid_build expected
 navigation: OK -- the images below are 'home'
 
 === timing lines from the app ===
-  [timing] startup_fonts           2.5 ms
-  [timing] startup_gtk_init       57.9 ms
-  [timing] startup_splash_show      1.4 ms
-  [timing] icons_write             0.1 ms
+  [timing] startup_fonts           3.4 ms
+  [timing] startup_gtk_init        4.0 ms
+  [timing] startup_splash_show     13.7 ms
+  [timing] icons_write             0.2 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.2 ms
-  [timing] startup_splash_pump    123.7 ms
-  [timing] startup_libraries       0.2 ms
-  [timing] startup_db_open         8.1 ms
-  [timing] startup_theme          32.3 ms
-  [timing] pre_run               226.3 ms
-  [timing] route_open:home        24.8 ms
-  [timing] startup_first_page     24.8 ms
-  [timing] service_home            0.5 ms
-  [timing] init_done             271.5 ms
-  [timing] window_shown          273.4 ms
+  [timing] icons_init              0.3 ms
+  [timing] startup_splash_pump    124.0 ms
+  [timing] startup_libraries       0.3 ms
+  [timing] startup_db_open        10.2 ms
+  [timing] startup_theme          46.7 ms
+  [timing] pre_run               202.6 ms
+  [timing] route_open:home        28.2 ms
+  [timing] startup_first_page     28.3 ms
+  [timing] service_home            0.6 ms
+  [timing] init_done             251.3 ms
+  [timing] window_shown          253.4 ms
   [timing] covers_queued             5
-  [timing] home_fill               1.9 ms
+  [timing] home_fill               2.1 ms
   [timing] page_cache_miss           1
-  [timing] route_open:home         1.4 ms
+  [timing] route_open:home         1.7 ms
   [timing] service_home            0.4 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    278.6 ms
-  [timing] frame_after:startup_gtk_init    220.8 ms
-  [timing] frame_after:startup_splash_show    219.3 ms
-  [timing] frame_after:icons_write    216.2 ms
-  [timing] frame_after:icons_theme    216.1 ms
-  [timing] frame_after:icons_init    216.1 ms
-  [timing] frame_after:startup_splash_pump     95.6 ms
-  [timing] frame_after:startup_libraries     95.4 ms
-  [timing] frame_after:startup_db_open     87.3 ms
-  [timing] frame_after:startup_theme     54.9 ms
-  [timing] frame_after:pre_run     54.9 ms
-  [timing] frame_after:route_open:home     29.5 ms
-  [timing] frame_after:startup_first_page     29.5 ms
-  [timing] frame_after:service_home     29.0 ms
-  [timing] frame_after:init_done      9.7 ms
-  [timing] frame_after:window_shown      7.8 ms
-  [timing] frame_after:home_fill      2.3 ms
+  [timing] frame_after:startup_fonts    259.9 ms
+  [timing] frame_after:startup_gtk_init    255.9 ms
+  [timing] frame_after:startup_splash_show    242.1 ms
+  [timing] frame_after:icons_write    238.0 ms
+  [timing] frame_after:icons_theme    237.9 ms
+  [timing] frame_after:icons_init    237.9 ms
+  [timing] frame_after:startup_splash_pump    118.1 ms
+  [timing] frame_after:startup_libraries    117.8 ms
+  [timing] frame_after:startup_db_open    107.6 ms
+  [timing] frame_after:startup_theme     60.8 ms
+  [timing] frame_after:pre_run     60.8 ms
+  [timing] frame_after:route_open:home     32.1 ms
+  [timing] frame_after:startup_first_page     32.1 ms
+  [timing] frame_after:service_home     31.5 ms
+  [timing] frame_after:init_done     12.1 ms
+  [timing] frame_after:window_shown     10.0 ms
+  [timing] frame_after:home_fill      2.5 ms
   [timing] frame_after:route_open:home      0.6 ms
   [timing] frame_after:service_home      0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_queued             3
-  [timing] home_fill               1.8 ms
+  [timing] home_fill               2.1 ms
   [timing] covers_decoded            3
-  [timing] covers_thumb              2
-  [timing] covers_full               1
-  [timing] covers_decode          24.2 ms
-  [timing] covers_decode_max      16.7 ms
+  [timing] covers_thumb              3
+  [timing] covers_full               0
+  [timing] covers_decode          11.5 ms
+  [timing] covers_decode_max       4.5 ms
   [timing] covers_decoded            5
-  [timing] covers_thumb              2
-  [timing] covers_full               3
-  [timing] covers_decode          41.2 ms
-  [timing] covers_decode_max      13.2 ms
-  [timing] frame_after:covers_land      2.0 ms
-  [timing] frame_after:covers_gap      2.0 ms
-  [timing] frame_after:covers_land      1.9 ms
-  [timing] frame_after:home_fill      0.1 ms
+  [timing] covers_thumb              4
+  [timing] covers_full               1
+  [timing] covers_decode          35.8 ms
+  [timing] covers_decode_max      16.4 ms
+  [timing] frame_after:covers_land      2.3 ms
+  [timing] frame_after:covers_gap      2.3 ms
+  [timing] frame_after:covers_land      2.2 ms
+  [timing] frame_after:home_fill      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] frame_after:covers_land      4.2 ms
-  [timing] frame_after:covers_gap      4.2 ms
-  [timing] frame_after:covers_land      4.1 ms
-  [timing] frame_after:covers_gap      4.1 ms
-  [timing] frame_after:covers_land      4.1 ms
-  [timing] frame_after:covers_land      4.1 ms
-  [timing] frame_after:covers_gap      4.1 ms
-  [timing] frame_after:covers_land      4.1 ms
-  [timing] frame_after:covers_gap      4.1 ms
-  [timing] frame_after:covers_land      4.1 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
   [timing] home_focus:resting        1
   [timing] home_focus:resting        1
+  [timing] frame_after:covers_land      3.3 ms
+  [timing] frame_after:covers_gap      3.3 ms
+  [timing] frame_after:covers_land      3.3 ms
+  [timing] frame_after:covers_gap      3.2 ms
+  [timing] frame_after:covers_land      3.2 ms
+  [timing] frame_after:covers_land      3.2 ms
+  [timing] frame_after:covers_gap      3.2 ms
+  [timing] frame_after:covers_land      3.2 ms
+  [timing] frame_after:covers_gap      3.2 ms
+  [timing] frame_after:covers_land      3.2 ms
   [timing] thumbs_backfilled        18
   [timing] thumbs_backfill_done       18
-  [timing] startup_dicts        1296.8 ms
-  [timing] frame_after:startup_dicts    183.5 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
-  (none -- no UI-loop block over ~100 ms was detected)
+  [lock] "Rebuilding cover thumbnails" waited 1443 ms for the catalogue lock — 58 other holds in between, the last by "Checking dictionary packs" for 4 ms
+  stalls seen -- name the screen and fix it before it spreads
 
 === screenshot pixel sample ===
   low colour is a cover warning only on a seeded library-grid route.
@@ -143,32 +142,33 @@ navigation: OK -- the images below are 'home'
   (numbers only -- no threshold is enforced yet; see the docstring)
 
 === screenshot fingerprints ===
-  3c26600f99625991178317d034f105a1  ci-shots-home-error-light/01-home.png
-  3c26600f99625991178317d034f105a1  ci-shots-home-error-light/02-home-settling.png
-  3c26600f99625991178317d034f105a1  ci-shots-home-error-light/03-home-settled.png
+  15ebb42fe438000d7bfe3875756ae428  ci-shots-home-error-light/01-home.png
+  15ebb42fe438000d7bfe3875756ae428  ci-shots-home-error-light/02-home-settling.png
+  15ebb42fe438000d7bfe3875756ae428  ci-shots-home-error-light/03-home-settled.png
 
 === app stderr (non-timing lines) ===
   
-  (process:14362): Gtk-WARNING **: 12:43:45.659: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:14002): Gtk-WARNING **: 19:07:20.944: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-light — applying terracotta-light for this run (not saved)
   kalam: KALAM_ROUTE=home — navigating
+  [lock] "Rebuilding cover thumbnails" waited 1443 ms for the catalogue lock — 58 other holds in between, the last by "Checking dictionary packs" for 4 ms
 
 === peak memory ===
-books=20 peak_rss_kb=274300 peak_rss_mb=267
+books=20 peak_rss_kb=145104 peak_rss_mb=141
 
 === shutting down ===
 
 === artifacts ===
-  total 304
-  drwxr-xr-x  3 runner runner  4096 Dec 11 12:43 .
-  drwxr-xr-x 28 runner runner  4096 Dec 11 12:43 ..
-  -rw-r--r--  1 runner runner 87692 Dec 11 12:43 01-home.png
-  -rw-r--r--  1 runner runner 87692 Dec 11 12:43 02-home-settling.png
-  -rw-r--r--  1 runner runner 87692 Dec 11 12:43 03-home-settled.png
-  drwxr-xr-x  3 runner runner  4096 Dec 11 12:43 config-home
-  -rw-r--r--  1 runner runner     0 Dec 11 12:43 grim.log
-  -rw-r--r--  1 runner runner  4255 Dec 11 12:43 kalam.log
-  -rw-r--r--  1 runner runner  6642 Dec 11 12:43 report.txt
-  -rw-r--r--  1 runner runner    88 Dec 11 12:43 sway.log
-  -rw-r--r--  1 runner runner  7177 Dec 11 12:43 tree.json
---- run 48780022088 ---
+  total 316
+  drwxr-xr-x  3 runner runner  4096 Dec 11 19:07 .
+  drwxr-xr-x 28 runner runner  4096 Dec 11 19:07 ..
+  -rw-r--r--  1 runner runner 91206 Dec 11 19:07 01-home.png
+  -rw-r--r--  1 runner runner 91206 Dec 11 19:07 02-home-settling.png
+  -rw-r--r--  1 runner runner 91206 Dec 11 19:07 03-home-settled.png
+  drwxr-xr-x  3 runner runner  4096 Dec 11 19:07 config-home
+  -rw-r--r--  1 runner runner     0 Dec 11 19:07 grim.log
+  -rw-r--r--  1 runner runner  4323 Dec 11 19:07 kalam.log
+  -rw-r--r--  1 runner runner  6872 Dec 11 19:07 report.txt
+  -rw-r--r--  1 runner runner    88 Dec 11 19:07 sway.log
+  -rw-r--r--  1 runner runner  7177 Dec 11 19:07 tree.json
+--- run 48850565866 ---

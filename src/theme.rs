@@ -484,14 +484,18 @@ pub fn by_id(id: &str) -> Theme {
 /// Whether the system currently prefers dark. Asked of the desktop
 /// itself, not of a toolkit house style: the XDG settings portal first
 /// (the cross-desktop answer, GNOME and KDE and sway alike), then the
-/// GNOME schema for desktops without a portal, then the house default.
+/// GNOME schema for desktops without a portal, then light — the
+/// freedesktop convention for "no preference anywhere", and exactly
+/// what Adwaita answered on a portal-less sway before the coat came
+/// off. A System choice on such a desktop must not flip variant just
+/// because the questioner changed.
 /// Outside a running GTK application (unit tests) there is no display
 /// to ask; answer dark, which matches the default choice.
 fn system_is_dark() -> bool {
     if gtk::gdk::Display::default().is_none() {
         return true;
     }
-    portal_dark().or_else(gnome_dark).unwrap_or(true)
+    portal_dark().or_else(gnome_dark).unwrap_or(false)
 }
 
 fn portal_conn() -> Option<gtk::gio::DBusConnection> {

@@ -2045,10 +2045,14 @@ which scheme the desktop prefers and to force that scheme back onto stock
 widgets. The question now goes to the desktop itself: the XDG settings
 portal first (`org.freedesktop.appearance/color-scheme`, the cross-desktop
 answer GNOME and KDE and sway all honour), the GNOME schema behind it for
-desktops without a portal, and the house default of dark behind both. The
-forcing goes through GTK's own `gtk-application-prefer-dark-theme`, so the
-few widgets the stylesheet does not paint still agree with the house
-colours. A stored System choice still follows the desktop while the app
+desktops without a portal, and light behind both — the freedesktop
+convention for no preference anywhere, and exactly what Adwaita answered on
+a portal-less sway. The first cut of this unit fell back to dark instead,
+which quietly flipped a stored System choice to its dark variant on such a
+desktop: the owner's plum went dark overnight, the frames came in, and the
+fallback was corrected before the unit closed. The forcing goes through
+GTK's own `gtk-application-prefer-dark-theme`, so the few widgets the
+stylesheet does not paint still agree with the house colours. A stored System choice still follows the desktop while the app
 runs: the portal's SignalChanged and the schema's `changed::` notify both
 arrive on the connection's main context, so the re-apply needs no hop, only
 an atomic dedupe against the last value seen.

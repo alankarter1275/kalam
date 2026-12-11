@@ -2034,3 +2034,57 @@ grid_build stands for the card face.
 Still open after B71, in the owner's order: drag-reorder and column
 resize as §50's second unit with their own photographs; §54/§55's search
 states; and the narrow ~640 face with its own 640 frame.
+## B72. The coat comes off: libadwaita out, the desktop's own preference in
+
+The owner's dislike of the GNOME look was never a dislike of GTK; it was
+libadwaita's house style worn over §0 from day one, and seventy cycles of
+surgery had already cut most of it away. This unit removed the last of it:
+the whole dependency turned out to be seven use sites in two files, two
+types — `StyleManager` and `ColorScheme` — existing solely to ask Adwaita
+which scheme the desktop prefers and to force that scheme back onto stock
+widgets. The question now goes to the desktop itself: the XDG settings
+portal first (`org.freedesktop.appearance/color-scheme`, the cross-desktop
+answer GNOME and KDE and sway all honour), the GNOME schema behind it for
+desktops without a portal, and the house default of dark behind both. The
+forcing goes through GTK's own `gtk-application-prefer-dark-theme`, so the
+few widgets the stylesheet does not paint still agree with the house
+colours. A stored System choice still follows the desktop while the app
+runs: the portal's SignalChanged and the schema's `changed::` notify both
+arrive on the connection's main context, so the re-apply needs no hop, only
+an atomic dedupe against the last value seen.
+
+The bindings taught the unit their current names the expensive way, and
+the names were read from the crate sources afterwards rather than guessed
+again: gio 0.22 has no `DBusConnection::get_sync` (`bus_get_sync` is the
+free function), no `Variant::variant` (`get::<Variant>` unwraps the nest),
+and `signal_subscribe` is deprecated in favour of `subscribe_to_signal`,
+whose callback takes one `DBusSignalRef` with public fields; glib 0.22 has
+no `MainContext::channel` at all, and the new signal bounds are plain `Fn`
+except the object's raw `connect`, which wants `Send+Sync` — hence the
+atomic, and hence the gnome closure re-opening its `gio::Settings` per
+event because the wrapper holds a raw pointer and is neither; gio 0.22
+keeps its typed `SettingsExt` crate-internal, so values come from
+`SettingsExtManual::get`; and `Catalog` is not `Clone`, so the watcher
+takes the `Arc` and clones that. A `use` line also learned, once, not to
+stand inside a module's inner doc block.
+
+The frames prove the surgery cosmetic. Against the last pre-coat run the
+list frame keeps every measured rhythm — hairline pitch 64, thumbnail
+36×50, columns under their captions, the Back chip at exactly 40 border
+to border — and the two residues the coat left were measured before they
+were judged: a one-pixel stock shadow row under button borders, which §0
+forbids because shadows belong to floats alone, now pinned with a single
+`button { box-shadow: none; }`; and a one-pixel translation of stock text
+inside padded widgets (the search placeholder, pill labels), the rounding
+of entry padding differing between Adwaita's sheet and GTK's built-in one.
+That translation breaks no rhythm and sits below the design's measurable
+grid; it is recorded here as the new baseline rather than chased. Cargo
+lost the `libadwaita` crate and relm4's `libadwaita` and `gnome_45`
+features; the lock lost `libadwaita`, `libadwaita-sys` and the two dep
+lines that named them. The `KALAM_NO_CSS` escape hatch still runs with
+stock GTK styling, now stock without the coat.
+
+Still open after B72, in the owner's order: the motion pass — §0's frozen
+120/180 ms durations have never had a unit of their own, and the owner
+has wanted the fluidity for a while; then §50's drag-reorder and column
+resize; then §54/§55's search states; then the narrow ~640 face.

@@ -551,7 +551,10 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
     use std::sync::atomic::{AtomicBool, Ordering};
     let last = std::sync::Arc::new(AtomicBool::new(system_is_dark()));
     if let Some(conn) = portal_conn() {
-        let catalog = catalog.clone();
+        // Clone the pointee, not the reference: `catalog` arrives as a
+        // borrow and `.clone()` on a borrow would hand the closure a
+        // borrow of this function's stack.
+        let catalog = (*catalog).clone();
         let last = last.clone();
         let subscription = conn.subscribe_to_signal(
             Some("org.freedesktop.portal.Desktop"),
@@ -561,8 +564,12 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
             None,
             gtk::gio::DBusSignalFlags::NONE,
             move |sig: gtk::gio::DBusSignalRef| {
-                let ns = sig.parameters.child_value(0).str().unwrap_or_default();
-                let key = sig.parameters.child_value(1).str().unwrap_or_default();
+                // Bind each child before borrowing its str: the child is
+                // a temporary and the str would outlive it otherwise.
+                let ns_child = sig.parameters.child_value(0);
+                let key_child = sig.parameters.child_value(1);
+                let ns = ns_child.str().unwrap_or_default();
+                let key = key_child.str().unwrap_or_default();
                 if ns == "org.freedesktop.appearance" && key == "color-scheme" {
                     if let Some(code) = unwrap_u32(sig.parameters.child_value(2)) {
                         let dark = code == 2;
@@ -580,7 +587,7 @@ pub fn watch_system_pref(catalog: &crate::db::Catalog) {
         std::mem::forget(subscription);
     }
     if let Some(settings) = gnome_iface_settings() {
-        let catalog = catalog.clone();
+        let catalog = (*catalog).clone();
         let last = last.clone();
         // gio 0.22 keeps the typed SettingsExt crate-internal; the public
         // roads are SettingsExtManual::get for values and the object's

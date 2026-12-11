@@ -6,6 +6,9 @@
 //! mean for each palette, so adding a palette means adding one entry and
 //! nothing else.
 //!
+
+use gtk::gio::SettingsExt;
+use gtk::glib::variant::ToVariant;
 //! Four palettes (Terracotta, Forest, Plum, Teal), each in light and dark,
 //! replace the previous thirteen dark-only themes. A stored id from the old
 //! system is unrecognised and quietly falls back to Terracotta Dark — every
@@ -491,15 +494,14 @@ fn system_is_dark() -> bool {
 }
 
 fn portal_conn() -> Option<gtk::gio::DBusConnection> {
-    gtk::gio::DBusConnection::get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE)
-        .ok()
+    gtk::gio::bus_get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE).ok()
 }
 
 /// A portal value arrives as a variant inside a variant; accept either
 /// depth rather than betting on the wrapper's mood.
 fn unwrap_u32(v: gtk::glib::Variant) -> Option<u32> {
     v.get::<u32>()
-        .or_else(|| v.variant().and_then(|inner| inner.get::<u32>()))
+        .or_else(|| v.get::<gtk::glib::Variant>().and_then(|inner| inner.get::<u32>()))
 }
 
 fn portal_dark() -> Option<bool> {
@@ -535,55 +537,55 @@ fn gnome_dark() -> Option<bool> {
 /// the stylesheet does not paint still agree with the house colours.
 fn set_stock_scheme(dark: bool) {
     if let Some(settings) = gtk::Settings::default() {
-        settings.set_gtk_application_preferred_dark(dark);
+        settings.set_gtk_application_prefer_dark_theme(dark);
     }
 }
 
 /// Track the desktop's light/dark preference while the app runs, so a
-/// stored System choice follows it. The portal's signal and the GNOME
-/// schema's changed signal both funnel into one main-context channel:
-/// the hop keeps the D-Bus callback's thread bounds honest and puts the
-/// re-apply on the GTK thread, where widget work belongs.
+/// stored System choice follows it. The portal's SignalChanged and the
+/// GNOME schema's changed notify both arrive on the connection's main
+/// context — the GTK thread — so the re-apply needs no hop, only a
+/// dedupe against the last value seen.
 pub fn watch_system_pref(catalog: &crate::db::Catalog) {
-    let (tx, source) = gtk::glib::MainContext::channel(gtk::glib::Priority::DEFAULT, {
-        let catalog = catalog.clone();
-        let last = std::cell::Cell::new(system_is_dark());
-        move |dark: bool| {
-            if last.get() != dark {
-                last.set(dark);
-                refresh_for_system_change(&catalog);
-            }
-            gtk::glib::ControlFlow::Continue
-        }
-    });
-    // The channel lives as long as the app does; dropping the source
-    // would close it, so hand the source to the leak that already owns
-    // the whole process.
-    std::mem::forget(source);
+    let last = std::rc::Rc::new(std::cell::Cell::new(system_is_dark()));
     if let Some(conn) = portal_conn() {
-        let tx = tx.clone();
-        conn.signal_subscribe(
+        let catalog = catalog.clone();
+        let last = last.clone();
+        let subscription = conn.subscribe_to_signal(
             Some("org.freedesktop.portal.Desktop"),
             Some("org.freedesktop.portal.Settings"),
             Some("SignalChanged"),
             Some("/org/freedesktop/portal/desktop"),
             None,
             gtk::gio::DBusSignalFlags::NONE,
-            move |_conn, _sender, _path, _iface, _signal, params| {
-                let ns = params.child_value(0).str().unwrap_or_default();
-                let key = params.child_value(1).str().unwrap_or_default();
+            move |sig: gtk::gio::DBusSignalRef| {
+                let ns = sig.parameters.child_value(0).str().unwrap_or_default();
+                let key = sig.parameters.child_value(1).str().unwrap_or_default();
                 if ns == "org.freedesktop.appearance" && key == "color-scheme" {
-                    if let Some(code) = unwrap_u32(params.child_value(2)) {
-                        let _ = tx.send(code == 2);
+                    if let Some(code) = unwrap_u32(sig.parameters.child_value(2)) {
+                        let dark = code == 2;
+                        if last.get() != dark {
+                            last.set(dark);
+                            refresh_for_system_change(&catalog);
+                        }
                     }
                 }
             },
         );
+        // The subscription lives as long as the app does; dropping it
+        // would unsubscribe, so hand it to the leak that already owns
+        // the whole process.
+        std::mem::forget(subscription);
     }
     if let Some(settings) = gnome_iface_settings() {
-        let tx = tx.clone();
+        let catalog = catalog.clone();
+        let last = last.clone();
         settings.connect_changed(Some("color-scheme"), move |settings, _key| {
-            let _ = tx.send(settings.string("color-scheme").as_str() == "prefer-dark");
+            let dark = settings.string("color-scheme").as_str() == "prefer-dark";
+            if last.get() != dark {
+                last.set(dark);
+                refresh_for_system_change(&catalog);
+            }
         });
     }
 }

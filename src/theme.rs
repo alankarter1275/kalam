@@ -573,7 +573,9 @@ fn set_stock_scheme(dark: bool) {
         // GtkInterfaceColorScheme, GTK 4.20: unsupported 0, default 1,
         // dark 2, light 3.
         let wanted = if dark { 2 } else { 3 };
-        match gtk::glib::ToValue::to_value(&wanted).transform_with_type(pspec.value_type()) {
+        match gtk::glib::value::ToValue::to_value(&wanted)
+            .transform_with_type(pspec.value_type())
+        {
             Ok(value) => settings.set_property_from_value("gtk-interface-color-scheme", &value),
             Err(err) => eprintln!("kalam theme: stock scheme set failed: {err}"),
         }

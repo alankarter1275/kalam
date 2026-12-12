@@ -1235,6 +1235,24 @@ jobs:
           BOOKS=20 OUT=ci-shots-allbooks-dark SETTLE=20 ROUTE=all-books \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
             docs/ci/screenshot.sh
+      # The authors index — the page whose card colour the owner
+      # questioned, and which had no frame in CI at all: every entry
+      # above photographs a different route, so a card wearing the
+      # stock grey instead of the house background could stand here
+      # for weeks and no pixel check would ever see it. Both modes at
+      # the board's width, so the card speaks in pixels from now on.
+      - name: open authors index (light) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-authors-light SETTLE=20 ROUTE=authors \
+            THEME=terracotta-light OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
+      - name: open authors index (dark) and report
+        if: matrix.group == 'pages'
+        run: |
+          BOOKS=20 OUT=ci-shots-authors-dark SETTLE=20 ROUTE=authors \
+            THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
+            docs/ci/screenshot.sh
       # §49's floating bar over the grid it acts on (B70): the page
       # opens in selection mode with three books picked, so the pill
       # stands with its count, its dimmed-until-needed actions and

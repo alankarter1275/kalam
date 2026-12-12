@@ -2764,6 +2764,13 @@ jobs:
             "$CILOG_DIR/authors-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-authors-dark/03-authors-settled.png \
             "$CILOG_DIR/authors-terracotta-dark.png" 2>/dev/null || true
+          # The pane the owner photographed for B77: both modes, so the
+          # switch paint has frames to testify with in the branch dir
+          # (the top-level settings loop is main-only).
+          cp ci-shots-settings-book-files-light/03-settings-settled.png \
+            "$CILOG_DIR/settings-book-files-terracotta-light.png" 2>/dev/null || true
+          cp ci-shots-settings-book-files-dark/03-settings-settled.png \
+            "$CILOG_DIR/settings-book-files-terracotta-dark.png" 2>/dev/null || true
 
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true

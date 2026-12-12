@@ -36,6 +36,8 @@
 //! PDF chrome phase consumes tokens instead of inventing values.
 
 
+use gtk::glib::object::ObjectExt;
+
 /// One resolved palette/mode combination. Every field is a CSS colour
 /// literal (or a GTK colour function over one, for the alpha tokens).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -3,8 +3,11 @@
 //! Colours still come from CSS, but not through `StyleContext`: GTK has
 //! deprecated its named-colour lookup and this workspace builds with
 //! warnings denied. A hidden label carrying a token class is the GTK4-safe
-//! probe — drawing reads that label's resolved foreground colour with
-//! `widget.color()`, the same mechanism `charts.rs` already uses.
+//! probe, and [`probe_color`] turns that class back into the house token
+//! it names — read from the applied Rust theme, which is the source the
+//! stylesheet's `@define-color`s are generated from (B76). Probes whose
+//! class is not a theme token (the editor's diff colours) still fall back
+//! to the label's computed foreground, the mechanism `charts.rs` uses.
 
 use gtk::prelude::*;
 
@@ -31,24 +34,27 @@ pub fn color_probe(css_class: &str) -> gtk::Label {
 /// the old computed read rather than failing silent.
 pub fn probe_color(probe: &gtk::Label) -> gtk::gdk::RGBA {
     let theme = crate::theme::applied_theme();
-    let hex = probe.css_classes().iter().find_map(|class| match class.as_str() {
-        "kalam-ui-token-accent" => Some(theme.accent),
-        "kalam-ui-token-accent-fill" => Some(theme.accent_fill),
-        "kalam-ui-token-text-dim" => Some(theme.text_dim),
-        "kalam-ui-token-border" => Some(theme.border),
-        "kalam-ui-token-text" => Some(theme.text),
-        _ => None,
-    });
-    match hex {
-        Some(hex) => rgba(hex),
-        None => probe.color(),
-    }
+    // `kalam-ui-token-search-match` is deliberately absent: CSS defines it
+    // as `alpha(text, …)` and the theme has no field of its own for it, so
+    // it stays on the computed read below.
+    let tokens: [(&str, &'static str); 6] = [
+        ("kalam-ui-token-accent", theme.accent),
+        ("kalam-ui-token-accent-fill", theme.accent_fill),
+        ("kalam-ui-token-text-dim", theme.text_dim),
+        ("kalam-ui-token-border", theme.border),
+        ("kalam-ui-token-text", theme.text),
+        ("kalam-ui-token-bg", theme.bg),
+    ];
+    tokens
+        .into_iter()
+        .find(|(class, _)| probe.has_css_class(class))
+        .map_or_else(|| probe.color(), |(_, hex)| rgba(hex))
 }
 
 /// Parse a house `#rrggbb` hex at full alpha.
 fn rgba(hex: &str) -> gtk::gdk::RGBA {
     let b = hex.trim_start_matches('#');
-    let ch = |i: usize| u8::from_str_radix(&b[i..i + 2], 16).unwrap_or(0) as f64 / 255.0;
+    let ch = |i: usize| u8::from_str_radix(&b[i..i + 2], 16).unwrap_or(0) as f32 / 255.0;
     gtk::gdk::RGBA::new(ch(0), ch(2), ch(4), 1.0)
 }
 

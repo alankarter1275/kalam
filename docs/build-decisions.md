@@ -2092,3 +2092,63 @@ Still open after B72, in the owner's order: the motion pass — §0's frozen
 120/180 ms durations have never had a unit of their own, and the owner
 has wanted the fluidity for a while; then §50's drag-reorder and column
 resize; then §54/§55's search states; then the narrow ~640 face.
+## B73 — the terminal goes quiet
+
+The owner's terminal grew three warnings with the coat's removal, and the
+owner pasted all of them. Each got an answer of its own.
+
+The deprecation line — "Use GtkSettings:gtk-interface-color-scheme
+instead" — fired on every stock-variant set because B72 still asked for
+dark through `gtk-application-prefer-dark-theme`, the switch GTK 4.20
+retired. The set now goes to the new property, by name at runtime:
+`find_property` guards both the pre-4.20 desktops and glib's panicking
+setters, and GObject's int-to-enum transform supplies the exact type
+glib's `set_property` demands (it accepts neither crosses-type values
+nor a missing property). The typed binding was deliberately not used:
+it sits behind gtk4-rs's `v4_20` feature, and the first attempt at
+enabling it — commit `b5e2eaf` — turned every "deprecated since 4.20"
+attribute in the crate into a deny-level error, including three
+long-settled `Texture::for_pixbuf` sites in bubbles, reader and
+book_row whose pixel behaviour is their own unit's business, not this
+one's. The second attempt — `f3d920f` — reached for
+`set_property_from_str`, which glib 0.22 does not have; the oracle
+tarball says so plainly, and the compile agreed. The floor therefore
+stays v4_12, with a Cargo comment naming the day it moves: the day
+those three call sites move.
+
+The gizmo line — "GtkGizmo (progress) reported min width -2" — was
+GTK's stock progressbar CSS tucking the fill node under the trough's
+rounded ends with a negative horizontal margin; measured bare, the
+fill's minimum reads -2 and GTK logs it for every bar on the page. The
+house bars define their own geometry — three to six pixels tall,
+radius 999, fill flush — so one pin, `progressbar progress { margin: 0; }`,
+ends the complaint without touching a single bar's look.
+
+The third line — `gdk_frame_timings_submitted() called on submitted
+frame` — is GTK's frame clock talking past the wlroots compositor. No
+kalam code appears in it, no kalam setting influences it, and it is
+left alone, named here so the next reader does not go hunting.
+
+And because the whole plum-goes-dark affair (B72's fallback, corrected
+in `ad19bcc`) turned on a question nobody could see being answered,
+`apply_choice` now prints one plain line per install to the terminal
+the app runs from: `kalam theme: terracotta-system -> light (system,
+asked: no desktop preference)`. The portal, the GNOME schema and the
+fallback each name themselves; resolve and report read the same answer,
+so the line cannot disagree with the colours being installed. A
+surprise variant is now a paste, not a mystery.
+
+The frames prove the pin cosmetic. Fourteen of the thirty-three
+published frames are pixel-identical to the last green run — every frame
+without a progress bar. The rest differ only in the rows that carry a
+bar: the fill no longer tucked, the row's content box loses the theme's
+two margin pixels and its neighbours recentre by one, the same family
+as B72's translation baseline — home's shelf rows at pitch 52 and
+mylibrary's at pitch 40 keep both pitches and every column, and no
+frame moves past 0.43 % of its pixels. That one-pixel recentering joins
+the baseline rather than the chase list.
+
+Still open after B73, in the owner's order: the motion pass — §0's
+frozen 120/180 ms durations have never had a unit of their own, and the
+owner has wanted the fluidity for a while; then §50's drag-reorder and
+column resize; then §54/§55's search states; then the narrow ~640 face.

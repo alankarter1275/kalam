@@ -120,7 +120,7 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 657635f..52a6c8e 100644
+index bee2f54..6873578 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -35,7 +35,6 @@
@@ -131,7 +131,15 @@ index 657635f..52a6c8e 100644
  use gtk::glib::object::ObjectExt;
  
  /// One resolved palette/mode combination. Every field is a CSS colour
-@@ -498,9 +497,7 @@ fn set_stock_scheme(dark: bool) {
+@@ -359,7 +358,6 @@ impl Palette {
+             Palette::Teal => TEAL_DARK,
+         }
+     }
+-
+ }
+ 
+ /// How the mode is chosen: explicitly light or explicitly dark. A
+@@ -491,9 +489,7 @@ fn set_stock_scheme(dark: bool) {
          // GtkInterfaceColorScheme, GTK 4.20: unsupported 0, default 1,
          // dark 2, light 3.
          let wanted = if dark { 2 } else { 3 };
@@ -390,13 +398,5 @@ index c432900..e5c50fe 100644
              }
 -            _ => gtk::glib::Propagation::Proceed,
 -        }
-         });
-         root.add_controller(keys);
-     });
- 
--
-     // CI's photograph of the keyboard path (B38): the lever does
-     // what three Downs and an Enter would -- select a bar and open
-     // its card -- because the harness sends no arrows of its own.
-(truncated: 103 further diff lines not committed)
---- run 48975857967 ---
+(truncated: 111 further diff lines not committed)
+--- run 48976231083 ---

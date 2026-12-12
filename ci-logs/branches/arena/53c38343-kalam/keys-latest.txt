@@ -8,7 +8,7 @@ seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.5205.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.5275.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -30,7 +30,7 @@ requested PDF action: <none>
 settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=35s stable_max_changed=0.5%
-readiness: route and window seen after 1s
+readiness: route and window seen after 0s
 toplevel windows seen: 1
   shot: 01-home (93333 bytes)
 focused: 1
@@ -52,34 +52,32 @@ keys: sent Ctrl+comma (OpenSettings)
 keys: OK -- Ctrl+comma opened Settings (route_open:settings)
   shot: 07-keys-settings (87429 bytes)
 keys: sent Ctrl+slash (ShowShortcuts)
-keys: sent Ctrl+slash (ShowShortcuts), second attempt
-keys: FAILED -- Ctrl+slash logged no settings_fill:shortcuts in two attempts
-  shot: 08-keys-shortcuts (87429 bytes)
+keys: OK -- Ctrl+slash filled the Shortcuts tab (settings_fill:shortcuts)
+  shot: 08-keys-shortcuts (100215 bytes)
 keys: sent Alt+1 (GoHome, second time)
-keys: sent Alt+1 (GoHome, second time), second attempt
-keys: OK on RETRY -- Alt+1 went home a second time (page_cache_hit (cached, so the log names no page))
+keys: OK -- Alt+1 went home a second time (page_cache_hit (cached, so the log names no page))
 keys: sent Ctrl+f (Home's own field)
-keys: sent Ctrl+f (Home's own field), second attempt
-keys: FAILED -- Ctrl+f on Home wrote no home_search:ctrl_f in two attempts
-       Either the page's capture-phase claim is gone, or the chord
-       never arrived; the frame below says which, because a box
-       open over Home is the claim seen with eyes.
+keys: OK -- chord 6: Ctrl+f went to Home's own search field (home_search:ctrl_f)
   shot: 06a-keys-home-search (104450 bytes)
 keys: sent Alt+2 (GoLibrary, off Home)
-keys: OK -- chord 6b: Alt+2 left Home for the library (route_open:library)
+keys: sent Alt+2 (GoLibrary, off Home), second attempt
+keys: FAILED -- chord 6b: Alt+2 opened no page in two attempts
 keys: sent Ctrl+f (SearchLibrary)
 keys: sent Ctrl+f (SearchLibrary), second attempt
 keys: FAILED -- Ctrl+f opened no page in two attempts
-  shot: 09-keys-search (83870 bytes)
+       Home claimed its own Ctrl+f a moment ago, so the chord
+       arrives; this is the shell's half of the ruling, and it
+       is the half that is missing.
+  shot: 09-keys-search (104450 bytes)
 keys: sent Alt+Left (Back)
 keys: sent Alt+Left (Back), second attempt
 keys: FAILED -- Alt+Left opened no page in two attempts
        Ctrl+f did not get us to the search box, so there may have
        been no history to pop. Uninterpretable.
-  shot: 10-keys-back (83870 bytes)
+  shot: 10-keys-back (104311 bytes)
 keys: sent F11 (Fullscreen)
 keys: OK -- sway reports fullscreen_mode=1 after F11
-  shot: 11-keys-fullscreen (83870 bytes)
+  shot: 11-keys-fullscreen (104311 bytes)
 keys: sent F11 again (leave fullscreen)
 keys: sent F11 again (leave fullscreen), second attempt
 keys: NOTE -- still fullscreen_mode=1 after two
@@ -89,82 +87,81 @@ keys: NOTE -- still fullscreen_mode=1 after two
        unfullscreen() branch -- guarded by root.is_fullscreen()
        -- is never taken. A property of this runner, not a defect.
 keys: sent Ctrl+q (Quit)
-keys: sent Ctrl+q (Quit), second attempt
-keys: FAILED -- the app was still alive after two Ctrl+q attempts
+keys: OK -- the app exited on Ctrl+q
 
-keys: 5 of 11 keystroke probes passed
-keys: NOTE -- 2 of them only landed on a second attempt. Those
+keys: 7 of 11 keystroke probes passed
+keys: NOTE -- 1 of them only landed on a second attempt. Those
        bindings are wired; the injector dropped the first key. A
        retry count that climbs run over run is the harness wearing
        out, not the app breaking, and is worth watching.
-keys: VERDICT -- some probes passed, so input does arrive; the
-       failures above are individual and worth reading one by one.
+keys: VERDICT -- keystrokes DO reach the app: it quit on Ctrl+q.
+       Every FAILED line above is then a question about that one
+       shortcut's wiring, not about input delivery.
 navigation: app accepted route 'home'
 navigation: 'home' is not a grid page; no grid_build expected
 navigation: OK -- the images below are 'home'
 
 === timing lines from the app ===
-  [timing] startup_fonts           3.5 ms
-  [timing] startup_gtk_init        4.1 ms
-  [timing] startup_splash_show     14.2 ms
-  [timing] icons_write             0.2 ms
+  [timing] startup_fonts           2.5 ms
+  [timing] startup_gtk_init        3.4 ms
+  [timing] startup_splash_show     11.2 ms
+  [timing] icons_write             0.1 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    121.0 ms
-  [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open        29.6 ms
-  [timing] startup_theme          47.7 ms
-  [timing] pre_run               220.5 ms
-  [timing] route_open:home        30.0 ms
-  [timing] startup_first_page     30.0 ms
-  [timing] service_home            0.7 ms
-  [timing] init_done             267.4 ms
-  [timing] window_shown          269.6 ms
-  [timing] covers_queued             5
-  [timing] home_fill              12.5 ms
-  [timing] page_cache_miss           1
-  [timing] route_open:home         2.0 ms
+  [timing] icons_init              0.2 ms
+  [timing] startup_splash_pump    123.5 ms
+  [timing] startup_libraries       0.2 ms
+  [timing] startup_db_open         7.9 ms
+  [timing] startup_theme          42.7 ms
+  [timing] pre_run               191.7 ms
+  [timing] route_open:home        23.1 ms
+  [timing] startup_first_page     23.1 ms
   [timing] service_home            0.5 ms
+  [timing] init_done             228.9 ms
+  [timing] window_shown          230.4 ms
+  [timing] covers_queued             5
+  [timing] home_fill               6.8 ms
+  [timing] page_cache_miss           1
+  [timing] route_open:home         1.4 ms
+  [timing] service_home            0.4 ms
   [timing] covers_land             0.1 ms
   [timing] covers_queued             4
-  [timing] home_fill               2.2 ms
+  [timing] home_fill               1.3 ms
   [timing] covers_decoded            5
   [timing] covers_thumb              3
   [timing] covers_full               2
-  [timing] covers_decode          43.0 ms
-  [timing] covers_decode_max      14.3 ms
+  [timing] covers_decode          33.7 ms
+  [timing] covers_decode_max       9.9 ms
   [timing] covers_decoded            4
   [timing] covers_thumb              3
   [timing] covers_full               1
-  [timing] covers_decode          31.6 ms
-  [timing] covers_decode_max      17.3 ms
+  [timing] covers_decode          32.5 ms
+  [timing] covers_decode_max      16.6 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    287.4 ms
-  [timing] frame_after:startup_gtk_init    283.3 ms
-  [timing] frame_after:startup_splash_show    269.0 ms
-  [timing] frame_after:icons_write    264.7 ms
-  [timing] frame_after:icons_theme    264.6 ms
-  [timing] frame_after:icons_init    264.6 ms
-  [timing] frame_after:startup_splash_pump    148.0 ms
-  [timing] frame_after:startup_libraries    147.7 ms
-  [timing] frame_after:startup_db_open    118.1 ms
-  [timing] frame_after:startup_theme     70.4 ms
-  [timing] frame_after:pre_run     70.4 ms
-  [timing] frame_after:route_open:home     39.9 ms
-  [timing] frame_after:startup_first_page     39.9 ms
-  [timing] frame_after:service_home     39.2 ms
-  [timing] frame_after:init_done     23.6 ms
-  [timing] frame_after:window_shown     21.4 ms
-  [timing] frame_after:home_fill      5.7 ms
-  [timing] frame_after:route_open:home      3.2 ms
-  [timing] frame_after:service_home      2.7 ms
-  [timing] frame_after:covers_land      2.3 ms
+  [timing] frame_after:startup_fonts    241.5 ms
+  [timing] frame_after:startup_gtk_init    238.1 ms
+  [timing] frame_after:startup_splash_show    226.9 ms
+  [timing] frame_after:icons_write    223.8 ms
+  [timing] frame_after:icons_theme    223.7 ms
+  [timing] frame_after:icons_init    223.7 ms
+  [timing] frame_after:startup_splash_pump    103.3 ms
+  [timing] frame_after:startup_libraries    103.1 ms
+  [timing] frame_after:startup_db_open     95.2 ms
+  [timing] frame_after:startup_theme     52.4 ms
+  [timing] frame_after:pre_run     52.4 ms
+  [timing] frame_after:route_open:home     28.9 ms
+  [timing] frame_after:startup_first_page     28.9 ms
+  [timing] frame_after:service_home     28.4 ms
+  [timing] frame_after:init_done     15.2 ms
+  [timing] frame_after:window_shown     13.7 ms
+  [timing] frame_after:home_fill      3.9 ms
+  [timing] frame_after:route_open:home      2.2 ms
+  [timing] frame_after:service_home      1.8 ms
+  [timing] frame_after:covers_land      1.4 ms
   [timing] frame_after:home_fill      0.1 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
-  [timing] frame_paint:covers_decode_max     63.1 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
@@ -179,55 +176,47 @@ navigation: OK -- the images below are 'home'
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] frame_after:covers_land      0.5 ms
-  [timing] frame_after:covers_gap      0.5 ms
-  [timing] frame_after:covers_land      0.4 ms
-  [timing] frame_after:covers_gap      0.4 ms
-  [timing] frame_after:covers_land      0.2 ms
-  [timing] frame_after:covers_gap      0.2 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
   [timing] home_focus:resting        1
   [timing] home_focus:resting        1
+  [timing] frame_after:covers_land      2.1 ms
+  [timing] frame_after:covers_gap      2.1 ms
+  [timing] frame_after:covers_land      1.9 ms
+  [timing] frame_after:covers_gap      1.9 ms
+  [timing] frame_after:covers_land      1.8 ms
+  [timing] frame_after:covers_gap      1.8 ms
+  [timing] frame_after:covers_land      1.7 ms
+  [timing] frame_after:covers_land      1.7 ms
+  [timing] frame_after:covers_gap      1.7 ms
+  [timing] frame_after:covers_land      1.7 ms
+  [timing] frame_after:covers_gap      1.7 ms
+  [timing] frame_after:covers_land      1.7 ms
+  [timing] frame_after:covers_gap      1.7 ms
+  [timing] frame_after:covers_land      1.7 ms
   [timing] thumbs_backfilled        18
   [timing] thumbs_backfill_done       18
-  [timing] startup_dicts        2445.5 ms
-  [timing] frame_after:startup_dicts     38.3 ms
+  [timing] startup_dicts        1300.4 ms
+  [timing] frame_after:startup_dicts    186.1 ms
   [timing] page_cache_miss           1
   [timing] route_open:home         1.2 ms
-  [timing] service_home            0.5 ms
-  [timing] frame_after:route_open:home      0.5 ms
-  [timing] frame_after:service_home      0.1 ms
+  [timing] service_home            0.4 ms
   [timing] covers_queued             0
-  [timing] home_fill               1.4 ms
+  [timing] home_fill               1.2 ms
+  [timing] frame_after:route_open:home      1.8 ms
+  [timing] frame_after:service_home      1.4 ms
   [timing] frame_after:home_fill      0.0 ms
   [timing] home_focus:resting        1
   [timing] page_cache_miss           1
   [timing] route_open:settings      0.7 ms
-  [timing] service_settings        9.5 ms
-  [timing] settings_fill:appearance      1.6 ms
-  [timing] frame_after:route_open:settings     26.7 ms
-  [timing] frame_after:service_settings     17.2 ms
+  [timing] service_settings        6.4 ms
+  [timing] settings_fill:appearance      1.4 ms
+  [timing] frame_after:route_open:settings     18.9 ms
+  [timing] frame_after:service_settings     12.5 ms
   [timing] frame_after:settings_fill:appearance      0.1 ms
+  [timing] settings_fill:shortcuts      1.0 ms
+  [timing] frame_after:settings_fill:shortcuts      0.3 ms
   [timing] page_cache_hit            1
-  [timing] page_cache_miss           1
-  [timing] route_open:library      0.2 ms
-  [timing] service_reading_list      0.0 ms
-  [timing] service_authors         0.2 ms
-  [timing] service_my_library      0.9 ms
-  [timing] library_fill            1.7 ms
-  [timing] frame_after:route_open:library     24.9 ms
-  [timing] frame_after:service_reading_list     24.4 ms
-  [timing] frame_after:service_authors     24.1 ms
-  [timing] frame_after:service_my_library     24.0 ms
-  [timing] frame_after:library_fill      0.1 ms
-  [timing] frame_paint:library_fill    110.5 ms
+  [timing] home_search:ctrl_f      0.1 ms
+  [timing] frame_after:home_search:ctrl_f      0.0 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
   (none -- no UI-loop block over ~100 ms was detected)
@@ -241,10 +230,10 @@ navigation: OK -- the images below are 'home'
   06-keys-home.png: 1600x1000  coloured=5.6%  lit=100.0%
   06a-keys-home-search.png: 1600x1000  coloured=5.6%  lit=100.0%
   07-keys-settings.png: 1600x1000  coloured=0.5%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  08-keys-shortcuts.png: 1600x1000  coloured=0.5%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  09-keys-search.png: 1600x1000  coloured=0.2%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  10-keys-back.png: 1600x1000  coloured=0.2%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
-  11-keys-fullscreen.png: 1600x1000  coloured=0.2%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
+  08-keys-shortcuts.png: 1600x1000  coloured=0.1%  lit=100.0%  <-- low colour; interpret as a cover warning only on a library grid
+  09-keys-search.png: 1600x1000  coloured=5.6%  lit=100.0%
+  10-keys-back.png: 1600x1000  coloured=5.4%  lit=100.0%
+  11-keys-fullscreen.png: 1600x1000  coloured=5.4%  lit=100.0%
   (numbers only -- no threshold is enforced yet; see the docstring)
 
 === screenshot fingerprints ===
@@ -255,41 +244,41 @@ navigation: OK -- the images below are 'home'
   b52296ed375b91e9e370295776069f02  ci-shots-keys/06-keys-home.png
   b52296ed375b91e9e370295776069f02  ci-shots-keys/06a-keys-home-search.png
   c318458d80e8d5a8fa8cafa2bda6f50b  ci-shots-keys/07-keys-settings.png
-  c318458d80e8d5a8fa8cafa2bda6f50b  ci-shots-keys/08-keys-shortcuts.png
-  d75fac9de2b2695e470a2545ad06310b  ci-shots-keys/09-keys-search.png
-  d75fac9de2b2695e470a2545ad06310b  ci-shots-keys/10-keys-back.png
-  d75fac9de2b2695e470a2545ad06310b  ci-shots-keys/11-keys-fullscreen.png
+  072138153bbfc84c9dc7746480be884b  ci-shots-keys/08-keys-shortcuts.png
+  b52296ed375b91e9e370295776069f02  ci-shots-keys/09-keys-search.png
+  c28a98da3336f1ef513a2259b762d726  ci-shots-keys/10-keys-back.png
+  c28a98da3336f1ef513a2259b762d726  ci-shots-keys/11-keys-fullscreen.png
 
 === app stderr (non-timing lines) ===
   
-  (process:5261): Gtk-WARNING **: 03:09:46.667: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:5331): Gtk-WARNING **: 03:38:56.125: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam theme: terracotta-dark -> dark
   kalam: KALAM_ROUTE=home — navigating
 
 === peak memory ===
-books=20 peak_rss_kb=165540 peak_rss_mb=161
+books=20 peak_rss_kb=270804 peak_rss_mb=264
 
 === shutting down ===
 
 === artifacts ===
-  total 1052
-  drwxr-xr-x  3 runner runner   4096 Dec 12 03:12 .
-  drwxr-xr-x 19 runner runner   4096 Dec 12 03:09 ..
-  -rw-r--r--  1 runner runner  93333 Dec 12 03:09 01-home.png
-  -rw-r--r--  1 runner runner  93333 Dec 12 03:09 02-home-settling.png
-  -rw-r--r--  1 runner runner  93333 Dec 12 03:09 03-home-settled.png
-  -rw-r--r--  1 runner runner  93324 Dec 12 03:10 05-keys-library.png
-  -rw-r--r--  1 runner runner 104450 Dec 12 03:10 06-keys-home.png
-  -rw-r--r--  1 runner runner 104450 Dec 12 03:11 06a-keys-home-search.png
-  -rw-r--r--  1 runner runner  87429 Dec 12 03:10 07-keys-settings.png
-  -rw-r--r--  1 runner runner  87429 Dec 12 03:10 08-keys-shortcuts.png
-  -rw-r--r--  1 runner runner  83870 Dec 12 03:12 09-keys-search.png
-  -rw-r--r--  1 runner runner  83870 Dec 12 03:12 10-keys-back.png
-  -rw-r--r--  1 runner runner  83870 Dec 12 03:12 11-keys-fullscreen.png
-  drwxr-xr-x  3 runner runner   4096 Dec 12 03:09 config-home
-  -rw-r--r--  1 runner runner      0 Dec 12 03:09 grim.log
-  -rw-r--r--  1 runner runner   5689 Dec 12 03:11 kalam.log
-  -rw-r--r--  1 runner runner  12599 Dec 12 03:13 report.txt
-  -rw-r--r--  1 runner runner     88 Dec 12 03:09 sway.log
-  -rw-r--r--  1 runner runner   7184 Dec 12 03:09 tree.json
---- run 48922544581 ---
+  total 1120
+  drwxr-xr-x  3 runner runner   4096 Dec 12 03:41 .
+  drwxr-xr-x 19 runner runner   4096 Dec 12 03:38 ..
+  -rw-r--r--  1 runner runner  93333 Dec 12 03:38 01-home.png
+  -rw-r--r--  1 runner runner  93333 Dec 12 03:38 02-home-settling.png
+  -rw-r--r--  1 runner runner  93333 Dec 12 03:38 03-home-settled.png
+  -rw-r--r--  1 runner runner  93324 Dec 12 03:39 05-keys-library.png
+  -rw-r--r--  1 runner runner 104450 Dec 12 03:39 06-keys-home.png
+  -rw-r--r--  1 runner runner 104450 Dec 12 03:39 06a-keys-home-search.png
+  -rw-r--r--  1 runner runner  87429 Dec 12 03:39 07-keys-settings.png
+  -rw-r--r--  1 runner runner 100215 Dec 12 03:39 08-keys-shortcuts.png
+  -rw-r--r--  1 runner runner 104450 Dec 12 03:40 09-keys-search.png
+  -rw-r--r--  1 runner runner 104311 Dec 12 03:41 10-keys-back.png
+  -rw-r--r--  1 runner runner 104311 Dec 12 03:41 11-keys-fullscreen.png
+  drwxr-xr-x  3 runner runner   4096 Dec 12 03:38 config-home
+  -rw-r--r--  1 runner runner      0 Dec 12 03:38 grim.log
+  -rw-r--r--  1 runner runner   5294 Dec 12 03:39 kalam.log
+  -rw-r--r--  1 runner runner  11819 Dec 12 03:41 report.txt
+  -rw-r--r--  1 runner runner     88 Dec 12 03:38 sway.log
+  -rw-r--r--  1 runner runner   7184 Dec 12 03:38 tree.json
+--- run 48925038305 ---

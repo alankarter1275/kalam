@@ -2330,3 +2330,61 @@ Still open after B76, in the owner's order: the motion pass — §0's
 frozen 120/180 ms durations have never had a unit of their own; then
 §50's drag-reorder and column resize; then §54/§55's search states;
 then the narrow ~640 face.
+
+## B77 — the switch wears the house
+
+The owner's photograph of the Book files pane carried a red box around
+the two toggles and one line: they are GTK's toggles, not the theme's.
+He was right in the strictest sense. The house sheet styles switches
+through two classes — `kalam-switch`, the 40×22 Material-You pill the
+reader wears, and `kalam-ui-switch`, the 40×24 row switch of §§9–10 —
+and six constructors never put either class on their widget: the
+settings rows (Libraries, Data and export, Book files), Reading's
+"ask for an impression", Integrations' not-yet switches, the author
+page's follow switch and the PDF reader's cover, grayscale, trim and
+paper switches. A bare `GtkSwitch` is Adwaita's to paint, so Adwaita
+painted it: the blue checked track in the photograph is stock
+`#3584e4`, the one colour in the app that no palette owns.
+
+The sheet had thought about switches exactly once — the focus-ring
+group names `switch:focus-visible` — and never given the element a
+base paint. The base paint now sits in the coat-off block beside
+`button` and `progressbar progress`: track `@kalam_border` at rest and
+`@kalam_accent` when checked, knob `@kalam_text` at rest and white when
+checked, and a disabled switch dimmed through alpha rather than
+pretending to be live. Every declaration that fills a node uses the
+`background:` shorthand, for B74's reason: GTK's own sheet paints the
+track and the knob with opaque `background-image`s, and a per-property
+`background-color` would sit underneath them. The two classed variants
+keep their metrics — the class selectors out-rank the element rule,
+and where specificity ties, their later position in the sheet wins —
+so the reader's 22px white-knob pill is untouched. A future bare
+`Switch::new()` now inherits the house instead of leaking stock blue.
+
+The proof needed an instrument the branch did not have. The settings
+frames live in two places: a top-level publish loop guarded by
+`github.ref == 'refs/heads/main'`, and the branch-dir loop. On this
+branch the top-level files have not moved since 8 November, which is
+why a first comparison of "old and new" Book files frames compared a
+stale file with itself and reported, confidently, no change at all.
+The branch-dir loop runs every run and said the truth: the new dark
+capture's report arrived while its picture had no `cp` line to travel
+by. The matrix gains a plain dark Book files step (the pane had light
+and delete-dialog dark but never the dark pane the owner
+photographed), both settings slug loops gain its slug, and the
+branch-dir publish list gains the pane in both modes.
+
+The frames then say the fix in pixels. Light: the resting track reads
+(216,212,206), the border token, with a (28,25,23) text knob; the
+checked track (193,68,14), the accent, with a white knob. Dark:
+(59,53,49) and (232,221,213) at rest, (212,85,42) and white checked.
+Stock-blue pixels in both frames: zero. A sweep of all thirty-eight
+branch frames for the stock blue finds it in exactly four — the all
+books grid in three states and the tall library — where it is a
+seeded cover's own blue field at the same coordinates in every frame,
+cover art rather than chrome.
+
+Still open after B77, in the owner's order: the motion pass — §0's
+frozen 120/180 ms durations have never had a unit of their own; then
+§50's drag-reorder and column resize; then §54/§55's search states;
+then the narrow ~640 face.

@@ -2152,3 +2152,71 @@ Still open after B73, in the owner's order: the motion pass — §0's
 frozen 120/180 ms durations have never had a unit of their own, and the
 owner has wanted the fluidity for a while; then §50's drag-reorder and
 column resize; then §54/§55's search states; then the narrow ~640 face.
+## B74 — the grey cards, and the page no camera ever saw
+
+The owner marked three author cards in a screenshot and said the
+backgrounds were fine, the boxes were not. They were right, and the
+previous unit's shade story was aimed at a different question than the
+one being asked. The boxes wore a neutral grey — (57,57,57) dark,
+#fafafa light — that is not a house colour in any palette, while their
+borders, radii and padding from the very same rule lived on in house
+colours. A border alive beside a dead fill is the shape of a lost
+layer, not a lost rule.
+
+The hunt went through four wrong doors before the right one. The
+personal-stylesheet door: a user gtk.css at USER priority can outrank
+the house sheet, but CI's runner has none and CI showed the same grey.
+The parse-error door: GTK logs every declaration it drops, and once the
+reports carried the head of the app log instead of its tail, the log
+showed no warnings at all. The cascade door: a probe rule appended
+after the whole sheet, `button.kalam-authors-card { background:
+#ff00ff; }` (the KALAM_CSS_PROBE channel, added for exactly this),
+painted the card magenta — selector fine, priority fine. The second
+probe then appended the same selector with the longhand,
+`background-color: #00ffff`, and the card stayed grey. Shorthand
+works, longhand does not, from the same place at the same priority.
+
+That is a layer fact, not a cascade fact. Adwaita paints its buttons
+with an opaque `background-image`; the cascade resolves per property,
+so a `background-color` declaration wins the colour and is painted
+*underneath* the theme's image — stock grey on top, house border
+around it. The `background:` shorthand resets `background-image` to
+none, which is what actually clears the layer. The house sheet had
+754 shorthand fills and 22 longhands, and every one of the 22 sat on a
+button created by the authors restyle at the base of this branch: the
+authors index cards, the author page's series and highlight cards, the
+merge rows, the initials disc. Every other button in the app had
+always been shorthand, which is why the grey family looked like a
+page-specific mystery instead of a sheet-wide rule. All fills are
+shorthand now, and rule 6 in style.rs records why, in the same list as
+the scrollbar and pixman lessons.
+
+The reason no pixel check ever caught it is the plainest part: no
+capture in the matrix ever opened the authors index. The route existed
+in the app and in the harness; no workflow line asked for it. Both
+modes join the pages group and the published frames from this unit on,
+so the page has pixels to testify with. Two more instruments stay:
+every report now carries GTK's own warnings from the head of the app
+log, and KALAM_CSS_PROBE appends rules after the sheet for yes/no
+questions to the engine in a live run.
+
+The frames prove the fix and price the side effects. The authors cards
+read (26,21,18) in dark and the light frame's neutrals are gone; the
+two authors frames move 21.5 % and 14.4 % of their pixels, which is
+the grey becoming house colour. Twenty of the thirty-three published
+frames are pixel-identical. Of the rest, the home and library bands
+are the scrollbar at rest finally honouring the sheet's own rule —
+visible only with the pointer on the bar — because Adwaita's slider
+image was leaking a faint thumb through the old longhand transparent;
+one home-focus frame caught the search history popover open where the
+older run caught it pre-animation, and one mylibrary-dark frame lost
+the cover-landing race in its last row. Both are run variance of kinds
+the harness already documents, and the dropdown frame gets judged
+properly when §54/§55's search states arrive. The measured rhythms —
+hairline pitch, thumbnail box, chip heights, the B69/B70 freeze — are
+untouched, because none of them ever sat on a longhand.
+
+Still open after B74, in the owner's order: the motion pass — §0's
+frozen 120/180 ms durations have never had a unit of their own, and the
+owner has wanted the fluidity for a while; then §50's drag-reorder and
+column resize; then §54/§55's search states; then the narrow ~640 face.

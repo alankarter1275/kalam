@@ -2220,3 +2220,113 @@ Still open after B74, in the owner's order: the motion pass — §0's
 frozen 120/180 ms durations have never had a unit of their own, and the
 owner has wanted the fluidity for a while; then §50's drag-reorder and
 column resize; then §54/§55's search states; then the narrow ~640 face.
+
+## B75 — the mode no screen ever offered
+
+The owner asked what the three theme modes meant. The honest answer
+turned out to be that only two of them exist anywhere he can reach. The
+Appearance pane writes concrete cards — Forest Light, Forest Dark, and
+the same pair for each palette (decision 145) — and the reader's own
+dropdown lists the same concrete pairs under "App theme". The factory
+default is concrete too: Terracotta Dark. The third mode, "follow the
+desktop", was never a choice on any screen. It lived entirely in the
+plumbing: an id older builds could have stored, a portal listener, a
+GNOME schema listener, and a fallback that guessed when both came back
+empty.
+
+And on this desktop both do come back empty. sway reports no
+light/dark preference through the portal and there is no GNOME schema
+to read, so the mode's whole working life was the guess. That guess is
+what B72 had to coat over and B73 had to go quiet about: the shade
+detours of the last few weeks were machinery for a mode nobody can
+pick, and the open question of which way it should fall back on a
+portal-less compositor disappeared the moment the mode did.
+
+Gone: `ModePref::System`, `watch_system_pref` and its portal and GNOME
+listeners, `system_is_dark`, `system_preference`, `portal_conn`,
+`portal_dark`, `gnome_iface_settings`, `gnome_dark`,
+`refresh_for_system_change`, `resolve_with`, and the `main.rs` call
+that started the watch. `Palette::theme(dark: bool)` went with them —
+it existed to turn a mode into a palette half, and `resolve` now
+matches the two concrete modes onto `light()` and `dark()` directly,
+which left the helper with only a test calling it and the bin build
+seeing dead code. `set_stock_scheme` stays: GTK's own stock variant
+should still follow the house colours, and it reaches GObject through
+`find_property` and `set_property_from_value`, both `ObjectExt`
+methods. The first import sweep took that trait for unused because it
+looked only for `connect` calls, and CI said so in two lines.
+
+A stored `"<palette>-system"` id from before this batch still starts
+the app: it keeps its palette and lands on the house default's mode,
+so an old pref can never fail a launch and never jumps family.
+`choice_parsing_covers_legacy_system_and_palettes` pins that
+(forest-system → Forest + Dark). B73's trace line used to name the
+decider — `(system, asked: portal)` — because the decider was the
+interesting part; with every choice concrete there is nothing to name,
+so the line is now `kalam theme: <id> -> dark|light` and nothing else.
+
+If kalam ever meets a desktop that does report a preference and the
+owner wants it followed, the mode comes back as a visible toggle with
+its own unit and its own frame. That is B74's rule wearing different
+clothes: no page without a camera, and now no mode without a face.
+
+## B76 — the tick that lagged
+
+Clicking a theme card did everything except one thing: the toast and
+the tooltip named the new theme, the page recoloured, and the selected
+card's accent ring and tick badge kept the *previous* palette's green
+until something else happened — a page switch, a workspace switch, a
+focus lost and found. The owner's words were "very small thing but
+it's kind of bugging me", with two frames: Forest Dark selected and
+correctly green, then Terracotta Dark applied with the ring and tick
+still green.
+
+The ring and the badge are not CSS. They are Cairo, drawn in the card's
+draw handler from colours read out of hidden probe labels — the
+GTK4-safe replacement for the deprecated named-colour lookup, and the
+mechanism every drawn widget in the house uses. `probe_color` asked the
+label for its computed colour, and GTK validates the style of an
+invisible widget lazily: in the very frame a theme swap lands, the
+probe is still wearing the old accent. Any later event that forces a
+restyle — focus moving, a page rebuilding, the workspace switching —
+heals it, which is precisely why the owner's three workarounds all
+worked and why the defect looked like a one-change lag rather than a
+wrong colour.
+
+The fix reads the token at its source. The stylesheet's `@define-color`
+block is generated from the resolved Rust theme, so the theme already
+holds the exact value the probe was asking CSS for. `probe_color` now
+takes the probe's token class, looks that token up in
+`theme::applied_theme()` — the choice `apply_choice` remembered, the
+same process-wide record the Settings snapshot reads so a run-only
+`KALAM_THEME` cannot make the pane lie — and parses the hex. The probe
+label stays in the tree as the carrier of the token's *name*. The
+signature did not move, so all eight probe users heal in one stroke:
+the picker's ring and tick, the home ribbon, the list glyphs, the
+segmented progress bar, the ratings, the selection chips, the timeline,
+the search box's background. One token stays on the computed read and
+says so in the code: `kalam-ui-token-search-match` is CSS's
+`alpha(text, …)` and the theme has no field of its own for it, so there
+is nothing at the source to read.
+
+The frames prove the fix changed *when* a colour is right and not *what*
+it is. Every published frame that is dense with probe drawing —
+allbooks in both modes and in selection, authors in both, home fold,
+search, tall, empty, book3 and loading, keys-home, keys-search,
+mylibrary-empty — is byte-identical to the previous run. The frames
+that moved are the variance families the harness already documents: the
+scrollbar-at-rest band across the home and library lights, B22's
+real-keystroke frame catching the search popover open and the cover
+race differently, and 385 pixels of sub-pixel antialiasing on the
+allbooks indexing line, where the text ("20 of 20") and its colour
+(±1 on the darkest glyph pixel) are unchanged and the run simply
+settled a second faster. What no still frame can show is the lag
+itself: a capture happens after settle, when both the old path and the
+new one agree. If the owner wants that instrument, it is a two-frame
+capture — one in the click's own frame, one after a focus change — and
+it needs a card-click action in the harness to drive it.
+
+Still open after B76, in the owner's order: the motion pass — §0's
+frozen 120/180 ms durations have never had a unit of their own; then
+§50's drag-reorder and column resize; then §54/§55's search states;
+then the narrow ~640 face.

@@ -1778,6 +1778,13 @@ jobs:
             SETTINGS_FIXTURE=1 SETTINGS_PANE=book-files THEME=terracotta-light OUTPUT_W=1600 OUTPUT_H=1200 \
             docs/ci/screenshot.sh
 
+      - name: open settings book files (dark) and report
+        if: matrix.group == 'settings-a'
+        run: |
+          BOOKS=20 OUT=ci-shots-settings-book-files-dark SETTLE=10 ROUTE=settings \
+            SETTINGS_FIXTURE=1 SETTINGS_PANE=book-files THEME=terracotta-dark OUTPUT_W=1600 OUTPUT_H=1200 \
+            docs/ci/screenshot.sh
+
       - name: open settings delete-backups dialog (dark) and report
         if: matrix.group == 'settings-a'
         run: |
@@ -2233,6 +2240,7 @@ jobs:
                       settings-reading-light settings-reading-dropdown-dark \
                       settings-libraries-light settings-libraries-open-dark \
                       settings-data-export-dark settings-book-files-light \
+                      settings-book-files-dark \
                       settings-book-files-delete-dark settings-watch-light \
                       settings-watch-dropdown-dark settings-watch-empty-light \
                       settings-dictionaries-drag-light \
@@ -2512,6 +2520,7 @@ jobs:
                       settings-reading-light settings-reading-dropdown-dark \
                       settings-libraries-light settings-libraries-open-dark \
                       settings-data-export-dark settings-book-files-light \
+                      settings-book-files-dark \
                       settings-book-files-delete-dark settings-watch-light \
                       settings-watch-dropdown-dark settings-watch-empty-light \
                       settings-dictionaries-drag-light \

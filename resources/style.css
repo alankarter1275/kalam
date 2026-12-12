@@ -31,6 +31,61 @@ progressbar progress {
   margin: 0;
 }
 
+/* B77: the owner's photograph of the Book files pane caught the last
+   stock paint in the house. Six places build a bare GtkSwitch — the
+   settings rows (Libraries, Data, Book files), Reading's impression
+   ask, Integrations' not-yet switches, the author page's follow
+   switch and the PDF reader's cover, grayscale, trim and paper
+   switches — and none of them wore a house class, so Adwaita's blue
+   track and grey knob stood in for the theme. The two classed
+   variants further down keep their own metrics; this is the base
+   every switch inherits, so a future bare Switch::new() cannot leak
+   stock blue again. Shorthand for the same reason as rule 6 in
+   src/style.rs: GTK's sheet paints the track and the knob with opaque
+   background-images, and a per-property background-color would land
+   underneath them. */
+switch {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  min-width: 40px;
+  min-height: 24px;
+  border-radius: 999px;
+  background: @kalam_border;
+}
+
+switch:checked {
+  background: @kalam_accent;
+}
+
+switch slider {
+  margin: 3px;
+  border: none;
+  box-shadow: none;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 999px;
+  background: @kalam_text;
+}
+
+switch:checked slider {
+  background: white;
+}
+
+/* A switch the app has turned off itself — Integrations' not-yet
+   rows — dims rather than pretending to be live. */
+switch:disabled {
+  background: alpha(@kalam_border, 0.5);
+}
+
+switch:disabled slider {
+  background: @kalam_text_dim;
+}
+
+switch:checked:disabled {
+  background: alpha(@kalam_accent, 0.45);
+}
+
 /* ── window ─────────────────────────────────────────── */
 window.kalam-window {
     background: @kalam_bg;

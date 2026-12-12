@@ -53,7 +53,23 @@
 //! `KALAM_NO_CSS=1 cargo run` starts the app with no custom stylesheet. If a
 //! rendering warning still appears, the cause is not in this file. Use it
 //! *before* theorising. `GTK_DEBUG=interactive` shows which rule actually wins
-//! on a given node.
+//! on a given node. `KALAM_CSS_PROBE='<rules>'` appends rules after the whole
+//! sheet for cascade yes/no questions in a live run (B74), and every CI
+//! report carries GTK's own parse warnings from the head of the app log.
+//!
+//! ### 6. On buttons, `background-color:` loses to the theme's image layer
+//! Adwaita paints its buttons with an opaque `background-image`. The cascade
+//! resolves per property, so a `background-color` declaration from this sheet
+//! wins the colour and is then painted *underneath* the theme's image — the
+//! widget wears stock grey while its border, radius and padding from the same
+//! rule live on, which reads like a mystery and is only a layer order. The
+//! `background:` shorthand resets `background-image` to none, which is what
+//! actually clears the layer. Every fill in this sheet therefore uses the
+//! shorthand; a fresh `background-color:` on any button will silently wear
+//! the stock colour instead. B74: twenty-two longhands, all of them on
+//! buttons from the authors restyle, dressed the whole authors family in
+//! Adwaita grey in every frame and on every desk, and no pixel check saw it
+//! because no capture ever opened the page.
 
 pub const APP_CSS: &str = include_str!("../resources/style.css");
 

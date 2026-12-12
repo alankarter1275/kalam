@@ -1253,21 +1253,7 @@ jobs:
           BOOKS=20 OUT=ci-shots-authors-dark SETTLE=20 ROUTE=authors \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
             docs/ci/screenshot.sh
-      # B74's second question to the engine: the first probe proved
-      # the selector reaches the card (magenta) when appended last
-      # with the shorthand. This one appends the LONGHAND with a
-      # literal — cyan means the longhand itself is fine and the
-      # failure sits in the original rule's position or value; grey
-      # means GTK drops every background-color longhand in this
-      # sheet, which no one would believe without seeing it. The
-      # report now carries GTK's own parse warnings either way.
-      - name: probe the authors card cascade (dark)
-        if: matrix.group == 'pages'
-        run: |
-          BOOKS=20 OUT=ci-shots-authors-probe SETTLE=20 ROUTE=authors \
-            THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
-            KALAM_CSS_PROBE='button.kalam-authors-card { background-color: #00ffff; }' \
-            docs/ci/screenshot.sh
+
       # §49's floating bar over the grid it acts on (B70): the page
       # opens in selection mode with three books picked, so the pill
       # stands with its count, its dimmed-until-needed actions and
@@ -2769,8 +2755,7 @@ jobs:
             "$CILOG_DIR/authors-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-authors-dark/03-authors-settled.png \
             "$CILOG_DIR/authors-terracotta-dark.png" 2>/dev/null || true
-          cp ci-shots-authors-probe/03-authors-settled.png \
-            "$CILOG_DIR/authors-probe-terracotta-dark.png" 2>/dev/null || true
+
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

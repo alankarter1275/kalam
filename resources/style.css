@@ -86,7 +86,7 @@ scrollbar slider {
     min-width: 5px;
     min-height: 36px;
     border-radius: 999px;
-    background-color: transparent;
+    background: transparent;
     opacity: 1;
     transition: background-color 130ms ease;
 }
@@ -101,7 +101,7 @@ scrollbar.horizontal slider {
 scrollbar slider:disabled,
 scrollbar.overlay-indicator slider:disabled,
 scrollbar > range > trough > slider:disabled {
-    background-color: transparent;
+    background: transparent;
     opacity: 1;
 }
 
@@ -110,13 +110,13 @@ scrollbar > range > trough > slider:disabled {
    wheel or two-finger scroll shows nothing. */
 scrollbar:hover slider,
 scrollbar.hovering slider {
-    background-color: alpha(@kalam_text_dim, 0.55);
+    background: alpha(@kalam_text_dim, 0.55);
 }
 
 /* Theme accent while actually dragging the bar. */
 scrollbar.dragging slider,
 scrollbar slider:active {
-    background-color: @kalam_accent;
+    background: @kalam_accent;
 }
 
 /* ── nav rail (design-system §56) ───────────────────── */
@@ -1663,7 +1663,7 @@ progressbar.kalam-float-progress progress {
 .kalam-float-tags-scroll > scrollbar,
 .kalam-float-tags-scroll > scrollbar slider {
     background: transparent;
-    background-color: transparent;
+    background: transparent;
     border: none;
     margin: 0;
     padding: 0;
@@ -7040,14 +7040,14 @@ button.kalam-lightbox-tool-btn.close:hover {
    radius 14, no arrow. Type and colour come from the tokens alone. */
 popover.kalam-reader-dict-popover { background: transparent; }
 popover.kalam-reader-dict-popover > contents {
-  background-color: transparent;
+  background: transparent;
   border: none;
   padding: 0;
   box-shadow: none;
 }
 
 .k-popup {
-  background-color: @kalam_card;
+  background: @kalam_card;
   border: 1px solid @kalam_border;
   border-radius: 14px;
   box-shadow: 0 16px 40px alpha(#000, 0.35);
@@ -7080,11 +7080,11 @@ popover.kalam-reader-dict-popover > contents {
   padding: 0;
 }
 .k-save-btn:hover, .k-audio-btn:hover, .k-back-btn:hover {
-  background-color: @kalam_hover;
+  background: @kalam_hover;
   color: @kalam_text;
 }
 .k-save-btn.saved {
-  background-color: @kalam_accent;
+  background: @kalam_accent;
   border-color: @kalam_accent;
   color: @kalam_paper;
 }
@@ -7141,7 +7141,7 @@ popover.kalam-reader-dict-popover > contents {
 .k-chip {
   font-size: 12.5px;
   color: @kalam_text;
-  background-color: @kalam_hover;
+  background: @kalam_hover;
   border-radius: 999px;
   border: 1px solid @kalam_border;
   padding: 4px 12px;
@@ -7153,7 +7153,7 @@ popover.kalam-reader-dict-popover > contents {
 }
 
 .k-idiom-item {
-  background-color: @kalam_hover;
+  background: @kalam_hover;
   border-radius: 10px;
   padding: 10px 12px;
 }
@@ -8694,7 +8694,7 @@ button.kalam-authorpage-open-series {
 .kalam-authorpage-portrait { border-radius: 999px; }
 .kalam-authorpage-portrait-initials {
   border-radius: 999px;
-  background-color: @kalam_card;
+  background: @kalam_card;
   border: 1px solid @kalam_border;
 }
 .kalam-authorpage-initials-text {
@@ -8727,7 +8727,7 @@ menubutton.kalam-ui-menu-trigger.kalam-authorpage-more-btn > button {
 /* Series card (§26): 124 high (set in Rust), bg fill, 1px border,
    radius 14, padding 20; hover border-2 grey + card wash (51). */
 button.kalam-authorpage-card {
-  background-color: @kalam_bg;
+  background: @kalam_bg;
   border: 1px solid @kalam_border;
   border-radius: 14px;
   box-shadow: none;
@@ -8735,7 +8735,7 @@ button.kalam-authorpage-card {
 }
 button.kalam-authorpage-card:hover {
   border-color: alpha(@kalam_text_dim, 0.6);
-  background-color: @kalam_card;
+  background: @kalam_card;
 }
 button.kalam-authorpage-card:focus-visible {
   outline: 2px solid @kalam_accent;
@@ -8753,7 +8753,7 @@ button.kalam-authorpage-card:focus-visible {
    the content does not shift when the card opens. */
 button.kalam-authorpage-card.open,
 button.kalam-authorpage-card.open:hover {
-  background-color: @kalam_bg;
+  background: @kalam_bg;
   border: none;
   padding: 20px;
 }
@@ -8772,7 +8772,7 @@ button.kalam-authorpage-card.open:hover {
    the joined outline is the Cairo overlay below. The radius still
    clips the background into the panel's half of the joined shape. */
 .kalam-authorpage-panel {
-  background-color: @kalam_bg;
+  background: @kalam_bg;
   border: none;
   border-radius: 0 0 14px 14px;
   box-shadow: none;
@@ -8805,7 +8805,7 @@ button.kalam-authorpage-panel-cover:focus-visible {
 /* Highlight card (§29): 420 wide, bg, 1px border, radius 14; the
    whole card is the button, its head/body sections carry padding. */
 button.kalam-authorpage-hl-card {
-  background-color: @kalam_bg;
+  background: @kalam_bg;
   border: 1px solid @kalam_border;
   border-radius: 14px;
   box-shadow: none;
@@ -8813,7 +8813,7 @@ button.kalam-authorpage-hl-card {
 }
 button.kalam-authorpage-hl-card:hover {
   border-color: alpha(@kalam_text_dim, 0.6);
-  background-color: @kalam_card;
+  background: @kalam_card;
 }
 button.kalam-authorpage-hl-card:focus-visible {
   outline: 2px solid @kalam_accent;
@@ -9174,7 +9174,7 @@ entry.kalam-authors-search:focus-within {
 }
 
 button.kalam-authors-card {
-  background-color: @kalam_bg;
+  background: @kalam_bg;
   border: 1px solid @kalam_border;
   border-radius: 14px;
   box-shadow: none;
@@ -9182,7 +9182,7 @@ button.kalam-authors-card {
 }
 button.kalam-authors-card:hover {
   border-color: alpha(@kalam_text_dim, 0.6);
-  background-color: @kalam_card;
+  background: @kalam_card;
 }
 button.kalam-authors-card:focus-visible {
   outline: 2px solid @kalam_accent;
@@ -9226,10 +9226,10 @@ button.kalam-author-merge-row {
   padding: 8px 10px;
 }
 button.kalam-author-merge-row:hover {
-  background-color: @kalam_card;
+  background: @kalam_card;
 }
 button.kalam-author-merge-row.selected {
-  background-color: @kalam_card;
+  background: @kalam_card;
   border-color: @kalam_accent;
 }
 button.kalam-author-merge-row:focus-visible {

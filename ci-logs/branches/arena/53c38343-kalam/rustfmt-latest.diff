@@ -120,7 +120,7 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 67cbc76..4d1aa83 100644
+index 21f013c..3569c62 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -35,7 +35,6 @@
@@ -216,6 +216,36 @@ index 971a999..dd0255d 100644
      }
  
      /// Add an action row with a §13 key chip at the right edge
+diff --git a/src/widgets/paint.rs b/src/widgets/paint.rs
+index ff527ca..5fcba82 100644
+--- a/src/widgets/paint.rs
++++ b/src/widgets/paint.rs
+@@ -31,14 +31,17 @@ pub fn color_probe(css_class: &str) -> gtk::Label {
+ /// the old computed read rather than failing silent.
+ pub fn probe_color(probe: &gtk::Label) -> gtk::gdk::RGBA {
+     let theme = crate::theme::applied_theme();
+-    let hex = probe.css_classes().iter().find_map(|class| match class.as_str() {
+-        "kalam-ui-token-accent" => Some(theme.accent),
+-        "kalam-ui-token-accent-fill" => Some(theme.accent_fill),
+-        "kalam-ui-token-text-dim" => Some(theme.text_dim),
+-        "kalam-ui-token-border" => Some(theme.border),
+-        "kalam-ui-token-text" => Some(theme.text),
+-        _ => None,
+-    });
++    let hex = probe
++        .css_classes()
++        .iter()
++        .find_map(|class| match class.as_str() {
++            "kalam-ui-token-accent" => Some(theme.accent),
++            "kalam-ui-token-accent-fill" => Some(theme.accent_fill),
++            "kalam-ui-token-text-dim" => Some(theme.text_dim),
++            "kalam-ui-token-border" => Some(theme.border),
++            "kalam-ui-token-text" => Some(theme.text),
++            _ => None,
++        });
+     match hex {
+         Some(hex) => rgba(hex),
+         None => probe.color(),
 diff --git a/src/widgets/shelf.rs b/src/widgets/shelf.rs
 index c432900..e5c50fe 100644
 --- a/src/widgets/shelf.rs
@@ -368,35 +398,5 @@ index c432900..e5c50fe 100644
 -                    k_cancel();
 -                    k_fill(i);
 -                    k_show(i);
-+                Key::Return | Key::KP_Enter => {
-+                    let sel = k_state.borrow().selected;
-+                    if let Some(i) = sel {
-+                        k_cancel();
-+                        k_fill(i);
-+                        k_show(i);
-+                    }
-+                    gtk::glib::Propagation::Stop
-                 }
--                gtk::glib::Propagation::Stop
--            }
--            Key::Escape => {
--                k_pop.popdown();
--                gtk::glib::Propagation::Stop
-+                Key::Escape => {
-+                    k_pop.popdown();
-+                    gtk::glib::Propagation::Stop
-+                }
-+                _ => gtk::glib::Propagation::Proceed,
-             }
--            _ => gtk::glib::Propagation::Proceed,
--        }
-         });
-         root.add_controller(keys);
-     });
- 
--
-     // CI's photograph of the keyboard path (B38): the lever does
-     // what three Downs and an Enter would -- select a bar and open
-     // its card -- because the harness sends no arrows of its own.
-(truncated: 103 further diff lines not committed)
---- run 48972562591 ---
+(truncated: 133 further diff lines not committed)
+--- run 48972613338 ---

@@ -360,13 +360,6 @@ impl Palette {
         }
     }
 
-    pub fn theme(self, dark: bool) -> Theme {
-        if dark {
-            self.dark()
-        } else {
-            self.light()
-        }
-    }
 }
 
 /// How the mode is chosen: explicitly light or explicitly dark. A
@@ -782,8 +775,8 @@ mod tests {
             }
         );
         for p in Palette::ALL {
-            assert_eq!(p.theme(true).palette, p.id());
-            assert_eq!(p.theme(false).palette, p.id());
+            assert_eq!(p.dark().palette, p.id());
+            assert_eq!(p.light().palette, p.id());
         }
     }
 

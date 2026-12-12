@@ -1253,18 +1253,20 @@ jobs:
           BOOKS=20 OUT=ci-shots-authors-dark SETTLE=20 ROUTE=authors \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
             docs/ci/screenshot.sh
-      # B74's cascade question, asked of the engine itself: the card
-      # wears a neutral grey in every frame while its border from the
-      # same rule lives. Two probe rules, one run: magenta if the
-      # card's own selector reaches it through the cascade, a green
-      # outline if the structural path (flowbox child button) does.
-      # Whichever colour appears names the side of the failure.
+      # B74's second question to the engine: the first probe proved
+      # the selector reaches the card (magenta) when appended last
+      # with the shorthand. This one appends the LONGHAND with a
+      # literal — cyan means the longhand itself is fine and the
+      # failure sits in the original rule's position or value; grey
+      # means GTK drops every background-color longhand in this
+      # sheet, which no one would believe without seeing it. The
+      # report now carries GTK's own parse warnings either way.
       - name: probe the authors card cascade (dark)
         if: matrix.group == 'pages'
         run: |
           BOOKS=20 OUT=ci-shots-authors-probe SETTLE=20 ROUTE=authors \
             THEME=terracotta-dark OUTPUT_W=1280 OUTPUT_H=900 \
-            KALAM_CSS_PROBE='button.kalam-authors-card { background: #ff00ff; } flowboxchild button { outline: 2px solid #00ff00; }' \
+            KALAM_CSS_PROBE='button.kalam-authors-card { background-color: #00ffff; }' \
             docs/ci/screenshot.sh
       # §49's floating bar over the grid it acts on (B70): the page
       # opens in selection mode with three books picked, so the pill

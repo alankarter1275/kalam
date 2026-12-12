@@ -550,6 +550,15 @@ else
   say "readiness: route and window seen after $(( $(now_s) - APP_START ))s"
 fi
 
+# B74: the engine's own voice about the stylesheet. GTK logs every
+# declaration it drops as a Gtk-WARNING at load time -- the head of the
+# app log, which the report never carried (it tails). A grey card with
+# a living border next to it is exactly the shape of a dropped
+# declaration, so the warnings travel with every report from now on.
+say "--- gtk/css warnings from the app log ---"
+grep -E "Gtk-(WARNING|CRITICAL)" "$OUT/kalam.log" | head -30 | tee -a "$REPORT" || true
+say "--- end warnings ---"
+
 WINDOWS="$(swaymsg -t get_tree | grep -c '"app_id"' || true)"
 say "toplevel windows seen: $WINDOWS"
 swaymsg -t get_tree > "$OUT/tree.json" 2>/dev/null || true

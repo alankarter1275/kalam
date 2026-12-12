@@ -68,4 +68,4 @@ src/widgets/paint.rs:52:5: [1m[91merror[E0308][0m: arguments to this function
    [1m[94m= [0m[1mnote[0m: `cargo::unused_dependencies` is set to `warn` by default
 [1m[96mhelp[0m: consider removing the dependency on `image`
 [1m[33mwarning[0m: `chapbook-render-tinyskia` (manifest) generated 1 warning
---- run 48972562591 ---
+--- run 48972613338 ---

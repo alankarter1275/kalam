@@ -700,6 +700,14 @@ pub fn current(catalog: &crate::db::Catalog) -> Theme {
     current_choice(catalog).resolve()
 }
 
+/// The theme [`apply_choice`] installed last, asked without a catalog:
+/// what drawn widgets read when they want the house colours in Rust
+/// rather than through CSS (B76). Before the first install it is the
+/// default choice.
+pub fn applied_theme() -> Theme {
+    applied_choice().map_or_else(|| ThemeChoice::DEFAULT.resolve(), ThemeChoice::resolve)
+}
+
 /// Persist and apply a choice in one step.
 pub fn save_and_apply_choice(catalog: &crate::db::Catalog, choice: &ThemeChoice) {
     catalog.set_pref(PREF_KEY, &choice.id());

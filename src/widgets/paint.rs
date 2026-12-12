@@ -18,9 +18,38 @@ pub fn color_probe(css_class: &str) -> gtk::Label {
     probe
 }
 
-/// Read a probe's resolved foreground colour.
+/// Read a probe's token colour from the applied theme, not from the
+/// label's computed CSS. GTK recomputes an invisible widget's style
+/// lazily, so a probe read in the same frame as a theme swap returns
+/// the *previous* palette's colour: the Appearance picker's ring and
+/// tick kept the old accent until the next focus change or page
+/// rebuild restyled the probe (B76, the owner's tick that lagged).
+/// The CSS tokens are generated from this same Rust theme, so reading
+/// the theme reads the token's definition at the source, fresh in the
+/// very frame the swap lands. The probe stays in the tree as the
+/// carrier of the token's name; an unrecognised class falls back to
+/// the old computed read rather than failing silent.
 pub fn probe_color(probe: &gtk::Label) -> gtk::gdk::RGBA {
-    probe.color()
+    let theme = crate::theme::applied_theme();
+    let hex = probe.css_classes().iter().find_map(|class| match class.as_str() {
+        "kalam-ui-token-accent" => Some(theme.accent),
+        "kalam-ui-token-accent-fill" => Some(theme.accent_fill),
+        "kalam-ui-token-text-dim" => Some(theme.text_dim),
+        "kalam-ui-token-border" => Some(theme.border),
+        "kalam-ui-token-text" => Some(theme.text),
+        _ => None,
+    });
+    match hex {
+        Some(hex) => rgba(hex),
+        None => probe.color(),
+    }
+}
+
+/// Parse a house `#rrggbb` hex at full alpha.
+fn rgba(hex: &str) -> gtk::gdk::RGBA {
+    let b = hex.trim_start_matches('#');
+    let ch = |i: usize| u8::from_str_radix(&b[i..i + 2], 16).unwrap_or(0) as f64 / 255.0;
+    gtk::gdk::RGBA::new(ch(0), ch(2), ch(4), 1.0)
 }
 
 /// Set a Cairo source from a GDK colour, replacing its alpha.

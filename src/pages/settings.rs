@@ -1280,8 +1280,10 @@ fn palette_card(
     let focused = Rc::new(Cell::new(false));
 
     // The ring and badge are painted in the *current* theme's colours;
-    // hidden probe labels resolve them off the installed CSS, so a
-    // theme switch recolours the picker without a rebuild.
+    // the probe labels name the tokens, and paint::probe_color reads
+    // them off the applied theme in Rust (B76), so the click that
+    // changes the theme recolours ring and tick in the same frame —
+    // no rebuild, no focus change, no lag.
     let outer = gtk::Box::new(gtk::Orientation::Vertical, 2);
     let accent_probe = crate::widgets::paint::color_probe("kalam-ui-token-accent");
     let fill_probe = crate::widgets::paint::color_probe("kalam-ui-token-accent-fill");

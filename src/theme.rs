@@ -751,11 +751,18 @@ fn install_css(theme: &Theme) {
     // The appearance override rides last: the Appearance pane's font
     // choices (decision 146) are generated rules appended after the app
     // sheet, where equal specificity means the later rule wins.
+    // B74's cascade probe: rules appended after everything else at the
+    // same priority, so a CI run can ask the engine yes/no questions
+    // ("does this selector reach this widget?") by painting it an
+    // unmissable colour. Empty unless KALAM_CSS_PROBE is set, which
+    // only a diagnostic run ever sets.
+    let probe = std::env::var("KALAM_CSS_PROBE").unwrap_or_default();
     let css = format!(
-        "{}{}{}",
+        "{}{}{}{}",
         css_variables(theme),
         crate::style::APP_CSS,
-        crate::appearance::override_css()
+        crate::appearance::override_css(),
+        probe
     );
     relm4::set_global_css(&css);
     notify_theme_applied(theme);

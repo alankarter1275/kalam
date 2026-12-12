@@ -2747,6 +2747,13 @@ jobs:
             "$CILOG_DIR/allbooks-list-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-allbooks-listmenu/03-all-books-settled.png \
             "$CILOG_DIR/allbooks-listmenu-terracotta-light.png" 2>/dev/null || true
+          # The authors index joins the published frames (B74): the
+          # page the owner's grey-card report landed on, and the only
+          # page the matrix never photographed until this run.
+          cp ci-shots-authors-light/03-authors-settled.png \
+            "$CILOG_DIR/authors-terracotta-light.png" 2>/dev/null || true
+          cp ci-shots-authors-dark/03-authors-settled.png \
+            "$CILOG_DIR/authors-terracotta-dark.png" 2>/dev/null || true
           cp ci-shots-home-focus-light/03-home-settled.png \
             "$CILOG_DIR/home-focus-terracotta-light.png" 2>/dev/null || true
           cp ci-shots-home-shelf-weeks-light/03-home-settled.png \

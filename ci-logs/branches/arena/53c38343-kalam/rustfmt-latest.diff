@@ -120,7 +120,7 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index d8674e6..06de0ea 100644
+index d080ae3..9393311 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -519,8 +519,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
@@ -136,7 +136,18 @@ index d8674e6..06de0ea 100644
  }
  
  fn portal_dark() -> Option<bool> {
-@@ -835,7 +837,10 @@ pub fn apply_choice(choice: &ThemeChoice) {
+@@ -573,9 +575,7 @@ fn set_stock_scheme(dark: bool) {
+         // GtkInterfaceColorScheme, GTK 4.20: unsupported 0, default 1,
+         // dark 2, light 3.
+         let wanted = if dark { 2 } else { 3 };
+-        match gtk::glib::value::ToValue::to_value(&wanted)
+-            .transform_with_type(pspec.value_type())
+-        {
++        match gtk::glib::value::ToValue::to_value(&wanted).transform_with_type(pspec.value_type()) {
+             Ok(value) => settings.set_property_from_value("gtk-interface-color-scheme", &value),
+             Err(err) => eprintln!("kalam theme: stock scheme set failed: {err}"),
+         }
+@@ -837,7 +837,10 @@ pub fn apply_choice(choice: &ThemeChoice) {
      // the terminal already holds who answered and what it produced.
      let variant = if theme.dark { "dark" } else { "light" };
      match source {
@@ -387,16 +398,5 @@ index c432900..e5c50fe 100644
 -            }
 -            Key::Escape => {
 -                k_pop.popdown();
--                gtk::glib::Propagation::Stop
-+                Key::Escape => {
-+                    k_pop.popdown();
-+                    gtk::glib::Propagation::Stop
-+                }
-+                _ => gtk::glib::Propagation::Proceed,
-             }
--            _ => gtk::glib::Propagation::Proceed,
--        }
-         });
-         root.add_controller(keys);
-(truncated: 109 further diff lines not committed)
---- run 48901193006 ---
+(truncated: 120 further diff lines not committed)
+--- run 48905153837 ---

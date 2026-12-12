@@ -12,8 +12,8 @@
 //! old theme was dark, so nobody is surprised by a light window after
 //! upgrading.
 //!
-//! Stored form is a *choice* — palette plus Light / Dark / System — under the
-//! same `ui.theme` pref (`"terracotta-dark"`, `"forest-system"`, …). A
+//! Stored form is a *choice* — palette plus Light or Dark — under the
+//! same `ui.theme` pref (`"terracotta-dark"`, `"forest-dark"`, …). A
 //! [`Theme`] is one resolved palette/mode combination with concrete colours.
 //!
 //! Two deliberate deviations from a literal reading of the design tokens,
@@ -35,9 +35,6 @@
 //! `paper_ink` below are the design's PDF page tokens, defined now so the
 //! PDF chrome phase consumes tokens instead of inventing values.
 
-use gtk::gio::prelude::SettingsExtManual;
-use gtk::glib::object::ObjectExt;
-use gtk::glib::variant::ToVariant;
 
 /// One resolved palette/mode combination. Every field is a CSS colour
 /// literal (or a GTK colour function over one, for the alpha tokens).
@@ -370,12 +367,15 @@ impl Palette {
     }
 }
 
-/// How the mode is chosen: explicitly, or by following the system.
+/// How the mode is chosen: explicitly light or explicitly dark. A
+/// third variant once meant "follow the desktop", but no screen ever
+/// offered it and the desktop this app lives on has no light/dark
+/// setting to report, so B75 retired it together with the listening
+/// machinery that only it needed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModePref {
     Light,
     Dark,
-    System,
 }
 
 impl ModePref {
@@ -383,7 +383,6 @@ impl ModePref {
         match self {
             ModePref::Light => "light",
             ModePref::Dark => "dark",
-            ModePref::System => "system",
         }
     }
 }
@@ -401,33 +400,25 @@ impl ThemeChoice {
         mode: ModePref::Dark,
     };
 
-    /// Stored form, e.g. `"terracotta-dark"` or `"forest-system"`.
+    /// Stored form, e.g. `"terracotta-dark"`.
     pub fn id(self) -> String {
         format!("{}-{}", self.palette.id(), self.mode.id())
     }
 
     pub fn label(self) -> String {
         match self.mode {
-            ModePref::System => format!("{} · System", self.palette.label()),
             ModePref::Light => self.palette.light().label.to_string(),
             ModePref::Dark => self.palette.dark().label.to_string(),
         }
     }
 
-    /// The concrete theme, given whether the system is currently dark.
-    pub fn resolve_with(self, system_dark: bool) -> Theme {
+    /// The concrete theme this choice names. Every choice is concrete
+    /// since B75 retired the mode that asked the desktop, so this is
+    /// the whole of resolving.
+    pub fn resolve(self) -> Theme {
         match self.mode {
             ModePref::Light => self.palette.light(),
             ModePref::Dark => self.palette.dark(),
-            ModePref::System => self.palette.theme(system_dark),
-        }
-    }
-
-    /// The concrete theme right now.
-    pub fn resolve(self) -> Theme {
-        match self.mode {
-            ModePref::System => self.resolve_with(system_is_dark()),
-            _ => self.resolve_with(false),
         }
     }
 }
@@ -466,7 +457,10 @@ pub fn choice_by_id(id: &str) -> ThemeChoice {
     let mode = match mode_id {
         "light" => ModePref::Light,
         "dark" => ModePref::Dark,
-        "system" => ModePref::System,
+        // An id stored before B75 retired the follow-the-desktop
+        // mode: keep the palette and land on the house default's mode,
+        // rather than jumping families or failing to start.
+        "system" => ModePref::Dark,
         _ => return ThemeChoice::DEFAULT,
     };
     ThemeChoice { palette, mode }
@@ -479,77 +473,6 @@ pub fn choice_by_id(id: &str) -> ThemeChoice {
 #[cfg(test)]
 pub fn by_id(id: &str) -> Theme {
     choice_by_id(id).resolve()
-}
-
-/// Whether the system currently prefers dark. Asked of the desktop
-/// itself, not of a toolkit house style: the XDG settings portal first
-/// (the cross-desktop answer, GNOME and KDE and sway alike), then the
-/// GNOME schema for desktops without a portal, then light — the
-/// freedesktop convention for "no preference anywhere", and exactly
-/// what Adwaita answered on a portal-less sway before the coat came
-/// off. A System choice on such a desktop must not flip variant just
-/// because the questioner changed.
-/// Outside a running GTK application (unit tests) there is no display
-/// to ask; answer dark, which matches the default choice.
-fn system_is_dark() -> bool {
-    system_preference().0
-}
-
-/// As [`system_is_dark`], but naming who answered, for the trace line
-/// [`apply_choice`] prints: the portal, the GNOME schema, or nobody at
-/// all — in which case light, the freedesktop convention for no
-/// preference anywhere and Adwaita's old answer on such a desktop.
-fn system_preference() -> (bool, &'static str) {
-    if gtk::gdk::Display::default().is_none() {
-        return (true, "no display; house default");
-    }
-    if let Some(dark) = portal_dark() {
-        return (dark, "xdg desktop portal");
-    }
-    if let Some(dark) = gnome_dark() {
-        return (dark, "GNOME schema");
-    }
-    (false, "no desktop preference")
-}
-
-fn portal_conn() -> Option<gtk::gio::DBusConnection> {
-    gtk::gio::bus_get_sync(gtk::gio::BusType::Session, gtk::gio::Cancellable::NONE).ok()
-}
-
-/// A portal value arrives as a variant inside a variant; accept either
-/// depth rather than betting on the wrapper's mood.
-fn unwrap_u32(v: gtk::glib::Variant) -> Option<u32> {
-    v.get::<u32>()
-        .or_else(|| v.get::<gtk::glib::Variant>().and_then(|inner| inner.get::<u32>()))
-}
-
-fn portal_dark() -> Option<bool> {
-    let conn = portal_conn()?;
-    let reply = conn
-        .call_sync(
-            Some("org.freedesktop.portal.Desktop"),
-            "/org/freedesktop/portal/desktop",
-            "org.freedesktop.portal.Settings",
-            "Read",
-            Some(&("org.freedesktop.appearance", "color-scheme").to_variant()),
-            None,
-            gtk::gio::DBusCallFlags::NONE,
-            300,
-            gtk::gio::Cancellable::NONE,
-        )
-        .ok()?;
-    unwrap_u32(reply.child_value(0)).map(|code| code == 2)
-}
-
-fn gnome_iface_settings() -> Option<gtk::gio::Settings> {
-    let source = gtk::gio::SettingsSchemaSource::default()?;
-    source
-        .lookup("org.gnome.desktop.interface", false)
-        .map(|_| gtk::gio::Settings::new("org.gnome.desktop.interface"))
-}
-
-fn gnome_dark() -> Option<bool> {
-    gnome_iface_settings().map(|s| s.get::<String>("color-scheme") == "prefer-dark")
 }
 
 /// Ask GTK's stock theme for the matching variant so the few widgets
@@ -581,76 +504,6 @@ fn set_stock_scheme(dark: bool) {
         }
     } else {
         settings.set_gtk_application_prefer_dark_theme(dark);
-    }
-}
-
-/// Track the desktop's light/dark preference while the app runs, so a
-/// stored System choice follows it. The portal's SignalChanged and the
-/// GNOME schema's changed notify both arrive on the connection's main
-/// context — the GTK thread — so the re-apply needs no hop, only a
-/// dedupe against the last value seen.
-pub fn watch_system_pref(catalog: &std::sync::Arc<crate::db::Catalog>) {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    let last = std::sync::Arc::new(AtomicBool::new(system_is_dark()));
-    if let Some(conn) = portal_conn() {
-        // Clone the Arc, not the borrow: Catalog itself is not Clone,
-        // and the closure needs an owned handle that outlives this fn.
-        let catalog = catalog.clone();
-        let last = last.clone();
-        let subscription = conn.subscribe_to_signal(
-            Some("org.freedesktop.portal.Desktop"),
-            Some("org.freedesktop.portal.Settings"),
-            Some("SignalChanged"),
-            Some("/org/freedesktop/portal/desktop"),
-            None,
-            gtk::gio::DBusSignalFlags::NONE,
-            move |sig: gtk::gio::DBusSignalRef| {
-                // Bind each child before borrowing its str: the child is
-                // a temporary and the str would outlive it otherwise.
-                let ns_child = sig.parameters.child_value(0);
-                let key_child = sig.parameters.child_value(1);
-                let ns = ns_child.str().unwrap_or_default();
-                let key = key_child.str().unwrap_or_default();
-                if ns == "org.freedesktop.appearance" && key == "color-scheme" {
-                    if let Some(code) = unwrap_u32(sig.parameters.child_value(2)) {
-                        let dark = code == 2;
-                        if last.load(Ordering::Relaxed) != dark {
-                            last.store(dark, Ordering::Relaxed);
-                            refresh_for_system_change(&catalog);
-                        }
-                    }
-                }
-            },
-        );
-        // The subscription lives as long as the app does; dropping it
-        // would unsubscribe, so hand it to the leak that already owns
-        // the whole process.
-        std::mem::forget(subscription);
-    }
-    if let Some(settings) = gnome_iface_settings() {
-        let catalog = catalog.clone();
-        let last = last.clone();
-        // gio 0.22 keeps the typed SettingsExt crate-internal; the public
-        // roads are SettingsExtManual::get for values and the object's
-        // raw changed:: signal for notice. The raw connect wants a
-        // Send+Sync closure and a gio::Settings is neither (its wrapper
-        // holds a raw pointer), so the closure re-opens the handle per
-        // event instead of capturing one — it runs on the main thread,
-        // where a desktop change is a rare guest.
-        settings.connect(
-            "changed::color-scheme",
-            false,
-            move |_args: &[gtk::glib::Value]| {
-                if let Some(fresh) = gnome_iface_settings() {
-                    let dark = fresh.get::<String>("color-scheme") == "prefer-dark";
-                    if last.load(Ordering::Relaxed) != dark {
-                        last.store(dark, Ordering::Relaxed);
-                        refresh_for_system_change(&catalog);
-                    }
-                }
-                None
-            },
-        );
     }
 }
 
@@ -818,45 +671,16 @@ pub fn apply(theme: &Theme) {
     install_css(theme);
 }
 
-/// Apply a stored choice. `System` resolves against what the desktop is
-/// asking for right now, so the installed colours and the stock variant
-/// both follow the desktop until it changes again.
+/// Apply a stored choice, and say so in one plain line on the
+/// terminal the app runs from (B73): the id installed and the variant
+/// it names. Every choice is concrete since B75, so the line never
+/// has to name a decider again.
 pub fn apply_choice(choice: &ThemeChoice) {
     remember_applied_choice(choice);
-    let (theme, source) = match choice.mode {
-        ModePref::Light => (choice.palette.light(), None),
-        ModePref::Dark => (choice.palette.dark(), None),
-        ModePref::System => {
-            // One question, one answer: resolve and report from the
-            // same read, so the trace line cannot disagree with the
-            // colours being installed.
-            let (dark, who) = system_preference();
-            let theme = if dark {
-                choice.palette.dark()
-            } else {
-                choice.palette.light()
-            };
-            (theme, Some(who))
-        }
-    };
-    // One plain line per install, on the terminal the app runs from:
-    // when a desktop's light/dark answer ever surprises someone again,
-    // the terminal already holds who answered and what it produced.
+    let theme = choice.resolve();
     let variant = if theme.dark { "dark" } else { "light" };
-    match source {
-        Some(who) => eprintln!("kalam theme: {} -> {variant} (system, asked: {who})", choice.id()),
-        None => eprintln!("kalam theme: {} -> {variant}", choice.id()),
-    }
+    eprintln!("kalam theme: {} -> {variant}", choice.id());
     apply(&theme);
-}
-
-/// Re-apply the saved choice after the system flips light/dark. A no-op
-/// unless the saved choice follows the system.
-pub fn refresh_for_system_change(catalog: &crate::db::Catalog) {
-    let choice = current_choice(catalog);
-    if choice.mode == ModePref::System {
-        apply_choice(&choice);
-    }
 }
 
 /// Read the choice in force: the last one [`apply_choice`] installed,
@@ -930,12 +754,14 @@ mod tests {
     }
 
     #[test]
-    fn choice_parsing_covers_system_and_palettes() {
+    fn choice_parsing_covers_legacy_system_and_palettes() {
+        // A pre-B75 stored id keeps its palette and lands on the
+        // house default's mode.
         assert_eq!(
             choice_by_id("forest-system"),
             ThemeChoice {
                 palette: Palette::Forest,
-                mode: ModePref::System,
+                mode: ModePref::Dark,
             }
         );
         assert_eq!(
@@ -949,16 +775,6 @@ mod tests {
             assert_eq!(p.theme(true).palette, p.id());
             assert_eq!(p.theme(false).palette, p.id());
         }
-    }
-
-    #[test]
-    fn system_choice_resolves_against_the_given_mode() {
-        let choice = ThemeChoice {
-            palette: Palette::Plum,
-            mode: ModePref::System,
-        };
-        assert_eq!(choice.resolve_with(true).id, PLUM_DARK.id);
-        assert_eq!(choice.resolve_with(false).id, PLUM_LIGHT.id);
     }
 
     #[test]

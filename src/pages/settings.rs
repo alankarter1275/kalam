@@ -1431,9 +1431,9 @@ fn palette_card(
         let cards = cards.clone();
         button.connect_clicked(move |_| {
             // One choice of palette and mode (decision 145): the card
-            // always writes a concrete Light or Dark. A stored System
-            // choice is only ever *displayed* here, as the card it
-            // currently resolves to.
+            // writes a concrete Light or Dark, which — since B75
+            // retired the follow-the-desktop mode — is every kind of
+            // choice there is.
             let next = crate::theme::ThemeChoice::from(&theme);
             crate::theme::save_and_apply_choice(&catalog, &next);
             for card in cards.borrow().iter() {
@@ -1454,8 +1454,8 @@ fn palette_card(
 }
 
 fn build_appearance(host: &gtk::Box, catalog: &Arc<Catalog>, active_theme_id: &str) {
-    // Cards mark the *resolved* theme, so a stored System choice
-    // still shows which of its palette's two modes is on screen.
+    // Cards mark the stored choice; every stored choice is concrete
+    // since B75, so resolving is a formality kept for the callers.
     let resolved = crate::theme::choice_by_id(active_theme_id).resolve();
 
     let grid = gtk::Grid::new();

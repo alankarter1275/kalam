@@ -271,10 +271,6 @@ fn main() {
         // before `install_css` asks for the override block.
         appearance::init(&catalog);
         theme::apply_choice(&choice);
-        // A "System" choice must track the desktop while the app runs,
-        // not just at startup. The watcher re-reads the saved choice and
-        // no-ops for explicit Light/Dark picks.
-        theme::watch_system_pref(&catalog);
     } else {
         eprintln!("kalam: KALAM_NO_CSS set — running with stock GTK styling");
     }

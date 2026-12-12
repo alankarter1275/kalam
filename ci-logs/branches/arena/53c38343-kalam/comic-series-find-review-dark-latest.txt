@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-comic-series-find-review-dark settle=20 output=1600x1000
 config home: /home/runner/work/kalam/kalam/ci-shots-comic-series-find-review-dark/config-home
-binary: 75270480 bytes
+binary: 75274576 bytes
 
 === seeding 20 books ===
 seed-library: 22 books, 20 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.13727.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.13660.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -32,7 +32,7 @@ windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
 readiness: route and window seen after 1s
 --- gtk/css warnings from the app log ---
-(process:13783): Gtk-WARNING **: 13:29:06.985: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+(process:13716): Gtk-WARNING **: 14:10:52.902: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
 --- end warnings ---
 toplevel windows seen: 1
   shot: 01-comic-series-book-22 (108503 bytes)
@@ -41,89 +41,85 @@ focused: 1
   shot: 03-comic-series-book-22-settled (stable after 3s)
 navigation: app accepted route 'comic-series-book-22'
 navigation: 'comic-series-book-22' is not a grid page; no grid_build expected
-readiness: Home seen after 1s
+readiness: Home seen after 0s
   shot: 04-home-for-comparison (97558 bytes)
 readiness: Home stable after 3s
 navigation: 'comic-series-book-22' differs from Home -- the page really did change
 navigation: OK -- the images below are 'comic-series-book-22'
 
 === timing lines from the app ===
-  [timing] startup_fonts           4.6 ms
-  [timing] startup_gtk_init        5.1 ms
-  [timing] startup_splash_show     15.4 ms
-  [timing] icons_write             0.2 ms
+  [timing] startup_fonts           2.8 ms
+  [timing] startup_gtk_init        4.5 ms
+  [timing] startup_splash_show     12.9 ms
+  [timing] icons_write             0.1 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    122.4 ms
-  [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open        13.4 ms
-  [timing] startup_theme          59.8 ms
-  [timing] pre_run               221.4 ms
-  [timing] route_open:home        37.7 ms
-  [timing] startup_first_page     37.7 ms
-  [timing] service_home            0.8 ms
-  [timing] init_done             282.6 ms
-  [timing] window_shown          285.4 ms
+  [timing] icons_init              0.2 ms
+  [timing] startup_splash_pump    123.8 ms
+  [timing] startup_libraries       0.2 ms
+  [timing] startup_db_open         9.6 ms
+  [timing] startup_theme          48.6 ms
+  [timing] pre_run               202.6 ms
+  [timing] route_open:home        27.0 ms
+  [timing] startup_first_page     27.0 ms
+  [timing] service_home            0.7 ms
+  [timing] init_done             247.9 ms
+  [timing] window_shown          249.7 ms
   [timing] covers_queued             5
-  [timing] home_fill               9.1 ms
+  [timing] home_fill               7.8 ms
   [timing] page_cache_miss           1
-  [timing] route_open:comic_series      2.0 ms
+  [timing] route_open:comic_series      1.5 ms
   [timing] covers_decoded            1
   [timing] covers_thumb              1
   [timing] covers_full               0
-  [timing] covers_decode           3.6 ms
-  [timing] covers_decode_max       3.6 ms
+  [timing] covers_decode           5.0 ms
+  [timing] covers_decode_max       5.0 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_land             0.1 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
-  [timing] covers_land             0.0 ms
   [timing] covers_decoded            5
   [timing] covers_thumb              5
   [timing] covers_full               0
-  [timing] covers_decode          32.1 ms
-  [timing] covers_decode_max       7.9 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
+  [timing] covers_decode          23.9 ms
+  [timing] covers_decode_max       6.3 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    339.6 ms
-  [timing] frame_after:startup_gtk_init    334.5 ms
-  [timing] frame_after:startup_splash_show    319.0 ms
-  [timing] frame_after:icons_write    314.2 ms
-  [timing] frame_after:icons_theme    314.1 ms
-  [timing] frame_after:icons_init    314.1 ms
-  [timing] frame_after:startup_splash_pump    196.5 ms
-  [timing] frame_after:startup_libraries    196.2 ms
-  [timing] frame_after:startup_db_open    182.8 ms
-  [timing] frame_after:startup_theme    122.9 ms
-  [timing] frame_after:pre_run    122.9 ms
-  [timing] frame_after:route_open:home     83.8 ms
-  [timing] frame_after:startup_first_page     83.8 ms
-  [timing] frame_after:service_home     83.1 ms
-  [timing] frame_after:init_done     61.7 ms
-  [timing] frame_after:window_shown     59.0 ms
-  [timing] frame_after:home_fill     46.3 ms
-  [timing] frame_after:route_open:comic_series     43.9 ms
-  [timing] frame_after:covers_decode     40.8 ms
-  [timing] frame_after:covers_decode_max     40.8 ms
-  [timing] frame_after:covers_land     31.0 ms
-  [timing] frame_after:covers_gap     31.0 ms
-  [timing] frame_after:covers_land     30.8 ms
-  [timing] frame_after:covers_land     30.8 ms
-  [timing] frame_after:covers_decode      6.0 ms
-  [timing] frame_after:covers_decode_max      6.0 ms
-  [timing] frame_after:covers_land      0.3 ms
-  [timing] frame_after:covers_gap      0.3 ms
+  [timing] frame_after:startup_fonts    291.2 ms
+  [timing] frame_after:startup_gtk_init    286.8 ms
+  [timing] frame_after:startup_splash_show    273.8 ms
+  [timing] frame_after:icons_write    269.9 ms
+  [timing] frame_after:icons_theme    269.8 ms
+  [timing] frame_after:icons_init    269.8 ms
+  [timing] frame_after:startup_splash_pump    149.9 ms
+  [timing] frame_after:startup_libraries    149.7 ms
+  [timing] frame_after:startup_db_open    140.1 ms
+  [timing] frame_after:startup_theme     91.5 ms
+  [timing] frame_after:pre_run     91.5 ms
+  [timing] frame_after:route_open:home     63.5 ms
+  [timing] frame_after:startup_first_page     63.5 ms
+  [timing] frame_after:service_home     62.8 ms
+  [timing] frame_after:init_done     46.2 ms
+  [timing] frame_after:window_shown     44.4 ms
+  [timing] frame_after:home_fill     29.6 ms
+  [timing] frame_after:route_open:comic_series     27.7 ms
+  [timing] frame_after:covers_decode     22.9 ms
+  [timing] frame_after:covers_decode_max     22.9 ms
+  [timing] frame_after:covers_land     18.8 ms
+  [timing] frame_after:covers_gap     18.8 ms
+  [timing] frame_after:covers_land     18.6 ms
+  [timing] frame_after:covers_land     18.6 ms
   [timing] frame_after:covers_land      0.2 ms
-  [timing] frame_after:covers_gap      0.1 ms
+  [timing] frame_after:covers_gap      0.2 ms
   [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_paint:covers_land     65.6 ms
+  [timing] frame_after:covers_decode      0.0 ms
+  [timing] frame_after:covers_decode_max      0.0 ms
+  [timing] covers_land             0.2 ms
   [timing] home_focus:resting        1
+  [timing] frame_after:covers_land      0.2 ms
   [timing] thumbs_backfilled        20
   [timing] thumbs_backfill_done       18
-  [timing] startup_dicts        2012.4 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
   (none -- no UI-loop block over ~100 ms was detected)
@@ -144,29 +140,29 @@ navigation: OK -- the images below are 'comic-series-book-22'
 
 === app stderr (non-timing lines) ===
   
-  (process:13783): Gtk-WARNING **: 13:29:06.985: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:13716): Gtk-WARNING **: 14:10:52.902: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-dark — applying terracotta-dark for this run (not saved)
   kalam theme: terracotta-dark -> dark
   kalam: KALAM_ROUTE=comic-series-book-22 — navigating
 
 === peak memory ===
-books=20 peak_rss_kb=158196 peak_rss_mb=154
+books=20 peak_rss_kb=157332 peak_rss_mb=153
 
 === shutting down ===
 
 === artifacts ===
   total 464
-  drwxr-xr-x  3 runner runner   4096 Dec 12 13:29 .
-  drwxr-xr-x 32 runner runner   4096 Dec 12 13:29 ..
-  -rw-r--r--  1 runner runner 108503 Dec 12 13:29 01-comic-series-book-22.png
-  -rw-r--r--  1 runner runner 108503 Dec 12 13:29 02-comic-series-book-22-settling.png
-  -rw-r--r--  1 runner runner 108503 Dec 12 13:29 03-comic-series-book-22-settled.png
-  -rw-r--r--  1 runner runner  97558 Dec 12 13:29 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner   4096 Dec 12 13:29 config-home
-  -rw-r--r--  1 runner runner      0 Dec 12 13:29 grim.log
-  -rw-r--r--  1 runner runner   4420 Dec 12 13:29 kalam-home.log
-  -rw-r--r--  1 runner runner   3736 Dec 12 13:29 kalam.log
-  -rw-r--r--  1 runner runner   7124 Dec 12 13:29 report.txt
-  -rw-r--r--  1 runner runner     88 Dec 12 13:29 sway.log
-  -rw-r--r--  1 runner runner   7185 Dec 12 13:29 tree.json
---- run 48978793649 ---
+  drwxr-xr-x  3 runner runner   4096 Dec 12 14:10 .
+  drwxr-xr-x 32 runner runner   4096 Dec 12 14:10 ..
+  -rw-r--r--  1 runner runner 108503 Dec 12 14:10 01-comic-series-book-22.png
+  -rw-r--r--  1 runner runner 108503 Dec 12 14:10 02-comic-series-book-22-settling.png
+  -rw-r--r--  1 runner runner 108503 Dec 12 14:10 03-comic-series-book-22-settled.png
+  -rw-r--r--  1 runner runner  97558 Dec 12 14:10 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner   4096 Dec 12 14:10 config-home
+  -rw-r--r--  1 runner runner      0 Dec 12 14:10 grim.log
+  -rw-r--r--  1 runner runner   4420 Dec 12 14:10 kalam-home.log
+  -rw-r--r--  1 runner runner   3567 Dec 12 14:10 kalam.log
+  -rw-r--r--  1 runner runner   6947 Dec 12 14:10 report.txt
+  -rw-r--r--  1 runner runner     88 Dec 12 14:10 sway.log
+  -rw-r--r--  1 runner runner   7185 Dec 12 14:10 tree.json
+--- run 48982815972 ---

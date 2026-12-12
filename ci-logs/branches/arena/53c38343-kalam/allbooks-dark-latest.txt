@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-allbooks-dark settle=20 output=1280x900
 config home: /home/runner/work/kalam/kalam/ci-shots-allbooks-dark/config-home
-binary: 75293168 bytes
+binary: 75300272 bytes
 
 === seeding 20 books ===
 seed-library: 20 books, 18 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.14434.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.15297.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -31,106 +31,106 @@ settings fixture: 0 empty-dicts=0
 windowed grid: 1 (KALAM_NO_WINDOWED_GRID=0)
 readiness: min=2s max=30s stable_max_changed=0.5%
 readiness: route and window seen after 0s
-toplevel windows seen: 1
-  shot: 01-all-books (102919 bytes)
+toplevel windows seen: 0
+  shot: 01-all-books (3429 bytes)
 focused: 1
   shot: 02-all-books-settling (102919 bytes)
   shot: 03-all-books-settled (stable after 3s)
 navigation: app accepted route 'all-books'
 navigation: grid rendered (grid_build seen, grid_cards=20)
 readiness: Home seen after 0s
-  shot: 04-home-for-comparison (90608 bytes)
+  shot: 04-home-for-comparison (90945 bytes)
 readiness: Home stable after 3s
 navigation: 'all-books' differs from Home -- the page really did change
 navigation: OK -- the images below are 'all-books'
 
 === timing lines from the app ===
-  [timing] startup_fonts           4.1 ms
-  [timing] startup_gtk_init        4.0 ms
-  [timing] startup_splash_show     11.8 ms
-  [timing] icons_write             0.2 ms
+  [timing] startup_fonts           3.3 ms
+  [timing] startup_gtk_init        4.8 ms
+  [timing] startup_splash_show     14.9 ms
+  [timing] icons_write             0.1 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.3 ms
-  [timing] startup_splash_pump    120.1 ms
+  [timing] icons_init              0.2 ms
+  [timing] startup_splash_pump    120.4 ms
   [timing] startup_libraries       0.3 ms
-  [timing] startup_db_open        10.1 ms
-  [timing] startup_theme          47.3 ms
-  [timing] pre_run               197.9 ms
-  [timing] route_open:home        27.6 ms
-  [timing] startup_first_page     27.6 ms
-  [timing] service_home            0.6 ms
-  [timing] init_done             241.2 ms
-  [timing] window_shown          243.2 ms
+  [timing] startup_db_open        12.2 ms
+  [timing] startup_theme          55.9 ms
+  [timing] pre_run               212.0 ms
+  [timing] route_open:home        30.0 ms
+  [timing] startup_first_page     30.0 ms
+  [timing] service_home            0.7 ms
+  [timing] init_done             263.1 ms
+  [timing] window_shown          265.8 ms
   [timing] covers_queued             5
-  [timing] home_fill               7.6 ms
+  [timing] home_fill              11.4 ms
   [timing] page_cache_miss           1
-  [timing] service_all_books       0.2 ms
+  [timing] service_all_books       0.3 ms
   [timing] service_shelves         0.1 ms
   [timing] service_tags            0.1 ms
   [timing] covers_queued            18
-  [timing] grid_build              2.5 ms
+  [timing] grid_build              3.2 ms
   [timing] grid_cards               20
   [timing] grid_cards_total         20
-  [timing] route_open:all_books      6.9 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_land             0.0 ms
+  [timing] route_open:all_books     10.0 ms
+  [timing] covers_land             0.2 ms
   [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_queued            16
-  [timing] grid_build              2.4 ms
+  [timing] covers_land             0.2 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_queued            17
+  [timing] grid_build              5.3 ms
   [timing] grid_cards               20
   [timing] grid_cards_total         20
-  [timing] covers_queued            16
-  [timing] grid_build              2.4 ms
+  [timing] covers_queued            17
+  [timing] grid_build              5.4 ms
   [timing] grid_cards               20
   [timing] grid_cards_total         20
+  [timing] covers_land             3.3 ms
   [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_decoded            5
-  [timing] covers_thumb              4
-  [timing] covers_full               1
-  [timing] covers_decode          45.3 ms
-  [timing] covers_decode_max      18.3 ms
+  [timing] covers_decoded            4
+  [timing] covers_thumb              3
+  [timing] covers_full               2
+  [timing] covers_decode          55.8 ms
+  [timing] covers_decode_max      27.5 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    276.7 ms
-  [timing] frame_after:startup_gtk_init    272.7 ms
-  [timing] frame_after:startup_splash_show    260.8 ms
-  [timing] frame_after:icons_write    256.7 ms
-  [timing] frame_after:icons_theme    256.6 ms
-  [timing] frame_after:icons_init    256.6 ms
-  [timing] frame_after:startup_splash_pump    140.8 ms
-  [timing] frame_after:startup_libraries    140.5 ms
-  [timing] frame_after:startup_db_open    130.3 ms
-  [timing] frame_after:startup_theme     83.0 ms
-  [timing] frame_after:pre_run     83.0 ms
-  [timing] frame_after:route_open:home     54.9 ms
-  [timing] frame_after:startup_first_page     54.9 ms
-  [timing] frame_after:service_home     54.3 ms
-  [timing] frame_after:init_done     39.7 ms
-  [timing] frame_after:window_shown     37.7 ms
-  [timing] frame_after:home_fill     27.2 ms
-  [timing] frame_after:service_all_books     26.7 ms
-  [timing] frame_after:service_shelves     24.5 ms
-  [timing] frame_after:service_tags     23.6 ms
-  [timing] frame_after:grid_build     20.1 ms
-  [timing] frame_after:route_open:all_books     20.1 ms
-  [timing] frame_after:covers_land      8.7 ms
-  [timing] frame_after:covers_land      8.6 ms
-  [timing] frame_after:covers_gap      8.6 ms
-  [timing] frame_after:covers_land      8.5 ms
-  [timing] frame_after:grid_build      5.8 ms
-  [timing] frame_after:grid_build      0.8 ms
+  [timing] frame_after:startup_fonts    318.5 ms
+  [timing] frame_after:startup_gtk_init    313.7 ms
+  [timing] frame_after:startup_splash_show    298.7 ms
+  [timing] frame_after:icons_write    294.7 ms
+  [timing] frame_after:icons_theme    294.6 ms
+  [timing] frame_after:icons_init    294.6 ms
+  [timing] frame_after:startup_splash_pump    178.3 ms
+  [timing] frame_after:startup_libraries    178.0 ms
+  [timing] frame_after:startup_db_open    165.8 ms
+  [timing] frame_after:startup_theme    109.9 ms
+  [timing] frame_after:pre_run    109.9 ms
+  [timing] frame_after:route_open:home     79.3 ms
+  [timing] frame_after:startup_first_page     79.3 ms
+  [timing] frame_after:service_home     78.6 ms
+  [timing] frame_after:init_done     58.8 ms
+  [timing] frame_after:window_shown     56.1 ms
+  [timing] frame_after:home_fill     38.9 ms
+  [timing] frame_after:service_all_books     38.2 ms
+  [timing] frame_after:service_shelves     33.7 ms
+  [timing] frame_after:service_tags     33.0 ms
+  [timing] frame_after:grid_build     28.5 ms
+  [timing] frame_after:route_open:all_books     28.5 ms
+  [timing] frame_after:covers_land     16.7 ms
+  [timing] frame_after:covers_gap     16.7 ms
+  [timing] frame_after:covers_land     16.6 ms
+  [timing] frame_after:covers_land     16.5 ms
+  [timing] frame_after:grid_build     10.7 ms
+  [timing] frame_after:grid_build      4.2 ms
+  [timing] frame_after:covers_land      0.2 ms
   [timing] frame_after:covers_land      0.1 ms
+  [timing] frame_after:covers_gap      0.1 ms
   [timing] frame_after:covers_land      0.0 ms
   [timing] frame_after:covers_land      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
-  [timing] frame_paint:covers_decode_max     80.6 ms
-  [timing] covers_land             0.2 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
-  [timing] covers_gap              0.0 ms
+  [timing] frame_paint:covers_decode_max    113.1 ms
   [timing] covers_land             0.2 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
@@ -145,6 +145,12 @@ navigation: OK -- the images below are 'all-books'
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.1 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
@@ -158,6 +164,22 @@ navigation: OK -- the images below are 'all-books'
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
+  [timing] covers_land             0.0 ms
+  [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
@@ -174,24 +196,53 @@ navigation: OK -- the images below are 'all-books'
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
   [timing] frame_after:covers_land      1.0 ms
-  [timing] frame_after:covers_gap      1.0 ms
+  [timing] frame_after:covers_land      0.9 ms
+  [timing] frame_after:covers_gap      0.9 ms
   [timing] frame_after:covers_land      0.8 ms
   [timing] frame_after:covers_gap      0.8 ms
+  [timing] frame_after:covers_land      0.7 ms
+  [timing] frame_after:covers_gap      0.7 ms
+  [timing] frame_after:covers_land      0.7 ms
+  [timing] frame_after:covers_gap      0.7 ms
   [timing] frame_after:covers_land      0.6 ms
-  [timing] frame_after:covers_land      0.5 ms
-  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_gap      0.6 ms
   [timing] frame_after:covers_land      0.5 ms
   [timing] frame_after:covers_gap      0.5 ms
   [timing] frame_after:covers_land      0.4 ms
   [timing] frame_after:covers_gap      0.4 ms
+  [timing] frame_after:covers_land      0.4 ms
+  [timing] frame_after:covers_gap      0.4 ms
   [timing] frame_after:covers_land      0.3 ms
   [timing] frame_after:covers_gap      0.3 ms
-  [timing] frame_after:covers_land      0.3 ms
-  [timing] frame_after:covers_gap      0.3 ms
+  [timing] frame_after:covers_land      0.2 ms
   [timing] frame_after:covers_land      0.2 ms
   [timing] frame_after:covers_gap      0.2 ms
   [timing] frame_after:covers_land      0.2 ms
-  [timing] frame_after:covers_land      0.1 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
+  [timing] frame_after:covers_gap      0.2 ms
+  [timing] frame_after:covers_land      0.2 ms
   [timing] frame_after:covers_gap      0.1 ms
   [timing] frame_after:covers_land      0.1 ms
   [timing] frame_after:covers_gap      0.1 ms
@@ -204,48 +255,17 @@ navigation: OK -- the images below are 'all-books'
   [timing] frame_after:covers_land      0.1 ms
   [timing] frame_after:covers_gap      0.1 ms
   [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
   [timing] frame_after:covers_gap      0.1 ms
   [timing] frame_after:covers_land      0.1 ms
   [timing] frame_after:covers_gap      0.1 ms
   [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.1 ms
+  [timing] covers_land             0.1 ms
+  [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] home_focus:resting        1
-  [timing] covers_land             0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] frame_after:covers_land      2.1 ms
-  [timing] frame_after:covers_gap      2.1 ms
-  [timing] frame_after:covers_land      2.1 ms
-  [timing] frame_after:covers_land      2.1 ms
-  [timing] frame_after:covers_gap      2.1 ms
-  [timing] frame_after:covers_land      2.1 ms
-  [timing] frame_after:covers_land      2.1 ms
-  [timing] frame_after:covers_gap      2.1 ms
-  [timing] frame_after:covers_land      2.0 ms
-  [timing] frame_after:covers_gap      2.0 ms
-  [timing] frame_after:covers_land      2.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
+  [timing] covers_land             0.1 ms
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
@@ -256,36 +276,48 @@ navigation: OK -- the images below are 'all-books'
   [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_land             0.0 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_gap              0.0 ms
+  [timing] covers_gap              0.5 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_decoded           16
-  [timing] covers_thumb             10
-  [timing] covers_full               6
-  [timing] covers_decode          77.4 ms
-  [timing] covers_decode_max      13.8 ms
-  [timing] covers_decoded           16
-  [timing] covers_thumb             10
-  [timing] covers_full               6
-  [timing] covers_decode          81.7 ms
-  [timing] covers_decode_max      13.1 ms
-  [timing] frame_after:covers_land      0.1 ms
-  [timing] frame_after:covers_gap      0.1 ms
-  [timing] frame_after:covers_land      0.0 ms
+  [timing] covers_decoded           17
+  [timing] covers_thumb             13
+  [timing] covers_full               4
+  [timing] covers_decode          93.0 ms
+  [timing] covers_decode_max      19.3 ms
+  [timing] covers_decoded           17
+  [timing] covers_thumb             13
+  [timing] covers_full               4
+  [timing] covers_decode         103.6 ms
+  [timing] covers_decode_max      21.1 ms
+  [timing] covers_decoded           18
+  [timing] covers_thumb             13
+  [timing] covers_full               5
+  [timing] covers_decode         105.6 ms
+  [timing] covers_decode_max      18.1 ms
+  [timing] frame_after:covers_land      0.7 ms
+  [timing] frame_after:covers_gap      0.7 ms
+  [timing] frame_after:covers_land      0.6 ms
+  [timing] frame_after:covers_gap      0.6 ms
+  [timing] frame_after:covers_land      0.6 ms
+  [timing] frame_after:covers_gap      0.6 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
+  [timing] frame_after:covers_gap      0.5 ms
+  [timing] frame_after:covers_land      0.5 ms
   [timing] frame_after:covers_gap      0.0 ms
   [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_gap      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_gap      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_gap      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
-  [timing] frame_after:covers_gap      0.0 ms
-  [timing] frame_after:covers_land      0.0 ms
+  [timing] frame_after:covers_decode      0.0 ms
+  [timing] frame_after:covers_decode_max      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
   [timing] frame_after:covers_decode_max      0.0 ms
   [timing] frame_after:covers_decode      0.0 ms
@@ -293,74 +325,57 @@ navigation: OK -- the images below are 'all-books'
   [timing] thumbs_backfilled        18
   [timing] covers_land             0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_gap              0.0 ms
   [timing] covers_land             0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.0 ms
-  [timing] covers_decoded           18
-  [timing] covers_thumb             11
-  [timing] covers_full               7
-  [timing] covers_decode          93.7 ms
-  [timing] covers_decode_max      13.1 ms
-  [timing] covers_gap              0.2 ms
-  [timing] covers_land             0.0 ms
-  [timing] frame_after:covers_land      3.2 ms
-  [timing] frame_after:covers_land      3.2 ms
-  [timing] frame_after:covers_gap      3.2 ms
-  [timing] frame_after:covers_land      3.1 ms
-  [timing] frame_after:covers_land      3.1 ms
-  [timing] frame_after:covers_gap      3.1 ms
-  [timing] frame_after:covers_land      3.1 ms
-  [timing] frame_after:covers_decode      2.9 ms
-  [timing] frame_after:covers_decode_max      2.9 ms
-  [timing] frame_after:covers_gap      2.9 ms
-  [timing] frame_after:covers_land      2.9 ms
+  [timing] home_focus:resting        1
+  [timing] frame_after:covers_land      0.1 ms
+  [timing] frame_after:covers_land      0.1 ms
+  [timing] frame_after:covers_land      0.1 ms
   [timing] thumbs_backfill_done       18
-  [timing] startup_dicts        2210.6 ms
-  [timing] frame_after:startup_dicts    274.5 ms
+  [timing] startup_dicts        2449.9 ms
+  [timing] frame_after:startup_dicts     29.7 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
   (none -- no UI-loop block over ~100 ms was detected)
 
 === screenshot pixel sample ===
   low colour is a cover warning only on a seeded library-grid route.
-  01-all-books.png: 1280x900  coloured=28.8%  lit=100.0%
+  01-all-books.png: 1280x900  coloured=0.0%  lit=0.0%  <-- essentially black; the window probably never drew
   02-all-books-settling.png: 1280x900  coloured=28.8%  lit=100.0%
   03-all-books-settled.png: 1280x900  coloured=28.8%  lit=100.0%
   04-home-for-comparison.png: 1280x900  coloured=7.7%  lit=100.0%
   (numbers only -- no threshold is enforced yet; see the docstring)
 
 === screenshot fingerprints ===
-  70152621772f41fbc74aa86c3bfe5c22  ci-shots-allbooks-dark/01-all-books.png
+  7a54d672068242fc37276f335af44b9a  ci-shots-allbooks-dark/01-all-books.png
   70152621772f41fbc74aa86c3bfe5c22  ci-shots-allbooks-dark/02-all-books-settling.png
   70152621772f41fbc74aa86c3bfe5c22  ci-shots-allbooks-dark/03-all-books-settled.png
-  b1a44ebccf94e1af1331785dd79ef73f  ci-shots-allbooks-dark/04-home-for-comparison.png
+  b7cfa211ef4c36133d3831ed96bea6f2  ci-shots-allbooks-dark/04-home-for-comparison.png
 
 === app stderr (non-timing lines) ===
   
-  (process:14490): Gtk-WARNING **: 23:25:25.394: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:15353): Gtk-WARNING **: 00:37:21.373: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-dark — applying terracotta-dark for this run (not saved)
+  kalam theme: terracotta-dark -> dark
   kalam: KALAM_ROUTE=all-books — navigating
 
 === peak memory ===
-books=20 peak_rss_kb=219692 peak_rss_mb=214
+books=20 peak_rss_kb=179712 peak_rss_mb=175
 
 === shutting down ===
 
 === artifacts ===
-  total 464
-  drwxr-xr-x  3 runner runner   4096 Dec 11 23:25 .
-  drwxr-xr-x 36 runner runner   4096 Dec 11 23:25 ..
-  -rw-r--r--  1 runner runner 102919 Dec 11 23:25 01-all-books.png
-  -rw-r--r--  1 runner runner 102919 Dec 11 23:25 02-all-books-settling.png
-  -rw-r--r--  1 runner runner 102919 Dec 11 23:25 03-all-books-settled.png
-  -rw-r--r--  1 runner runner  90608 Dec 11 23:25 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner   4096 Dec 11 23:25 config-home
-  -rw-r--r--  1 runner runner      0 Dec 11 23:25 grim.log
-  -rw-r--r--  1 runner runner   4383 Dec 11 23:25 kalam-home.log
-  -rw-r--r--  1 runner runner  12017 Dec 11 23:25 kalam.log
-  -rw-r--r--  1 runner runner  15149 Dec 11 23:25 report.txt
-  -rw-r--r--  1 runner runner     88 Dec 11 23:25 sway.log
-  -rw-r--r--  1 runner runner   7177 Dec 11 23:25 tree.json
---- run 48895779765 ---
+  total 368
+  drwxr-xr-x  3 runner runner   4096 Dec 12 00:37 .
+  drwxr-xr-x 36 runner runner   4096 Dec 12 00:37 ..
+  -rw-r--r--  1 runner runner   3429 Dec 12 00:37 01-all-books.png
+  -rw-r--r--  1 runner runner 102919 Dec 12 00:37 02-all-books-settling.png
+  -rw-r--r--  1 runner runner 102919 Dec 12 00:37 03-all-books-settled.png
+  -rw-r--r--  1 runner runner  90945 Dec 12 00:37 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner   4096 Dec 12 00:37 config-home
+  -rw-r--r--  1 runner runner      0 Dec 12 00:37 grim.log
+  -rw-r--r--  1 runner runner   4420 Dec 12 00:37 kalam-home.log
+  -rw-r--r--  1 runner runner  12643 Dec 12 00:37 kalam.log
+  -rw-r--r--  1 runner runner  15855 Dec 12 00:37 report.txt
+  -rw-r--r--  1 runner runner     88 Dec 12 00:37 sway.log
+  -rw-r--r--  1 runner runner   5305 Dec 12 00:37 tree.json
+--- run 48905153837 ---

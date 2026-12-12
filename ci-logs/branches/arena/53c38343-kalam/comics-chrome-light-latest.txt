@@ -1,14 +1,14 @@
 === kalam screenshot run ===
 books=20 out=ci-shots-comics-chrome-light settle=20 output=1600x1000
 config home: /home/runner/work/kalam/kalam/ci-shots-comics-chrome-light/config-home
-binary: 75293168 bytes
+binary: 75300272 bytes
 
 === seeding 20 books ===
 seed-library: 22 books, 20 covers -> /tmp/kalam-ci-data/kalam
 
 === starting headless sway ===
 sway binary: /usr/bin/sway sway version 1.11
-SWAYSOCK=/run/user/1001/sway-ipc.1001.4562.sock
+SWAYSOCK=/run/user/1001/sway-ipc.1001.4729.sock
 sway up: {
   "human_readable": "1.11",
   "variant": "sway",
@@ -38,88 +38,88 @@ focused: 1
   shot: 03-comic-read-22-settled (stable after 6s)
 navigation: app accepted route 'comic-read-22'
 navigation: 'comic-read-22' is not a grid page; no grid_build expected
-readiness: Home seen after 0s
-  shot: 04-home-for-comparison (97496 bytes)
+readiness: Home seen after 1s
+  shot: 04-home-for-comparison (97809 bytes)
 readiness: Home stable after 3s
 navigation: 'comic-read-22' differs from Home -- the page really did change
 navigation: OK -- the images below are 'comic-read-22'
 
 === timing lines from the app ===
-  [timing] startup_fonts          35.0 ms
-  [timing] startup_gtk_init       24.3 ms
-  [timing] startup_splash_show     11.9 ms
-  [timing] icons_write             0.7 ms
+  [timing] startup_fonts           6.3 ms
+  [timing] startup_gtk_init       63.4 ms
+  [timing] startup_splash_show     15.5 ms
+  [timing] icons_write             0.3 ms
   [timing] icons_theme             0.1 ms
-  [timing] icons_init              0.7 ms
-  [timing] startup_splash_pump    123.6 ms
-  [timing] startup_libraries       0.4 ms
-  [timing] startup_db_open        10.8 ms
-  [timing] startup_theme          47.1 ms
-  [timing] pre_run               253.3 ms
-  [timing] route_open:home       441.1 ms
-  [timing] startup_first_page    441.1 ms
-  [timing] service_home            0.7 ms
-  [timing] init_done             714.6 ms
-  [timing] window_shown          716.6 ms
+  [timing] icons_init              0.4 ms
+  [timing] startup_splash_pump    123.9 ms
+  [timing] startup_libraries       0.3 ms
+  [timing] startup_db_open         8.4 ms
+  [timing] startup_theme          43.2 ms
+  [timing] pre_run               261.0 ms
+  [timing] route_open:home       613.6 ms
+  [timing] startup_first_page    613.6 ms
+  [timing] service_home            0.6 ms
+  [timing] init_done             894.4 ms
+  [timing] window_shown          896.1 ms
   [timing] covers_queued             5
-  [timing] home_fill               6.3 ms
+  [timing] home_fill               5.7 ms
   [timing] page_cache_miss           1
   [timing] covers_decoded            5
-  [timing] covers_thumb              4
-  [timing] covers_full               1
-  [timing] covers_decode          49.4 ms
-  [timing] covers_decode_max      30.2 ms
-  [timing] route_open:comics_reader    255.9 ms
+  [timing] covers_thumb              3
+  [timing] covers_full               2
+  [timing] covers_decode          32.1 ms
+  [timing] covers_decode_max      13.8 ms
+  [timing] route_open:comics_reader    406.6 ms
   [timing] thumbs_backfilled        20
   [timing] thumbs_backfill_done       20
-  [timing] covers_land             0.1 ms
+  [timing] covers_land             0.2 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
-  [timing] covers_land             0.1 ms
+  [timing] covers_land             0.2 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] covers_gap              0.0 ms
   [timing] covers_land             0.1 ms
   [timing] render_backend     GskCairoRenderer
-  [timing] frame_after:startup_fonts    953.3 ms
-  [timing] frame_after:startup_gtk_init    929.0 ms
-  [timing] frame_after:startup_splash_show    917.1 ms
-  [timing] frame_after:icons_write    888.6 ms
-  [timing] frame_after:icons_theme    888.6 ms
-  [timing] frame_after:icons_init    888.6 ms
-  [timing] frame_after:startup_splash_pump    793.4 ms
-  [timing] frame_after:startup_libraries    793.0 ms
-  [timing] frame_after:startup_db_open    782.2 ms
-  [timing] frame_after:startup_theme    735.1 ms
-  [timing] frame_after:pre_run    735.1 ms
-  [timing] frame_after:route_open:home    293.5 ms
-  [timing] frame_after:startup_first_page    293.5 ms
-  [timing] frame_after:service_home    292.8 ms
-  [timing] frame_after:init_done    273.8 ms
-  [timing] frame_after:window_shown    271.7 ms
-  [timing] frame_after:home_fill    262.2 ms
-  [timing] frame_after:covers_decode    201.2 ms
-  [timing] frame_after:covers_decode_max    201.2 ms
-  [timing] frame_after:route_open:comics_reader      6.0 ms
+  [timing] frame_after:startup_fonts   1312.4 ms
+  [timing] frame_after:startup_gtk_init   1249.0 ms
+  [timing] frame_after:startup_splash_show   1233.4 ms
+  [timing] frame_after:icons_write   1196.3 ms
+  [timing] frame_after:icons_theme   1196.3 ms
+  [timing] frame_after:icons_init   1196.3 ms
+  [timing] frame_after:startup_splash_pump   1109.5 ms
+  [timing] frame_after:startup_libraries   1109.3 ms
+  [timing] frame_after:startup_db_open   1100.9 ms
+  [timing] frame_after:startup_theme   1057.6 ms
+  [timing] frame_after:pre_run   1057.6 ms
+  [timing] frame_after:route_open:home    443.0 ms
+  [timing] frame_after:startup_first_page    443.0 ms
+  [timing] frame_after:service_home    442.4 ms
+  [timing] frame_after:init_done    424.2 ms
+  [timing] frame_after:window_shown    422.5 ms
+  [timing] frame_after:home_fill    413.5 ms
+  [timing] frame_after:covers_decode    369.0 ms
+  [timing] frame_after:covers_decode_max    369.0 ms
+  [timing] frame_after:route_open:comics_reader      6.5 ms
+  [timing] frame_after:covers_land      2.0 ms
+  [timing] frame_after:covers_gap      2.0 ms
+  [timing] frame_after:covers_land      1.9 ms
+  [timing] frame_after:covers_gap      1.9 ms
+  [timing] frame_after:covers_land      1.7 ms
+  [timing] frame_after:covers_gap      1.7 ms
   [timing] frame_after:covers_land      1.6 ms
   [timing] frame_after:covers_gap      1.6 ms
-  [timing] frame_after:covers_land      1.5 ms
-  [timing] frame_after:covers_gap      1.5 ms
-  [timing] frame_after:covers_land      1.3 ms
-  [timing] frame_after:covers_gap      1.3 ms
-  [timing] frame_after:covers_land      1.2 ms
-  [timing] frame_after:covers_gap      1.2 ms
-  [timing] frame_after:covers_land      1.1 ms
-  [timing] frame_paint:covers_land    102.2 ms
+  [timing] frame_after:covers_land      1.4 ms
+  [timing] frame_paint:covers_land     84.5 ms
   [timing] home_focus:resting        1
-  [timing] startup_dicts        2186.7 ms
+  [timing] startup_dicts        1422.6 ms
 
 === main-thread stalls (roadmap 7.1 watchdog) ===
-  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:home (open 205 ms) — catalogue lock: free
-  [stall] UI thread unblocked — was blocked for at least 450 ms — while route_open:comics_reader (open 33 ms)
-  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:comics_reader (open 233 ms) — catalogue lock: held by "Checking dictionary packs" for 2 ms
-  [stall] UI thread unblocked — was blocked for at least 250 ms — after task_done:Loading comic page (took 0 ms, ended 73 ms ago); the screen waited 3 ms for the catalogue lock in 1 wait
+  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:home (open 208 ms) — catalogue lock: free
+  [stall] UI thread unblocked — was blocked for at least 650 ms — while route_open:comics_reader (open 65 ms)
+  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:comics_reader (open 265 ms) — catalogue lock: held by "Checking dictionary packs" for 2 ms
+  [stall] UI thread unblocked — was blocked for at least 352 ms — after task_done:Loading comic page (took 0 ms, ended 55 ms ago); the screen waited 2 ms for the catalogue lock in 1 wait
   stalls seen -- name the screen and fix it before it spreads
 
 === screenshot pixel sample ===
@@ -134,36 +134,37 @@ navigation: OK -- the images below are 'comic-read-22'
   0fdd98726cbaa6bf7403b13a00ad947d  ci-shots-comics-chrome-light/01-comic-read-22.png
   0fdd98726cbaa6bf7403b13a00ad947d  ci-shots-comics-chrome-light/02-comic-read-22-settling.png
   0fdd98726cbaa6bf7403b13a00ad947d  ci-shots-comics-chrome-light/03-comic-read-22-settled.png
-  930482823bbe834edf470bdbfb4da439  ci-shots-comics-chrome-light/04-home-for-comparison.png
+  1261276ae61578a105fda7d7afad37b3  ci-shots-comics-chrome-light/04-home-for-comparison.png
 
 === app stderr (non-timing lines) ===
   
-  (process:4618): Gtk-WARNING **: 23:21:57.960: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+  (process:4785): Gtk-WARNING **: 00:33:43.917: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
   kalam: KALAM_THEME=terracotta-light — applying terracotta-light for this run (not saved)
-  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:home (open 205 ms) — catalogue lock: free
+  kalam theme: terracotta-light -> light
+  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:home (open 208 ms) — catalogue lock: free
   kalam: KALAM_ROUTE=comic-read-22 — navigating
-  [stall] UI thread unblocked — was blocked for at least 450 ms — while route_open:comics_reader (open 33 ms)
-  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:comics_reader (open 233 ms) — catalogue lock: held by "Checking dictionary packs" for 2 ms
-  [stall] UI thread unblocked — was blocked for at least 250 ms — after task_done:Loading comic page (took 0 ms, ended 73 ms ago); the screen waited 3 ms for the catalogue lock in 1 wait
+  [stall] UI thread unblocked — was blocked for at least 650 ms — while route_open:comics_reader (open 65 ms)
+  [stall] UI thread blocked for at least 150 ms (still blocked) — while route_open:comics_reader (open 265 ms) — catalogue lock: held by "Checking dictionary packs" for 2 ms
+  [stall] UI thread unblocked — was blocked for at least 352 ms — after task_done:Loading comic page (took 0 ms, ended 55 ms ago); the screen waited 2 ms for the catalogue lock in 1 wait
 
 === peak memory ===
-books=20 peak_rss_kb=373984 peak_rss_mb=365
+books=20 peak_rss_kb=379452 peak_rss_mb=370
 
 === shutting down ===
 
 === artifacts ===
   total 176
-  drwxr-xr-x  3 runner runner  4096 Dec 11 23:22 .
-  drwxr-xr-x 18 runner runner  4096 Dec 11 23:21 ..
-  -rw-r--r--  1 runner runner 11397 Dec 11 23:21 01-comic-read-22.png
-  -rw-r--r--  1 runner runner 11397 Dec 11 23:22 02-comic-read-22-settling.png
-  -rw-r--r--  1 runner runner 11397 Dec 11 23:22 03-comic-read-22-settled.png
-  -rw-r--r--  1 runner runner 97496 Dec 11 23:22 04-home-for-comparison.png
-  drwxr-xr-x  3 runner runner  4096 Dec 11 23:21 config-home
-  -rw-r--r--  1 runner runner     0 Dec 11 23:21 grim.log
-  -rw-r--r--  1 runner runner  4421 Dec 11 23:22 kalam-home.log
-  -rw-r--r--  1 runner runner  4009 Dec 11 23:22 kalam.log
-  -rw-r--r--  1 runner runner  7458 Dec 11 23:22 report.txt
-  -rw-r--r--  1 runner runner    88 Dec 11 23:21 sway.log
-  -rw-r--r--  1 runner runner  7184 Dec 11 23:21 tree.json
---- run 48895779765 ---
+  drwxr-xr-x  3 runner runner  4096 Dec 12 00:33 .
+  drwxr-xr-x 18 runner runner  4096 Dec 12 00:33 ..
+  -rw-r--r--  1 runner runner 11397 Dec 12 00:33 01-comic-read-22.png
+  -rw-r--r--  1 runner runner 11397 Dec 12 00:33 02-comic-read-22-settling.png
+  -rw-r--r--  1 runner runner 11397 Dec 12 00:33 03-comic-read-22-settled.png
+  -rw-r--r--  1 runner runner 97809 Dec 12 00:33 04-home-for-comparison.png
+  drwxr-xr-x  3 runner runner  4096 Dec 12 00:33 config-home
+  -rw-r--r--  1 runner runner     0 Dec 12 00:33 grim.log
+  -rw-r--r--  1 runner runner  4460 Dec 12 00:33 kalam-home.log
+  -rw-r--r--  1 runner runner  4048 Dec 12 00:33 kalam.log
+  -rw-r--r--  1 runner runner  7499 Dec 12 00:33 report.txt
+  -rw-r--r--  1 runner runner    88 Dec 12 00:33 sway.log
+  -rw-r--r--  1 runner runner  7184 Dec 12 00:33 tree.json
+--- run 48905153837 ---

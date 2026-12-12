@@ -120,23 +120,18 @@ index 49c5c0d..dea5bb2 100644
          ("\"the night\"", "that exact phrase"),
      ] {
 diff --git a/src/theme.rs b/src/theme.rs
-index 9f33fa3..2a6b67c 100644
+index 67cbc76..4d1aa83 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
-@@ -519,8 +519,10 @@ fn portal_conn() -> Option<gtk::gio::DBusConnection> {
- /// A portal value arrives as a variant inside a variant; accept either
- /// depth rather than betting on the wrapper's mood.
- fn unwrap_u32(v: gtk::glib::Variant) -> Option<u32> {
--    v.get::<u32>()
--        .or_else(|| v.get::<gtk::glib::Variant>().and_then(|inner| inner.get::<u32>()))
-+    v.get::<u32>().or_else(|| {
-+        v.get::<gtk::glib::Variant>()
-+            .and_then(|inner| inner.get::<u32>())
-+    })
- }
+@@ -35,7 +35,6 @@
+ //! `paper_ink` below are the design's PDF page tokens, defined now so the
+ //! PDF chrome phase consumes tokens instead of inventing values.
  
- fn portal_dark() -> Option<bool> {
-@@ -573,9 +575,7 @@ fn set_stock_scheme(dark: bool) {
+-
+ /// One resolved palette/mode combination. Every field is a CSS colour
+ /// literal (or a GTK colour function over one, for the alpha tokens).
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+@@ -496,9 +495,7 @@ fn set_stock_scheme(dark: bool) {
          // GtkInterfaceColorScheme, GTK 4.20: unsupported 0, default 1,
          // dark 2, light 3.
          let wanted = if dark { 2 } else { 3 };
@@ -147,18 +142,6 @@ index 9f33fa3..2a6b67c 100644
              Ok(value) => settings.set_property_from_value("gtk-interface-color-scheme", &value),
              Err(err) => eprintln!("kalam theme: stock scheme set failed: {err}"),
          }
-@@ -844,7 +844,10 @@ pub fn apply_choice(choice: &ThemeChoice) {
-     // the terminal already holds who answered and what it produced.
-     let variant = if theme.dark { "dark" } else { "light" };
-     match source {
--        Some(who) => eprintln!("kalam theme: {} -> {variant} (system, asked: {who})", choice.id()),
-+        Some(who) => eprintln!(
-+            "kalam theme: {} -> {variant} (system, asked: {who})",
-+            choice.id()
-+        ),
-         None => eprintln!("kalam theme: {} -> {variant}", choice.id()),
-     }
-     apply(&theme);
 diff --git a/src/widgets/book_row.rs b/src/widgets/book_row.rs
 index 6088fc6..c12bf87 100644
 --- a/src/widgets/book_row.rs
@@ -398,5 +381,22 @@ index c432900..e5c50fe 100644
 -            }
 -            Key::Escape => {
 -                k_pop.popdown();
-(truncated: 120 further diff lines not committed)
---- run 48932132047 ---
+-                gtk::glib::Propagation::Stop
++                Key::Escape => {
++                    k_pop.popdown();
++                    gtk::glib::Propagation::Stop
++                }
++                _ => gtk::glib::Propagation::Proceed,
+             }
+-            _ => gtk::glib::Propagation::Proceed,
+-        }
+         });
+         root.add_controller(keys);
+     });
+ 
+-
+     // CI's photograph of the keyboard path (B38): the lever does
+     // what three Downs and an Enter would -- select a bar and open
+     // its card -- because the harness sends no arrows of its own.
+(truncated: 103 further diff lines not committed)
+--- run 48972562591 ---

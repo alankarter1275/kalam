@@ -106,6 +106,26 @@ const MIN_SETTLED_LIT_PCT: f64 = 20.0;
 /// `ci-logs/` passes silently — that is the failure mode that matters.
 const MIN_SETTLED_FRAMES: usize = 100;
 
+/// §0's one motion: the single step every colour and opacity transition in
+/// `resources/style.css` is allowed to carry.
+const MOTION_STEP: &str = "120ms ease-out";
+
+/// §0's other step. It belongs to the fold cue and to nothing else, so the
+/// check counts it rather than merely allowing it.
+const MOTION_FOLD_CUE: &str = "180ms ease-out";
+
+/// The properties a transition may name. §0's vocabulary is colour and
+/// opacity, which leaves `all` as the shape that escapes it: `all` also
+/// animates padding, radius and font-weight, and a box-shadow is not a colour
+/// as GTK's parser treats one.
+const MOTION_PROPERTIES: &[&str] = &[
+    "background",
+    "background-color",
+    "border-color",
+    "color",
+    "opacity",
+];
+
 // ---------------------------------------------------------------------------
 // The checks
 // ---------------------------------------------------------------------------
@@ -1618,4 +1638,254 @@ impl Catalog {
         nested_catalog_lock_hits(dropped, &lockers).is_empty(),
         "`drop(conn)` releases the guard before the next call"
     );
+}
+
+// ---------------------------------------------------------------------------
+// Motion. §0 freezes one step for colour and opacity and one for the fold cue,
+// and says nothing scales. The stylesheet is where the app's motion lives, so
+// that is where the vocabulary is enforced; the readers' revealer durations
+// are §9's business and belong to a separate pass.
+// ---------------------------------------------------------------------------
+
+/// Every `transition:` declaration, as `(1-based line, declaration text)`.
+///
+/// Comments go first, because this stylesheet documents the motion rule in
+/// prose that quotes declarations, and a comment is the reason a rule exists
+/// rather than a violation of it. Walking `;`/`{`/`}` fragments instead of
+/// lines is what lets a declaration wrapped over two lines be read whole: a
+/// scanner that saw only the first half would silently pass whatever the
+/// second half said.
+fn css_transitions(text: &str) -> Vec<(usize, String)> {
+    let stripped = strip_css_comments(text);
+    let mut hits = Vec::new();
+    let mut line = 1usize;
+
+    for fragment in stripped.split([';', '{', '}']) {
+        let lead = fragment.len() - fragment.trim_start().len();
+        if let Some(decl) = fragment.trim_start().strip_prefix("transition:") {
+            let at = line + fragment[..lead].matches('\n').count();
+            hits.push((at, decl.trim().to_string()));
+        }
+        line += fragment.matches('\n').count();
+    }
+
+    hits
+}
+
+/// The 1-based lines of every `transform:` declaration that scales something.
+///
+/// `text-transform` is not caught, and neither is a static translate: splitting
+/// on `;`/`{`/`}` puts a declaration at a fragment start, so the fragment
+/// carries its whole property name, and only `scale` is motion.
+fn css_scale_transforms(text: &str) -> Vec<usize> {
+    let stripped = strip_css_comments(text);
+    let mut hits = Vec::new();
+    let mut line = 1usize;
+
+    for fragment in stripped.split([';', '{', '}']) {
+        let lead = fragment.len() - fragment.trim_start().len();
+        let body = fragment.trim_start();
+        if body.starts_with("transform:") && body.contains("scale") {
+            hits.push(line + fragment[..lead].matches('\n').count());
+        }
+        line += fragment.matches('\n').count();
+    }
+
+    hits
+}
+
+#[test]
+fn stylesheet_motion_stays_inside_the_frozen_vocabulary() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/style.css");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("could not read {}: {e}", path.display()));
+    let decls = css_transitions(&text);
+
+    // A floor, not a formality: the stylesheet carries three dozen transitions
+    // today. An empty list would satisfy every assertion below while checking
+    // nothing, which is the failure mode the workflow check guards against.
+    assert!(
+        decls.len() >= 30,
+        "only {} `transition:` declarations were found in resources/style.css, \
+         far fewer than it has. The scanner has stopped matching the file's \
+         shape, so nothing has really been checked.",
+        decls.len()
+    );
+
+    let mut offenders: Vec<String> = Vec::new();
+    let mut fold_cues = 0usize;
+
+    for (line, decl) in &decls {
+        for part in decl.split(',') {
+            let part = part.trim();
+            if part.is_empty() {
+                continue;
+            }
+            let tokens: Vec<&str> = part.split_whitespace().collect();
+            if tokens.len() != 3 {
+                offenders.push(format!(
+                    "    line {line:>5}: `{part}` is not a property, a duration and an easing\n"
+                ));
+                continue;
+            }
+            if !MOTION_PROPERTIES.contains(&tokens[0]) {
+                offenders.push(format!(
+                    "    line {line:>5}: `{}` is neither colour nor opacity\n",
+                    tokens[0]
+                ));
+            }
+            let step = format!("{} {}", tokens[1], tokens[2]);
+            if step == MOTION_FOLD_CUE {
+                fold_cues += 1;
+            } else if step != MOTION_STEP {
+                offenders.push(format!(
+                    "    line {line:>5}: `{step}` is not the frozen {MOTION_STEP}\n"
+                ));
+            }
+        }
+    }
+
+    assert!(
+        offenders.is_empty(),
+        "\n\
+         resources/style.css animates something §0 does not allow.\n\
+         \n\
+         {}\n\
+         §0 freezes one motion: {MOTION_STEP} on colour and opacity, and \
+         {MOTION_FOLD_CUE} for the fold cue alone. Nothing scales, nothing \
+         loops. `all` is the worst shape here because it also animates \
+         padding, radius and font-weight, and a duration off the list is a \
+         second motion the system does not have.\n\
+         \n\
+         Reduce motion needs no rule of its own: appearance.rs sets \
+         gtk-enable-animations, and GTK stops every transition in this file \
+         when that is off.\n\
+         ",
+        offenders.concat()
+    );
+
+    assert_eq!(
+        fold_cues, 1,
+        "{MOTION_FOLD_CUE} is the fold cue's step alone (.kalam-fold-cue); \
+         {fold_cues} declarations claim it"
+    );
+}
+
+#[test]
+fn stylesheet_scales_nothing() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/style.css");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("could not read {}: {e}", path.display()));
+    let hits = css_scale_transforms(&text);
+
+    assert!(
+        hits.is_empty(),
+        "\n\
+         resources/style.css scales something, and §0 says nothing scales.\n\
+         \n\
+         {}\n\
+         Three hover cues used to grow: the library card's play button (0.8 to \
+         1), the annotation colour dots (1.22) and the bubble bar's inactive \
+         circle (1.06). Each now fades or warms its border on the one step \
+         instead. A static transform is not motion and stays: the author page's \
+         more-button host is lifted into the back-pill band with a translateY, \
+         because GTK4 clamps away the negative margin that would otherwise \
+         place it.\n\
+         ",
+        hits.iter()
+            .map(|line| format!("    line {line:>5}: a transform scales\n"))
+            .collect::<String>()
+    );
+}
+
+#[test]
+fn transition_scanner_reads_declarations_not_comments_or_selectors() {
+    let css = "/* prose that quotes `transition: all 900ms linear;` */\n\
+               .a { transition: background 120ms ease-out; }\n\
+               .transition-shaped { color: red; }\n\
+               .b {\n    transition: opacity 180ms ease-out,\n        color 120ms ease-out;\n}\n";
+
+    let found = css_transitions(css);
+    assert_eq!(
+        found.len(),
+        2,
+        "the comment's quotation and the .transition-shaped selector are not \
+         declarations: {found:?}"
+    );
+    assert_eq!(found[0].0, 2, "line numbers survive comment stripping");
+    assert_eq!(found[0].1, "background 120ms ease-out");
+    assert_eq!(
+        found[1].0, 5,
+        "a wrapped declaration is reported at the line it starts on"
+    );
+    assert_eq!(
+        found[1].1, "opacity 180ms ease-out,\n        color 120ms ease-out",
+        "and it is read whole, so nothing can hide on the second line"
+    );
+
+    // The scanner reports shape, not verdict: an `all` at an off-list duration
+    // is still exactly one declaration, and the ratchet above is what rejects
+    // it. A scanner that pre-judged would hide the violation it exists to
+    // report.
+    let bad = css_transitions(".c { transition: all 200ms ease; }");
+    assert_eq!(bad.len(), 1, "a violating declaration is still a declaration");
+    assert_eq!(bad[0].1, "all 200ms ease");
+
+    assert_eq!(
+        css_scale_transforms(".d:hover { transform: scale(1.2); }"),
+        vec![1],
+        "a hover scale is the defect §0 names"
+    );
+    assert!(
+        css_scale_transforms(
+            ".e { text-transform: uppercase; transform: translateY(-60px); }"
+        )
+        .is_empty(),
+        "text-transform is not a transform, and a static translate is not a scale"
+    );
+}
+
+#[test]
+fn stylesheet_loops_nothing() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/style.css");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("could not read {}: {e}", path.display()));
+    let stripped = strip_css_comments(&text);
+
+    // §0's other shape clause. The only `animation:` declaration in the app
+    // lives in appearance.rs, and it is the reduce-motion kill sheet switching
+    // animations off; this file has never had one to switch off.
+    let loops = stripped.matches("animation").count() + stripped.matches("@keyframes").count();
+    assert_eq!(
+        loops,
+        0,
+        "resources/style.css carries {loops} animation or keyframe rules, and §0 \
+         says nothing loops. A transition ends; a keyframe does not, which is \
+         the difference between the fold cue fading once and something running \
+         for as long as the window is open."
+    );
+}
+
+#[test]
+fn reduce_motion_stops_every_transition_the_sheet_declares() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/appearance.rs");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("could not read {}: {e}", path.display()));
+
+    // §0's last clause, and the one a user asks for by name. Two layers, both
+    // in appearance.rs rather than in the stylesheet: the setting, and the
+    // one-rule provider that switches transitions and animations off for the
+    // display, so a window opened later inherits it (B37).
+    for needle in [
+        "set_gtk_enable_animations(false)",
+        "transition: none; animation: none;",
+    ] {
+        assert!(
+            text.contains(needle),
+            "src/appearance.rs no longer carries `{needle}`. Without it every \
+             transition in resources/style.css keeps running under Reduce \
+             motion, and the stylesheet cannot defend itself: gtk-enable-\
+             animations is what makes GTK drop them."
+        );
+    }
 }

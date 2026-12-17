@@ -371,6 +371,10 @@ impl Component for ReaderModel {
                 #[watch]
                 set_reveal_child: model.search_active,
                 set_transition_type: gtk::RevealerTransitionType::SlideDown,
+                // B78 (§9): the reveal is 220 ms on both readers. Left unset,
+                // this one ran on GTK's own 250 ms default — a duration nobody
+                // had chosen, and 30 ms off the PDF reader's identical shell.
+                set_transition_duration: 220,
                 set_halign: gtk::Align::Center,
                 set_valign: gtk::Align::Start,
                 set_margin_top: 14,

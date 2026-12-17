@@ -2388,3 +2388,73 @@ Still open after B77, in the owner's order: the motion pass — §0's
 frozen 120/180 ms durations have never had a unit of their own; then
 §50's drag-reorder and column resize; then §54/§55's search states;
 then the narrow ~640 face.
+
+## B78 — the motion pass, stylesheet half
+
+§0 froze one motion in B69: 120 ms ease-out on colour and opacity, 180 ms
+for the fold cue, nothing scales, nothing loops, all of it standing still
+under Reduce motion. It had never had a unit of its own, and an unmeasured
+rule drifts. Thirty-four `transition:` declarations carried five durations
+between them — thirty-one steps at 120 ms, twenty-four at 150, four at 180,
+one at 200, one at 130 — and three easings, bare `ease` where the spec says
+`ease-out` and `ease-in-out` on two bubble rules. Three hover cues scaled:
+the library card's play button popped from `scale(0.8)` to `scale(1)` as the
+card was hovered, the annotation colour dots grew to 1.22, the bubble bar's
+inactive circle to 1.06. Three declarations said `transition: all`, which is
+the shape that escapes a vocabulary entirely, because `all` also animates
+padding, radius and font-weight — none of them §0's to move.
+
+Every colour and opacity step is now 120 ms ease-out, and the fold cue keeps
+the only 180 ms in the file. The three scales are gone rather than re-timed:
+the play button reveals on an opacity fade alone, and the two circles warm
+their border, which was the half of each cue that read anyway. The three
+`all`s name their properties. One cost is worth stating plainly:
+`.k-bubble-pill-active` also faded its `box-shadow` on hover, and a shadow is
+neither colour nor opacity as GTK's parser treats them, so it now steps
+instead of fading over 180 ms. That is §0's vocabulary deciding, on the hover
+state of a bubble pill.
+
+The reader's search shell turned out to be a `gtk::Revealer` wearing a CSS
+`transition: all 200ms ease`. A revealer's motion is its own SlideDown, timed
+in Rust; the shell never changes a colour or an opacity, so that rule animated
+nothing at all while promising exactly what §0 forbids. It is deleted rather
+than re-timed, and the class stays on the widget carrying no paint. Reading it
+led to the one Rust change in this batch: the EPUB reader's shell set no
+duration and so ran on GTK's own 250 ms default, thirty milliseconds off the
+PDF reader's identical shell — a duration nobody had ever chosen. Both are
+220 ms now, which is §9's reveal.
+
+The freeze is two scanners and four tests, in the shape the file already uses
+for its ratchets. `css_transitions` walks `;`/`{`/`}` fragments rather than
+lines, so a declaration wrapped over two lines is read whole; a scanner that
+saw only the first half would silently pass whatever the second half said, and
+the two wrapped declarations this batch briefly had are the reason that is not
+hypothetical. The ratchet carries a floor of thirty declarations for the
+usual reason — an empty list satisfies every assertion below it while checking
+nothing. `stylesheet_scales_nothing` fails on `transform: …scale…` and leaves
+the author page's static `translateY(-60px)` alone, because a lift into the
+back-pill band is placement, not motion, and GTK4 clamps away the negative
+margin that would otherwise do it. `stylesheet_loops_nothing` counts
+`animation` and `@keyframes` after comment stripping. And
+`reduce_motion_stops_every_transition_the_sheet_declares` holds the two layers
+in appearance.rs: the setting, and the one-rule provider installed for the
+display so a window opened later inherits it (B37). The app's only `animation:`
+declaration is that kill sheet switching animations off.
+
+One trap, recorded because it was nearly a silent one: the patch script wrote
+`§` as a lone `0xa7` byte instead of UTF-8 `0xc2 0xa7`. GTK's parser might
+have shrugged, but `read_to_string` in these very tests would have failed on
+the file they exist to police, and the failure would have looked like a
+missing stylesheet rather than an encoding. The file is decoded before it is
+committed now.
+
+Out of scope deliberately: the readers' revealer and panel durations. §9
+numbers those separately — 220 ms slide ease-out to reveal, 180 to 220 ease-in
+to hide, 300 ms grace before hiding, 250 ms hover delay before revealing, a
+fade instead of a slide when reduced motion is on — and they live in Rust, not
+in the sheet. The census for that unit: eleven 220s, two 180s, two 250s and
+forty-five `transition_type` sites.
+
+Still open after B78, in the owner's order: the readers' motion (§9's numbers,
+in Rust); then §50's drag-reorder and column resize; then §54/§55's search
+states; then the narrow ~640 face.

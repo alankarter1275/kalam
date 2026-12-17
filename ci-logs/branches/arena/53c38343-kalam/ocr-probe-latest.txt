@@ -16,8 +16,8 @@
 [1m[96mhelp[0m: consider removing the field `workspace.package.readme`
 [1m[33mwarning[0m: workspace (manifest) generated 2 warnings
 [1m[92m   Compiling[0m kalam v0.1.0 (/home/runner/work/kalam/kalam)
-[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 29s
-[1m[92m     Running[0m unittests src/main.rs (target/release/build/kalam/a151cdc12fc955af/out/kalam-a151cdc12fc955af)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 17s
+[1m[92m     Running[0m unittests src/main.rs (target/release/build/kalam/b1d6b7666c918af9/out/kalam-b1d6b7666c918af9)
 
 running 1 test
 === page 1: 125 word boxes, 15 line groups, 15 recognition results
@@ -80,7 +80,7 @@ page 1: reading-order regression checks passed
   ocr line  4 [x   58.0.. 522.2  y  170.9.. 188.4 pt] "You wrote forty-one entries about fog." he said. turning pages.
   ocr line  5 [x   58.5.. 345.6  y  192.4.. 210.4 pt] "Forty-one! Did the fog never change?"
   ocr line  6 [x   57.5.. 537.2  y  228.3.. 245.3 pt] "Fog is fog." Maren answered. "But the ships inside it are always
-  ocr line  7 [x   57.5.. 532.2  y  248.8.. 265.8 pt] different. There Was the Marianne on the fourth of June, running
+  ocr line  7 [x   57.5.. 532.2  y  248.8.. 266.8 pt] different. There was the Marianne on the fourth of June, running
   ocr line  8 [x   58.0.. 506.2  y  272.3.. 288.8 pt] dark. There was the cargo vessel that lost its rudder in 1997.
   ocr line  9 [x   58.0.. 397.1  y  294.8.. 311.8 pt] There was a kayak, once, if you can believe it.
   ocr line 10 [x   57.0.. 525.7  y  329.3.. 346.3 pt] The visitor smiled at that. "And the 3 a.m. watch? Anything at 3
@@ -97,7 +97,7 @@ page 2: all expected snippets present in OCR output
   pt  line  4 [x   58.0.. 522.2  y  170.9.. 188.4 pt] "You wrote forty-one entries about fog." he said. turning pages.
   pt  line  5 [x   58.5.. 345.6  y  192.4.. 210.4 pt] "Forty-one! Did the fog never change?"
   pt  line  6 [x   57.5.. 537.2  y  228.3.. 245.3 pt] "Fog is fog." Maren answered. "But the ships inside it are always
-  pt  line  7 [x   57.5.. 532.2  y  248.8.. 265.8 pt] different. There Was the Marianne on the fourth of June, running
+  pt  line  7 [x   57.5.. 532.2  y  248.8.. 266.8 pt] different. There was the Marianne on the fourth of June, running
   pt  line  8 [x   58.0.. 506.2  y  272.3.. 288.8 pt] dark. There was the cargo vessel that lost its rudder in 1997.
   pt  line  9 [x   58.0.. 397.1  y  294.8.. 311.8 pt] There was a kayak, once, if you can believe it.
   pt  line 10 [x   57.0.. 525.7  y  329.3.. 346.3 pt] The visitor smiled at that. "And the 3 a.m. watch? Anything at 3
@@ -112,7 +112,7 @@ page 2: all expected snippets present in OCR output
   drag line  4: ok           -> "You wrote forty-one entries about fog." he said. turning pa
   drag line  5: ok           -> "Forty-one! Did the fog never change?"
   drag line  6: ok           -> "Fog is fog." Maren answered. "But the ships inside it are a
-  drag line  7: ok           -> different. There Was the Marianne on the fourth of June, run
+  drag line  7: ok           -> different. There was the Marianne on the fourth of June, run
   drag line  8: ok           -> dark. There was the cargo vessel that lost its rudder in 199
   drag line  9: ok           -> There was a kayak, once, if you can believe it
   drag line 10: ok           -> The visitor smiled at that. "And the 3 a.m. watch? Anything 
@@ -165,7 +165,7 @@ page 3: all expected snippets present in OCR output
 page 3: reading-order regression checks passed
 === end page 3 ===
 === page 4: 130 word boxes, 15 line groups, 15 recognition results
-  ocr line  0 [x   54.5.. 476.2  y   53.5..  74.4 pt] Chapter Three The Ledger of Small Hours
+  ocr line  0 [x   54.5.. 476.2  y   54.5..  74.4 pt] Chapter Three The Ledger of Small Hours
   ocr line  1 [x   55.0.. 529.7  y   91.4.. 110.4 pt] That night the visitor asked for a pencil and one blank page, and
   ocr line  2 [x   55.5.. 533.7  y  111.9.. 131.9 pt] he began to copy the entries about ships, in a small careful hand,
   ocr line  3 [x   55.5.. 453.7  y  136.4.. 153.9 pt] while the lamp swung its slow circle above them both.
@@ -183,7 +183,7 @@ page 3: reading-order regression checks passed
 page 4: 15 lines recognized, 0 dropped as None
 page 4: all expected snippets present in OCR output
 --- perform_ocr_rgba produced 15 lines for page 4
-  pt  line  0 [x   54.5.. 476.2  y   53.5..  74.4 pt] Chapter Three The Ledger of Small Hours
+  pt  line  0 [x   54.5.. 476.2  y   54.5..  74.4 pt] Chapter Three The Ledger of Small Hours
   pt  line  1 [x   55.0.. 529.7  y   91.4.. 110.4 pt] That night the visitor asked for a pencil and one blank page, and
   pt  line  2 [x   55.5.. 533.7  y  111.9.. 131.9 pt] he began to copy the entries about ships, in a small careful hand,
   pt  line  3 [x   55.5.. 453.7  y  136.4.. 153.9 pt] while the lamp swung its slow circle above them both.
@@ -231,7 +231,7 @@ page 4: reading-order regression checks passed
   ocr line 11 [x  399.1.. 464.7  y  640.5.. 652.5 pt] LUNCH!
   ocr line 12 [x  322.1.. 329.1  y  737.5.. 742.5 pt] A
   ocr line 13 [x   60.0.. 257.6  y  753.5.. 776.4 pt] DING-DONG!
-  ocr line 14 [x   58.5.. 588.2  y  787.9.. 800.9 pt] AFTER SCHOOL... THE OCR TEST PAGE: SAME WORDS AS A REAL. MANGA
+  ocr line 14 [x   58.5.. 588.2  y  788.4.. 800.9 pt] AFTER SCHOOL... THE OCR TEST PAGE: SAME WORDS AS A REAL. MANGA
   ocr line 15 [x   68.5.. 469.2  y  812.4.. 825.4 pt] BUT IN A CLEAN FONT. COMPARE ME WITH PAGES 1-4.
 page 5: 16 lines recognized, 0 dropped as None
 page 5: all expected snippets present in OCR output
@@ -250,7 +250,7 @@ page 5: all expected snippets present in OCR output
   pt  line 11 [x  399.1.. 464.7  y  640.5.. 652.5 pt] LUNCH!
   pt  line 12 [x  322.1.. 329.1  y  737.5.. 742.5 pt] A
   pt  line 13 [x   60.0.. 257.6  y  753.5.. 776.4 pt] DING-DONG!
-  pt  line 14 [x   58.5.. 588.2  y  787.9.. 800.9 pt] AFTER SCHOOL... THE OCR TEST PAGE: SAME WORDS AS A REAL. MANGA
+  pt  line 14 [x   58.5.. 588.2  y  788.4.. 800.9 pt] AFTER SCHOOL... THE OCR TEST PAGE: SAME WORDS AS A REAL. MANGA
   pt  line 15 [x   68.5.. 469.2  y  812.4.. 825.4 pt] BUT IN A CLEAN FONT. COMPARE ME WITH PAGES 1-4.
 --- full-page drag: selected 259 chars, 15 highlight rects
   drag line  0: ok           -> MEANWHILE, AT SCHOOL..
@@ -272,6 +272,6 @@ page 5: all expected snippets present in OCR output
 === end page 5 ===
 test ocr::tests::ocr_scan_probe_fixture_pages ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 861 filtered out; finished in 8.45s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 861 filtered out; finished in 6.73s
 
---- run 48987938822 ---
+--- run 50080053176 ---
